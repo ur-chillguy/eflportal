@@ -1277,17 +1277,20 @@ const EFLDance=(()=>{
     G.rs(); addEventListener('resize',G.rs); loop();
   }
   function start(song){
-    const AC=window.AudioContext||window.webkitAudioContext; G.ac=G.ac||new AC(); G.ac.resume();
-    G.mix=G.ac.createGain(); G.mix.gain.value=0.55; G.mix.connect(G.ac.destination);
-    G.song=song; G.spb=60/song.bpm; G.t0=G.ac.currentTime+0.25; G.nextStep=G.t0; G.step=0;
+    const AC=window.AudioContext||window.webkitAudioContext; if(!G.ac){ try{ G.ac=new AC(); }catch(_){ G.ac=null; } }
+    G.useAudio=!!G.ac; if(G.ac){ unlock(); G.mix=G.ac.createGain(); G.mix.gain.value=0.55; G.mix.connect(G.ac.destination); }
+    G.off=performance.now()/1000-(G.ac?G.ac.currentTime:0); G.watch={a:G.ac?G.ac.currentTime:0,p:performance.now()};
+    G.song=song; G.spb=60/song.bpm; G.t0=clock()+0.6; G.nextStep=G.t0; G.step=0;
     G.score=0; G.combo=0; G.maxCombo=0; G.cnt={PERFECT:0,GREAT:0,COOL:0,BAD:0,MISS:0}; G.bar=-1; G.state='play'; G.sent=false;
     G.w.querySelector('#dcM').style.display='none'; setScore();
   }
-  const lat=()=>(G.ac.outputLatency||G.ac.baseLatency||0);
+  const lat=()=>G.useAudio?(G.ac.outputLatency||G.ac.baseLatency||0):0;
+  const clock=()=>G.useAudio?G.ac.currentTime:performance.now()/1000-G.off;
+  function unlock(){ try{ G.ac.resume(); const b=G.ac.createBuffer(1,1,22050), s=G.ac.createBufferSource(); s.buffer=b; s.connect(G.ac.destination); s.start(0); }catch(_){} }
   function newBar(bar){ const sg=G.song, len=Math.min(sg.max,sg.start+Math.floor((bar-2)/3)); G.seq=[...Array(Math.max(sg.start,len))].map(()=>KEYS[Math.floor(Math.random()*4)]); G.pos=0; G.judged=false; G.err=false; G.bar=bar; drawSeq(); }
   function drawSeq(){ const q=G.w.querySelector('#dcQ'); q.className='seq'+(G.err?' salah':''); q.innerHTML=G.seq?G.seq.map((k,i)=>`<b class="${i<G.pos?'ok':''}">${ARW[k]}</b>`).join(''):''; }
   function press(k){
-    const t=G.ac.currentTime-lat(), rel=(t-G.t0)/G.spb, bar=Math.floor(rel/4);
+    if(G.ac&&G.ac.state!=='running') unlock(); const t=clock()-lat(), rel=(t-G.t0)/G.spb, bar=Math.floor(rel/4);
     if(k===' '){ if(G.judged||!G.seq||G.bar<2) return; const target=G.t0+(G.bar*4+3)*G.spb, off=Math.abs(t-target);
       if(off>0.35) return; G.judged=true; const done=G.pos>=G.seq.length; let j=done?JUD.find(x=>off<=x[1]):null; judge(j?j[0]:'MISS',j?j[2]:0,j?j[3]:'#e5484d'); return; }
     if(!G.seq||G.judged||G.bar<2) return;
@@ -1321,7 +1324,12 @@ const EFLDance=(()=>{
   function loop(){
     if(!G) return; G.raf=requestAnimationFrame(loop); const B=G.bx, W=G.bw, H=G.bh, now=performance.now();
     let beat=now/600;
-    if(G.state==='play'){ schedule(); const rel=(G.ac.currentTime-lat()-G.t0)/G.spb; beat=Math.max(0,rel); const bar=Math.floor(rel/4);
+    if(G.state==='play'){
+      if(G.ac&&now-G.watch.p>700){ const adv=G.ac.currentTime-G.watch.a;
+        if(G.useAudio&&adv<0.2){ G.useAudio=false; G.off=performance.now()/1000-G.ac.currentTime; const j=G.w.querySelector('#dcJ'); j.style.fontSize='18px'; j.style.color='#cfd6ff'; j.textContent='Suara belum aktif di perangkat ini. Ketuk TAP sekali, atau main tanpa musik.'; setTimeout(()=>{ if(G) j.style.fontSize=''; },2500); }
+        else if(!G.useAudio&&adv>0.5&&G.ac.state==='running'){ G.t0+=G.ac.currentTime-(performance.now()/1000-G.off); G.useAudio=true; const h=G.spb/2; G.step=Math.max(0,Math.ceil((G.ac.currentTime+0.05-G.t0)/h)); G.nextStep=G.t0+G.step*h; }
+        G.watch={a:G.ac.currentTime,p:now}; }
+      if(G.useAudio) schedule(); const rel=(clock()-lat()-G.t0)/G.spb; beat=Math.max(0,rel); const bar=Math.floor(rel/4);
       if(rel>=0&&bar!==G.bar&&bar>=2&&bar<G.song.bars+2){ if(G.bar>=2&&!G.judged) judge('MISS',0,'#e5484d'); newBar(bar); }
       if(bar<2){ G.seq=null; const q=G.w.querySelector('#dcQ'); q.className='seq'; q.innerHTML=`<b style="width:auto;padding:0 14px;font-size:18px">${rel<0?'Siap…':'Mulai dalam '+(8-Math.max(0,Math.floor(rel)))}</b>`; }
       G.w.querySelector('#dcB').style.left=((rel%4+4)%4/4*100)+'%';
