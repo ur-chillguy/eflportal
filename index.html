@@ -1642,7 +1642,7 @@ const Dunia=(()=>{
     X.setTransform(st.dpr,0,0,st.dpr,0,0); labels(X,c,T,now);
     if(!st.mmT||now-st.mmT>120){ st.mmT=now; minimap(); }
   }
-  function fountainDrops(B2,T,c){ const [fx0,fy0]=WD.fountain, fx=fx0-c.x, fy=fy0-c.y; for(let i=0;i<18;i++){ const p=((T*0.9+i/18)%1), a=i/18*Math.PI*2, r=p*20; B2.fillStyle=p<0.6?'#d9f1ff':'#9fd3ef'; B2.fillRect(Math.round(fx+Math.cos(a)*r),Math.round(fy-30-Math.sin(p*Math.PI)*14+Math.sin(a)*r*0.4),1,1); } }
+  function fountainDrops(B2,T,c){ const [fx0,fy0]=WD.fountain, fx=fx0-c.x, fy=fy0-c.y; for(let i=0;i<18;i++){ const p=((T*0.9+i/18)%1), a=i/18*Math.PI*2, r=10+p*22; B2.fillStyle=p<0.6?'#d9f1ff':'#9fd3ef'; B2.fillRect(Math.round(fx+Math.cos(a)*r),Math.round(fy-4-Math.sin(p*Math.PI)*12+Math.sin(a)*r*0.45),1,1); } }
   function neonPix(B2,b,T,c){ const r=WD.atlas['b_'+b.k], n=Math.floor(r[2]/10); for(let i=0;i<n;i++){ B2.fillStyle=((i+Math.floor(T*6))%3===0)?'#ffd84a':'#ff5fa2'; B2.fillRect(b.x+5+i*10-c.x,b.y+b.h-96+3-c.y,3,3); } }
   /* label & tulisan dirender tajam di atas pixel-art */
   function labels(X,c,T,now){
@@ -1815,11 +1815,16 @@ const Dunia=(()=>{
         $$('[data-pk]',md).forEach(b=>b.onclick=async()=>{ try{ const r=await q(sb.rpc('kamar_pindah',{p_tipe:b.dataset.pk})); if(!r.ok) return toast(r.msg); toast('Pindah ke '+TIPE_N[r.tipe]+'.'); asrama(); }catch(err){ toast(errText(err)); } }); });
   }
   function furniThumb(id){ const r=FJ.atlas['f_'+id]; if(!r) return ''; const k=Math.min(2,56/Math.max(r[2],r[3])); return `<span class="fth" style="display:inline-block;image-rendering:pixelated;width:${Math.round(r[2]*k)}px;height:${Math.round(r[3]*k)}px;background:url(${ASSET}furni.png) -${Math.round(r[0]*k)}px -${Math.round(r[1]*k)}px/${Math.round(FIMG.width*k)}px ${Math.round(FIMG.height*k)}px"></span>`; }
+  let furniTier=1; const TIER=[null,['Murah','Hemat untuk awal'],['Menengah','Nyaman & modern'],['Mewah','Emas, marmer, jati']];
   async function tokoFurni(){
     try{ await koinMuat(true); }catch(err){ return toast(errText(err)); }
-    const L=KOIN.toko.filter(t=>t.kategori==='furni');
-    panel('Toko furnitur',`<p class="small mute" style="margin-top:0">Saldo: <b>${fmtKoin(KOIN.saldo)} koin</b>. Barang yang sudah dibeli bisa ditata lewat tombol Dekorasi di kamarmu.</p><div class="list">${L.map(t=>{ const id=t.id.split(':')[1], own=S.isSuper||KOIN.milik.has(t.id); return `<div class="it" style="align-items:center"><div style="width:64px;display:grid;place-items:center">${furniThumb(id)}</div><div class="t"><b>${e(t.nama)}</b><div class="small mute">${t.w}×${t.h} petak · ${own?'Sudah dimiliki':fmtKoin(t.harga)+' koin'}</div></div>${own?'<span class="chip ok">Punya</span>':`<button class="btn sm" data-fb="${e(t.id)}">Beli</button>`}</div>`; }).join('')}</div>`,
-      md=>$$('[data-fb]',md).forEach(b=>b.onclick=async()=>{ const t=L.find(x=>x.id===b.dataset.fb); try{ if(await koinBeli({n:t.nama,shop:t.id,harga:t.harga})) tokoFurni(); }catch(err){ toast(errText(err)); } }),true);
+    const tierOf=t=>(FJ.furni[t.id.split(':')[1]]||{}).t||1;
+    const all=KOIN.toko.filter(t=>t.kategori==='furni'&&FJ.furni[t.id.split(':')[1]]), L=all.filter(t=>tierOf(t)===furniTier);
+    const dim=st.room?FJ.rooms[st.room.tipe]:null;
+    const tabs=`<div style="display:flex;gap:6px;margin:0 0 10px;flex-wrap:wrap">${[1,2,3].map(k=>`<button class="${k===furniTier?'btn':'btn3'} sm" data-ft="${k}">${TIER[k][0]} <span class="small" style="opacity:.75">(${all.filter(t=>tierOf(t)===k).length})</span></button>`).join('')}</div><p class="small mute" style="margin:-4px 0 8px">${TIER[furniTier][1]}.</p>`;
+    panel('Toko furnitur',`<p class="small mute" style="margin-top:0">Saldo: <b>${fmtKoin(KOIN.saldo)} koin</b>. Ada ${all.length} pilihan. Barang yang sudah dibeli bisa ditata lewat tombol Dekorasi di kamarmu.</p>${tabs}<div class="list">${L.map(t=>{ const id=t.id.split(':')[1], own=S.isSuper||KOIN.milik.has(t.id), muat=!dim||(t.w<=dim[0]&&t.h<=dim[1]); return `<div class="it" style="align-items:center"><div style="width:64px;display:grid;place-items:center">${furniThumb(id)}</div><div class="t"><b>${e(t.nama)}</b><div class="small mute">${t.w}×${t.h} petak · ${own?'Sudah dimiliki':fmtKoin(t.harga)+' koin'}${muat?'':' · <span style="color:#e8a13a">tidak muat di kamarmu sekarang</span>'}</div></div>${own?'<span class="chip ok">Punya</span>':`<button class="btn sm" data-fb="${e(t.id)}">Beli</button>`}</div>`; }).join('')}</div>`,
+      md=>{ $$('[data-ft]',md).forEach(b=>b.onclick=()=>{ furniTier=+b.dataset.ft; tokoFurni(); });
+        $$('[data-fb]',md).forEach(b=>b.onclick=async()=>{ const t=L.find(x=>x.id===b.dataset.fb); try{ if(await koinBeli({n:t.nama,shop:t.id,harga:t.harga})) tokoFurni(); }catch(err){ toast(errText(err)); } }); },true);
   }
   /* dekorasi: pilih barang → ketuk lantai untuk menaruh; ketuk barang terpasang untuk mengangkat */
   function dekorBoleh(id,x,y,skip){ const R=st.room, f=FW(id); if(x<0||y<0||x+f.w>R.w||y+f.h>R.h) return false; if(f.l) return true;
