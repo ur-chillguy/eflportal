@@ -166,6 +166,29 @@ const CREST=`<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 4 6v9c0 
 const crestTag=()=>`<span class="crest">${CREST}Pengurus EFL</span>`;
 function levelChip(l){return l==='Aman'?'<span class="chip ok">Aman</span>':l==='Peringatan'?'<span class="chip wait">Peringatan</span>':l?'<span class="chip bad">'+e(l)+'</span>':'<span class="chip n">-</span>';}
 function ipkChip(v){if(v==null||v==='')return '<span class="chip n">Belum diisi</span>';const x=Number(v);return x<2.75?`<span class="chip bad">${x.toFixed(2)}</span>`:x<3?`<span class="chip wait">${x.toFixed(2)}</span>`:`<span class="chip ok">${x.toFixed(2)}</span>`;}
+
+/* ===== IPS per semester ===== */
+const ipsSeries=map=>Object.keys(map||{}).map(Number).sort((a,b)=>a-b).map(k=>[k,Number(map[k])]);
+function ipsTrend(map){ const a=ipsSeries(map); if(a.length<2) return {n:a.length,d:null,t:''}; const d=Math.round((a[a.length-1][1]-a[0][1])*100)/100; return {n:a.length,d,t:d>0?'Naik':d<0?'Turun':'Stabil'}; }
+const ipsColor=v=>v<2.75?'#b3261e':v<3?'#a8690a':'#14202b';
+function ipsLine(map){
+  const a=ipsSeries(map); if(!a.length) return '';
+  const W=640,H=214,pl=38,pr=14,pt=26,pb=30, N=Math.max(4,a[a.length-1][0]);
+  const lo=Math.min(2.5,Math.floor((Math.min(...a.map(x=>x[1]))-0.1)*10)/10), hi=4;
+  const X=k=>pl+(N===1?0:(k-1)*(W-pl-pr)/(N-1)), Y=v=>pt+(H-pt-pb)*(hi-v)/(hi-lo);
+  const grid=[hi,3.5,3,2.75].filter(v=>v>=lo).map(v=>`<line x1="${pl}" x2="${W-pr}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="${v===3?'#e0b25a':v===2.75?'#e49a93':'#e2ddd2'}" ${v<=3?'stroke-dasharray="4 4"':''}/><text x="${pl-6}" y="${(Y(v)+4).toFixed(1)}" font-size="10" text-anchor="end" fill="#5d6b76">${v.toFixed(2).replace('.',',')}</text>`).join('');
+  const xl=Array.from({length:N},(_,i)=>`<text x="${X(i+1).toFixed(1)}" y="${H-8}" font-size="10" text-anchor="middle" fill="#5d6b76">Smt ${i+1}</text>`).join('');
+  const path=a.map((x,i)=>(i?'L':'M')+X(x[0]).toFixed(1)+' '+Y(x[1]).toFixed(1)).join(' ');
+  const dots=a.map(x=>`<g><title>Semester ${x[0]}: IPS ${x[1].toFixed(2)}</title><circle cx="${X(x[0]).toFixed(1)}" cy="${Y(x[1]).toFixed(1)}" r="4" fill="#0f5b45"/><text x="${X(x[0]).toFixed(1)}" y="${(Y(x[1])-9).toFixed(1)}" font-size="10.5" font-weight="700" text-anchor="middle" fill="${ipsColor(x[1])}">${x[1].toFixed(2).replace('.',',')}</text></g>`).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Grafik IPS per semester">${grid}${xl}<path d="${path}" fill="none" stroke="#0f5b45" stroke-width="2.4" stroke-linejoin="round"/>${dots}</svg>`;
+}
+function ipsCard(map){
+  const a=ipsSeries(map);
+  if(!a.length) return `<div class="card"><h3 style="margin:0 0 6px">Perkembangan IPS</h3><p class="mute" style="margin:0">Belum ada data IPS tercatat untukmu. Hubungi panitia jika datamu belum masuk.</p></div>`;
+  const t=ipsTrend(map), last=a[a.length-1];
+  const note=t.d==null?`IPS semester ${last[0]}: <b>${last[1].toFixed(2).replace('.',',')}</b>.`:`IPS terakhir (semester ${last[0]}): <b>${last[1].toFixed(2).replace('.',',')}</b>. Dibanding semester ${a[0][0]}: <b>${t.d>0?'naik':t.d<0?'turun':'sama'}${t.d?' '+Math.abs(t.d).toFixed(2).replace('.',','):''}</b>.`;
+  return `<div class="card chart"><h3 style="margin:0 0 4px">Perkembangan IPS</h3><p class="small mute" style="margin:0 0 6px">${note} Garis putus-putus emas menandai 3,00 dan merah 2,75.</p>${ipsLine(map)}<p class="small mute" style="margin:6px 0 0">Data dari form monitoring IPK (isian mandiri). Jika ada yang keliru, sampaikan ke panitia.</p></div>`;
+}
 function izinChip(s){return s==='Disetujui'?'<span class="chip ok">Disetujui</span>':s==='Ditolak'?'<span class="chip bad">Ditolak</span>':'<span class="chip wait">Menunggu</span>';}
 function sesiState(s){return s.arsip?'Arsip':s.aktif?'Dibuka':s.selesai?'Selesai':'Terjadwal';}
 function sesiChip(s){const t=sesiState(s);return t==='Dibuka'?'<span class="chip ok">Absen dibuka</span>':t==='Terjadwal'?'<span class="chip wait">Terjadwal</span>':'<span class="chip n">'+t+'</span>';}
@@ -277,7 +300,7 @@ function showChangePw(forced){
 
 /* ================= SHELL ================= */
 function tabsFor(){
-  if(S.isStaff){ const t=[['ringkasan','Ringkasan'],['sesi','Sesi'],['mhs','Mahasiswa'],['izin','Izin'],['evaluasi','Evaluasi'],['bahan','Bahan ajar'],['sertadm','Sertifikat'],['titlegame','Title & Game'],['alumniadm','Alumni']]; if(S.isSuper) t.push(['admin','Admin & Log']); return t; }
+  if(S.isStaff){ const t=[['ringkasan','Ringkasan'],['sesi','Sesi'],['mhs','Mahasiswa'],['ipk','IPK'],['izin','Izin'],['evaluasi','Evaluasi'],['bahan','Bahan ajar'],['sertadm','Sertifikat'],['titlegame','Title & Game'],['alumniadm','Alumni']]; if(S.isSuper) t.push(['admin','Admin & Log']); return t; }
   if(S.isAlumni) return [['alumni','Profil alumni'],['sertku','Sertifikat'],['kehadiran','Riwayat pembinaan'],['profil','Data diri']];
   const t=[['beranda','Beranda'],['kehadiran','Kehadiran'],['izinku','Izin'],['evalku','Evaluasi'],['sertku','Sertifikat'],['profil','Profil']];
   if(S.isPengurus) t.push(['panitia','Panitia']); return t;
@@ -311,6 +334,7 @@ function accountMenu(){
   openModal(`<h3>Akun</h3><p class="mute small" style="margin-top:0">${e(S.prof.display_name)} · ${e(S.prof.username)}</p>
     <button class="btn2 full" id="mPw">Ganti password</button>
     <button class="btn3 full" style="margin-top:8px" id="mTut">Lihat tutorial lagi</button>
+    <a class="btn3 full" style="margin-top:8px;display:block;text-align:center;text-decoration:none" href="kredit.html" target="_blank" rel="noopener">Kredit grafis dan musik</a>
     <button class="btnbad full" style="margin-top:8px" id="mOut">Keluar</button>
     <button class="btn3 full" style="margin-top:8px" id="mX">Tutup</button>`);
   $('#mPw').onclick=()=>{closeLayer();showChangePw(false);};
@@ -330,7 +354,7 @@ async function loadData(){
   D.sesi=ss; D.bahan=bh; D.peng=Object.fromEntries(pg.map(x=>[x.kunci,x.nilai]));
   D.sert=await q(sb.from('sertifikat').select('*').order('issued_at',{ascending:false}));
   if(S.isStaff){
-    const [m,d,a,z,rk,ep,ec,pr,rl]=await Promise.all([
+    const [m,d,a,z,rk,ep,ec,pr,rl,ips]=await Promise.all([
       q(sb.from('mahasiswa').select('*').order('nama')),
       q(sb.from('mahasiswa_detail').select('*')),
       q(sb.from('absen').select('id,sesi_id,mahasiswa_id,nama_input,nim_input,created_at,jarak_m,status_lokasi,selfie_path,legacy_selfie,sumber').limit(5000)),
@@ -339,18 +363,22 @@ async function loadData(){
       q(sb.from('evaluasi_peserta').select('*')),
       q(sb.from('evaluasi_panitia').select('*')),
       q(sb.from('profiles').select('id,username,display_name,mahasiswa_id,must_change_pw,created_at')),
-      q(sb.from('user_roles').select('*'))]);
+      q(sb.from('user_roles').select('*')),
+      q(sb.from('ipk_semester').select('mahasiswa_id,semester,ips').limit(3000))]);
+    D.ips={}; ips.forEach(x=>{ (D.ips[x.mahasiswa_id]=D.ips[x.mahasiswa_id]||{})[x.semester]=Number(x.ips); });
     D.mhs=m; D.det=Object.fromEntries(d.map(x=>[x.mahasiswa_id,x])); D.absen=a; D.izin=z;
     D.rekap=Object.fromEntries(rk.map(x=>[x.mahasiswa_id,x])); D.evp=ep; D.evc=ec; D.prof=pr; D.roles=rl;
   } else {
     const mid=S.prof.mahasiswa_id;
-    const [m,d,a,z,rk,ep]=await Promise.all([
+    const [m,d,a,z,rk,ep,ipsMe]=await Promise.all([
       q(sb.from('mahasiswa').select('*').eq('id',mid).maybeSingle()),
       q(sb.from('mahasiswa_detail').select('*').eq('mahasiswa_id',mid).maybeSingle()),
       q(sb.from('absen').select('*').eq('mahasiswa_id',mid)),
       q(sb.from('izin').select('*').eq('mahasiswa_id',mid).order('created_at',{ascending:false})),
       q(sb.rpc('rekap_mahasiswa')),
-      q(sb.from('evaluasi_peserta').select('sesi_id,created_at').eq('mahasiswa_id',mid))]);
+      q(sb.from('evaluasi_peserta').select('sesi_id,created_at').eq('mahasiswa_id',mid)),
+      q(sb.from('ipk_semester').select('semester,ips').eq('mahasiswa_id',mid).order('semester'))]);
+    D.myIps=Object.fromEntries(ipsMe.map(x=>[x.semester,Number(x.ips)]));
     D.me=m; D.myDet=d||{}; D.myAbsen=a; D.myIzin=z; D.myRekap=rk.find(x=>x.mahasiswa_id===mid)||{}; D.myEvp=ep;
     if(m&&m.foto_path){ const u=await sb.storage.from('pas-foto').createSignedUrl(m.foto_path,3600); D.myFoto=u.data&&u.data.signedUrl; }
     if(S.isPengurus){
@@ -400,6 +428,7 @@ VIEWS.beranda=el=>{
     <div class="kpi"><div class="l">Total hadir</div><div class="v">${totalHadir}</div><div class="s">sesi, termasuk riwayat lama</div></div>
     <div class="kpi"><div class="l">Izin disetujui</div><div class="v">${D.myIzin.filter(z=>z.status==='Disetujui').length}</div><div class="s">${D.myIzin.filter(z=>z.status==='Menunggu').length} menunggu keputusan</div></div>
     <div class="kpi ${det.ipk!=null&&det.ipk<3?'warn':''}"><div class="l">IPK</div><div class="v" style="font-size:20px;margin-top:6px">${ipkChip(det.ipk)}</div><div class="s">${e(det.semester_ipk||'')}</div></div></div>`;
+  html+=ipsCard(D.myIps);
   const todo=[];
   if(rk.level&&rk.level!=='Aman') todo.push(`<b>Status: ${e(rk.level)}.</b> Kamu tercatat ${rk.alfa}x tidak hadir tanpa keterangan. 1x berarti peringatan, 2x berarti diproses untuk dikeluarkan dari beasiswa.`);
   if(det.ipk!=null&&det.ipk<3) todo.push(det.ipk<2.75?'<b>IPK di bawah 2,75.</b> Sesuai ketentuan beasiswa, panitia akan menghubungimu.':'<b>IPK di bawah 3,00.</b> Ini peringatan. Pertahankan dan tingkatkan di semester berikutnya.');
@@ -614,6 +643,45 @@ function mhsRows(){
   return D.mhs.map(m=>{const d=D.det[m.id]||{}, r=D.rekap[m.id]||{}, acc=D.prof.find(p=>p.mahasiswa_id===m.id);
     return {m,d,r,acc};});
 }
+
+VIEWS.ipk=el=>{
+  const D=S.data, F=S.filters, all=mhsRows(), rows=all.filter(x=>D.ips&&D.ips[x.m.id]).map(x=>{const mp=D.ips[x.m.id], sr=ipsSeries(mp), tr=ipsTrend(mp); return {...x,mp,sr,tr,last:sr[sr.length-1][1],first:sr[0][1],avg:sr.reduce((u,v)=>u+v[1],0)/sr.length};});
+  const f2=v=>v==null?'-':v.toFixed(2).replace('.',','), sg=v=>v==null?'-':(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(2).replace('.',',');
+  const multi=rows.filter(x=>x.tr.n>=2), naik=multi.filter(x=>x.tr.t==='Naik').length, turun=multi.filter(x=>x.tr.t==='Turun').length;
+  const meanD=multi.length?multi.reduce((u,x)=>u+x.tr.d,0)/multi.length:null;
+  const perhatian=rows.filter(x=>x.avg<3||x.last<3), r275=rows.filter(x=>x.avg<2.75);
+  const resp=all.length?Math.round(rows.length*100/all.length):0;
+  const seg=(title,keyf,labels)=>`<div class="tblwrap" style="margin-bottom:14px"><table><thead><tr><th>${title}</th><th>n</th><th>Naik</th><th>Turun</th><th>Stabil</th><th>% naik</th><th>Rata-rata perubahan</th></tr></thead><tbody>${labels.map(lb=>{const g=multi.filter(x=>keyf(x)===lb[0]); if(!g.length) return ''; const n=g.length, nk=g.filter(x=>x.tr.t==='Naik').length, tn=g.filter(x=>x.tr.t==='Turun').length, st=n-nk-tn, md=g.reduce((u,x)=>u+x.tr.d,0)/n; return `<tr><td>${e(lb[1])}${n<5?' <span class="mute small">(data sedikit)</span>':''}</td><td>${n}</td><td>${nk}</td><td>${tn}</td><td>${st}</td><td>${Math.round(nk*100/n)}%</td><td>${sg(md)}</td></tr>`;}).join('')}</tbody></table></div>`;
+  const gens=[...new Set(rows.map(x=>x.m.angkatan))].sort(), jal=[...new Set(rows.map(x=>x.d.jalur).filter(Boolean))].sort();
+  const bins=[['Di bawah 2,75',v=>v<2.75,'#b3261e'],['2,75 sampai 2,99',v=>v>=2.75&&v<3,'#d08a1a'],['3,00 sampai 3,49',v=>v>=3&&v<3.5,'#7aa88f'],['3,50 sampai 3,74',v=>v>=3.5&&v<3.75,'#2f8a68'],['3,75 ke atas',v=>v>=3.75,'#0f5b45']].map(b=>({l:b[0],c:rows.filter(x=>b[1](x.last)).length,col:b[2]}));
+  const bmax=Math.max(1,...bins.map(b=>b.c));
+  el.innerHTML=`<h2>Statistik IPK</h2>
+   <p class="mute" style="margin-top:-4px;max-width:78ch">Nilai yang dipakai adalah IPS (indeks prestasi semester) dari form monitoring yang diisi mandiri oleh mahasiswa, snapshot 15 Oktober 2026. IPK kumulatif resmi belum tersedia, jadi kolom IPK di menu Mahasiswa berisi <b>rata-rata IPS</b> sebagai perkiraan. Isi IPK resmi di sana untuk menggantinya.</p>
+   <div class="grid kpis">
+    <div class="kpi"><div class="l">Sudah mengisi</div><div class="v">${rows.length}</div><div class="s">dari ${all.length} penerima (${resp}%)</div></div>
+    <div class="kpi"><div class="l">Rata-rata IPS terakhir</div><div class="v">${f2(rows.length?rows.reduce((u,x)=>u+x.last,0)/rows.length:null)}</div><div class="s">tiap mahasiswa, semester terakhir terisi</div></div>
+    <div class="kpi ok"><div class="l">IPS naik</div><div class="v">${multi.length?Math.round(naik*100/multi.length):0}%</div><div class="s">${naik} naik, ${turun} turun dari ${multi.length} yang punya 2 semester atau lebih</div></div>
+    <div class="kpi ${perhatian.length?'warn':''}"><div class="l">Perlu perhatian</div><div class="v">${perhatian.length}</div><div class="s">rata-rata atau IPS terakhir di bawah 3,00. ${r275.length} rata-rata di bawah 2,75</div></div>
+   </div>
+   <div class="card"><h3 style="margin:0 0 4px">Tren IPS per kelompok</h3><p class="small mute" style="margin:0 0 10px">Membandingkan semester pertama dan terakhir yang terisi pada mahasiswa yang sama. Rata-rata lintas mahasiswa per semester tidak dipakai karena angkatannya berbeda-beda. Data ini hanya mencatat IPS selama menerima beasiswa, jadi belum bisa membuktikan sebab-akibat.</p>
+    ${seg('Angkatan',x=>x.m.angkatan,gens.map(g=>[g,'Gen '+g]))}${seg('Jalur',x=>x.d.jalur,jal.map(j=>[j,j]))}</div>
+   <div class="card"><h3 style="margin:0 0 10px">Sebaran IPS terakhir</h3>${bins.map(b=>`<div style="display:flex;align-items:center;gap:10px;margin:6px 0"><div style="width:130px;font-size:13px">${b.l}</div><div style="flex:1;background:#eeeae1;border-radius:6px;height:16px"><div style="width:${b.c*100/bmax}%;min-width:${b.c?4:0}px;height:16px;border-radius:6px;background:${b.col}"></div></div><b style="width:28px;text-align:right">${b.c}</b></div>`).join('')}</div>
+   <h3>Data per mahasiswa</h3>
+   <div class="toolbar"><input id="iQ" placeholder="Cari nama atau NIM" value="${e(F.iQ||'')}">
+    <select id="iA"><option value="">Semua angkatan</option>${gens.map(g=>`<option value="${g}" ${String(F.iA)===String(g)?'selected':''}>Gen ${g}</option>`).join('')}</select>
+    <select id="iJ"><option value="">Semua jalur</option>${jal.map(j=>`<option ${F.iJ===j?'selected':''}>${e(j)}</option>`).join('')}</select>
+    <select id="iT"><option value="">Semua kondisi</option>${[['perhatian','Perlu perhatian'],['turun','IPS turun'],['naik','IPS naik']].map(([k,l])=>`<option value="${k}" ${F.iT===k?'selected':''}>${l}</option>`).join('')}</select></div>
+   <div class="small mute" id="iCount" style="margin-bottom:6px"></div>
+   <div class="tblwrap"><table><thead><tr><th>Nama</th><th>Gen</th><th>Jalur</th>${[1,2,3,4,5,6,7,8].map(i=>`<th>S${i}</th>`).join('')}<th>Rata-rata</th><th>Perubahan</th></tr></thead><tbody id="iBody"></tbody></table></div>`;
+  const draw=()=>{
+    const qq=(F.iQ||'').toLowerCase();
+    const list=rows.filter(x=>(!qq||(x.m.nama||'').toLowerCase().includes(qq)||(x.d.nim||'').toLowerCase().includes(qq))&&(!F.iA||String(x.m.angkatan)===String(F.iA))&&(!F.iJ||x.d.jalur===F.iJ)&&(!F.iT||(F.iT==='perhatian'&&(x.avg<3||x.last<3))||(F.iT==='turun'&&x.tr.t==='Turun')||(F.iT==='naik'&&x.tr.t==='Naik')));
+    $('#iCount').textContent=list.length+' dari '+rows.length+' mahasiswa yang sudah mengisi';
+    $('#iBody').innerHTML=list.map(x=>`<tr><td>${e(x.m.nama)}<div class="small mute">${e(x.d.nim||'')}</div></td><td>${e(x.m.angkatan)}</td><td>${e(x.d.jalur||'-')}</td>${[1,2,3,4,5,6,7,8].map(i=>{const v=x.mp[i];return `<td style="${v==null?'color:#c8c2b4':'font-weight:700;color:'+ipsColor(v)}">${v==null?'·':f2(v)}</td>`;}).join('')}<td><b style="color:${ipsColor(x.avg)}">${f2(x.avg)}</b></td><td>${x.tr.d==null?'<span class="mute small">1 semester</span>':sg(x.tr.d)+' <span class="chip '+(x.tr.t==='Naik'?'ok':x.tr.t==='Turun'?'wait':'n')+'">'+x.tr.t+'</span>'}</td></tr>`).join('')||'<tr><td colspan="13" class="empty">Tidak ada data yang cocok.</td></tr>';
+  };
+  [['iQ','iQ','input'],['iA','iA','change'],['iJ','iJ','change'],['iT','iT','change']].forEach(([id,k,ev])=>{ $('#'+id).addEventListener(ev,()=>{F[k]=$('#'+id).value;draw();}); });
+  draw();
+};
 VIEWS.ringkasan=el=>{
   const D=S.data, rows=mhsRows(), wajib=rows.filter(x=>x.m.status==='Aktif'&&x.d.wajib);
   const nonArsip=D.sesi.filter(s=>!s.arsip&&(s.selesai||s.aktif));
@@ -1215,7 +1283,7 @@ const BGM=(()=>{
     if(want&&on()&&!hold&&!document.hidden){ if(a.paused){ const p=a.play(); if(p&&p.then) p.then(fadeIn,arm); } }
     else a.pause(); }
   function start(){ stop(); a=new Audio(SRC); a.loop=true; a.preload='auto'; a.volume=VOL; want=true; document.addEventListener('visibilitychange',sync); sync(); ui();
-    setTimeout(()=>{ if(want&&on()) toast('♪ The Streets of Prague · Alexander Nakarada'); },1800); }
+  }
   function stop(){ want=false; clearInterval(fadeT); disarm(); document.removeEventListener('visibilitychange',sync); if(a){ try{ a.pause(); a.removeAttribute('src'); a.load(); }catch(_){} a=null; } }
   function toggle(){ const m=!on(); try{ localStorage.setItem(KEY,m?'1':'0'); }catch(_){} sync(); ui(); }
   function pause(h){ hold=Math.max(0,hold+(h?1:-1)); sync(); }
@@ -2005,8 +2073,7 @@ const Dunia=(()=>{
       ['Ngobrol & menyapa',(t?'Ketik di kolom chat kanan bawah.':'Tekan T untuk mengetik, Q untuk menyapa, G untuk menu emote.')+' Pesanmu muncul sebagai balon di atas kepala dan masuk ke catatan chat teman yang berada di dekatmu.'],
       ['Title & item spesial','Title didapat dari kerajinan hadir, challenge, dan juara game. Beberapa kostum, warna, dan aura baru terbuka setelah kamu punya title tertentu. Cek di menu Avatar.'],
       ['Koin & kerja paruh waktu','Kamu dapat koin dari hadir pembinaan, isi evaluasi, kerja paruh waktu di Perpustakaan dan Loket, serta kuis literasi keuangan di Kantor Administrasi. Belanjakan di toko gaya lewat tombol koin di atas. Atur baik-baik ya, ini latihan mengelola uang.'],
-      ['Terima kasih, seniman LPC','Grafis kota dan karakter memakai aset Liberated Pixel Cup (CC-BY-SA/GPL/CC0). Daftar seniman ada di halaman Kredit (tombol di bawah Bantuan).'],
-      ['Musik kota','Musik latar "The Streets of Prague" oleh Alexander Nakarada (CreatorChords), lisensi CC BY 4.0. Tombol ♪ di pojok atas untuk menyalakan atau mematikan.']];
+      ['Terima kasih, seniman LPC','Grafis kota dan karakter memakai aset Liberated Pixel Cup (CC-BY-SA/GPL/CC0). Daftar seniman ada di halaman Kredit (tombol di bawah Bantuan).']];
     let i=0; const draw=()=>{ const [h,p]=steps[i]; openModal(`<div class="tut"><div class="num">EFL World · ${i+1} dari ${steps.length}</div><h3>${e(h)}</h3><p>${e(p)}</p><div class="dots">${steps.map((_,j)=>`<i class="${j===i?'on':''}"></i>`).join('')}</div><div class="row2">${i?'<button class="btn3" id="tPrev">Sebelumnya</button>':'<button class="btn3" id="tSkip">Lewati</button>'}<button class="btn" id="tNext">${i===steps.length-1?'Ayo jalan':'Lanjut'}</button></div></div>`);
       $('#scrim').onclick=null; if($('#tPrev')) $('#tPrev').onclick=()=>{i--;draw();}; if($('#tSkip')) $('#tSkip').onclick=fin; $('#tNext').onclick=()=>{if(i<steps.length-1){i++;draw();}else fin();}; };
     const fin=()=>{ closeLayer(); try{localStorage.setItem('efl_world_tut_v2_'+S.uid,'1');}catch(_){} }; draw();
@@ -2208,6 +2275,7 @@ function tutSteps(){
     ['Izin','Periksa surat izin: harus ber-kop universitas dan bertanda tangan Wakil Rektor bidang Kemahasiswaan. Penolakan wajib disertai catatan.'],
     ['Bahan ajar & sertifikat','Unggah materi di tab Bahan ajar. Mahasiswa hanya bisa mengunduhnya dari Perpustakaan di EFL World. Sertifikat terbit otomatis untuk peserta yang hadir setelah sesi ditutup; atur nama penanda tangan di tab Sertifikat.'],
     ['Title, game, alumni','Tab Title & Game untuk membuat title (misalnya pemenang challenge), memberikannya ke mahasiswa, dan mengatur game di Arena beserta papan skornya. Tab Alumni berisi jejak karir alumni yang mereka isi sendiri, bisa diunduh sebagai CSV.'],
+    ['IPK','Tab IPK menampilkan IPS per semester dari form monitoring, tren naik atau turun per angkatan dan jalur, serta daftar yang perlu perhatian. Mahasiswa hanya melihat grafik IPS miliknya sendiri di Beranda.'],
     ['Mahasiswa','Klik nama untuk mengubah data, mengisi IPK, memverifikasi pas foto, membuat akun, atau mereset password.'+(S.isSuper?' Sebagai Super Admin, kamu juga bisa menambah dan mencabut admin di tab "Admin & Log".':'')]];
   const s=[
     ['Halo, '+S.prof.display_name.split(' ')[0]+'!','Ini Portal EFL. Absen, izin, evaluasi, dan data dirimu sekarang ada di satu tempat.'],
