@@ -752,7 +752,7 @@ async function picDetail(id){
    <button class="btn3 full" style="margin-top:12px" id="pdX">Tutup</button>`);
   $('#pdX').onclick=closeLayer;
   const mp=(D.ips||{})[id]; if(mp&&ipsSeries(mp).length) $('#pdIps').innerHTML=`<h4 style="margin:6px 0">IPS per semester</h4><div class="chart">${ipsLine(mp)}</div>`;
-  if(m.status==='Lulus'){ try{ const a=await q(sb.from('alumni').select('*').eq('mahasiswa_id',id).maybeSingle()); if(a&&$('#pdAlu')) $('#pdAlu').innerHTML=`<h4 style="margin:10px 0 6px">Jejak alumni</h4><div class="tblwrap"><table><tbody>${row('Tahun lulus',e(a.tahun_lulus))}${row('Pekerjaan',e(a.pekerjaan))}${row('Instansi',e(a.instansi))}${row('Kota',e(a.kota))}${row('Bidang',e(a.bidang))}${row('Lanjut studi',e(a.lanjut_studi))}${row('LinkedIn',a.linkedin?`<a href="${e(a.linkedin)}" target="_blank" rel="noopener">${e(a.linkedin)}</a>`:'')}</tbody></table></div>`; }catch(_){} }
+  if(m.status==='Lulus'){ try{ const a=await q(sb.from('alumni').select('*').eq('mahasiswa_id',id).maybeSingle()); if(a&&$('#pdAlu')) $('#pdAlu').innerHTML=`<h4 style="margin:10px 0 6px">Jejak alumni</h4><div class="tblwrap"><table><tbody>${row('Tahun lulus',e(a.tahun_lulus))}${row('IPK akhir',e(ipkTxt(a.ipk_akhir)))}${row('Pekerjaan',e(a.pekerjaan))}${row('Instansi',e(a.instansi))}${row('Kota',e(a.kota))}${row('Bidang',e(a.bidang))}${row('Lanjut studi',e(a.lanjut_studi))}${row('LinkedIn',a.linkedin?`<a href="${e(a.linkedin)}" target="_blank" rel="noopener">${e(a.linkedin)}</a>`:'')}</tbody></table></div>`; }catch(_){} }
 }
 VIEWS.picringkas=el=>{
   const D=S.data, rows=mhsRows(), sites=S.picSites||[];
@@ -2302,6 +2302,8 @@ function updateBanner(){
 }
 
 /* ================= ALUMNI (akun alumni) ================= */
+const parseIpk=t=>{ t=String(t||'').trim().replace(',','.'); if(!t) return {v:null}; const n=Number(t); return (isNaN(n)||n<0||n>4)?{err:'IPK harus antara 0 dan 4, contoh 3,45.'}:{v:Math.round(n*100)/100}; };
+const ipkTxt=v=>v==null?'':Number(v).toFixed(2).replace('.',',');
 VIEWS.alumni=async el=>{
   const me=S.data.me||{};
   el.innerHTML='<div class="loading">Memuat profil alumni…</div>';
@@ -2315,6 +2317,7 @@ VIEWS.alumni=async el=>{
     <div class="row2">${f('tahun_lulus','Tahun lulus',a.tahun_lulus,'Contoh: 2025','number')}${f('kota','Kota domisili',a.kota,'Contoh: Banjarbaru')}</div>
     <div class="row2">${f('pekerjaan','Pekerjaan / posisi',a.pekerjaan,'Contoh: Perawat, Staf Akuntansi')}${f('instansi','Tempat kerja / instansi',a.instansi,'Contoh: RSUD Ulin')}</div>
     <div class="row2">${f('bidang','Bidang',a.bidang,'Contoh: Kesehatan, Keuangan, Pendidikan')}${f('lanjut_studi','Studi lanjut (jika ada)',a.lanjut_studi,'Contoh: S2 Manajemen ULM')}</div>
+    <div class="row2">${f('ipk_akhir','IPK akhir kuliah (opsional)',ipkTxt(a.ipk_akhir),'Contoh: 3,45')}<div></div></div>
     ${f('linkedin','LinkedIn (opsional)',a.linkedin,'https://linkedin.com/in/…')}
     <label for="a_pesan">Pesan untuk adik tingkat (opsional)</label><textarea id="a_pesan" maxlength="200" placeholder="Satu kalimat semangat untuk penerima beasiswa sekarang">${e(a.pesan||'')}</textarea>
     <label class="row" style="gap:8px;font-weight:600"><input type="checkbox" id="a_hall" style="width:auto" ${a.tampil_di_hall===false?'':'checked'}> Tampilkan pekerjaan, instansi, dan pesanku di Hall of Alumni</label>
@@ -2324,7 +2327,8 @@ VIEWS.alumni=async el=>{
     const v=k=>$('#a_'+k).value.trim(), th=parseInt(v('tahun_lulus'),10);
     if(v('tahun_lulus')&&(isNaN(th)||th<2015||th>2035)) return $('#aMsg').innerHTML='<div class="msg err">Tahun lulus tidak valid.</div>';
     if(v('linkedin')&&!/^https?:\/\//.test(v('linkedin'))) return $('#aMsg').innerHTML='<div class="msg err">Tautan LinkedIn harus diawali https://</div>';
-    const row={mahasiswa_id:S.prof.mahasiswa_id,tahun_lulus:isNaN(th)?null:th,kota:v('kota')||null,pekerjaan:v('pekerjaan')||null,instansi:v('instansi')||null,bidang:v('bidang')||null,lanjut_studi:v('lanjut_studi')||null,linkedin:v('linkedin')||null,pesan:v('pesan')||null,tampil_di_hall:$('#a_hall').checked,updated_at:new Date().toISOString()};
+    const ik=parseIpk(v('ipk_akhir')); if(ik.err) return $('#aMsg').innerHTML=`<div class="msg err">${ik.err}</div>`;
+    const row={mahasiswa_id:S.prof.mahasiswa_id,ipk_akhir:ik.v,tahun_lulus:isNaN(th)?null:th,kota:v('kota')||null,pekerjaan:v('pekerjaan')||null,instansi:v('instansi')||null,bidang:v('bidang')||null,lanjut_studi:v('lanjut_studi')||null,linkedin:v('linkedin')||null,pesan:v('pesan')||null,tampil_di_hall:$('#a_hall').checked,updated_at:new Date().toISOString()};
     const b=$('#aSave'); b.disabled=true;
     try{ await q(sb.from('alumni').upsert(row)); toast('Profil alumni tersimpan'); b.disabled=false; $('#aMsg').innerHTML='<div class="msg ok">Tersimpan. Terima kasih sudah berbagi kabar.</div>'; }
     catch(err){ b.disabled=false; $('#aMsg').innerHTML=`<div class="msg err">${e(errText(err))}</div>`; }
@@ -2343,14 +2347,14 @@ VIEWS.alumniadm=async el=>{
    <div class="grid kpis"><div class="kpi"><div class="l">Total alumni</div><div class="v">${L.length}</div></div><div class="kpi ok"><div class="l">Sudah isi kabar karir</div><div class="v">${filled}</div><div class="s">${L.length?Math.round(filled/L.length*100):0}% dari alumni</div></div><div class="kpi"><div class="l">Sudah login</div><div class="v">${login}</div><div class="s">${L.filter(x=>x.acc).length} punya akun</div></div></div>
    <div class="card" id="alKode"></div>
    <div class="toolbar"><input id="alQ" placeholder="Cari nama, kampus, instansi" value="${e(F.alQ||'')}"><select id="alT"><option value="">Semua tahun lulus</option>${[...new Set(L.map(x=>x.a.tahun_lulus).filter(Boolean))].sort().reverse().map(t=>`<option ${String(F.alT)===String(t)?'selected':''}>${t}</option>`).join('')}</select><button class="btn3" id="alCsv">Unduh CSV</button></div>
-   <div class="tblwrap"><table><thead><tr><th>Nama</th><th>Kampus</th><th>Lulus</th><th>Pekerjaan & instansi</th><th>Kota</th><th>Akun</th></tr></thead><tbody id="alBody"></tbody></table></div>`;
+   <div class="tblwrap"><table><thead><tr><th>Nama</th><th>Kampus</th><th>Lulus</th><th>IPK</th><th>Pekerjaan & instansi</th><th>Kota</th><th>Akun</th></tr></thead><tbody id="alBody"></tbody></table></div>`;
   const list=()=>{ const qq=(F.alQ||'').toLowerCase(); return L.filter(x=>(!qq||[x.m.nama,x.m.kampus,x.a.instansi,x.a.pekerjaan].join(' ').toLowerCase().includes(qq))&&(!F.alT||String(x.a.tahun_lulus)===String(F.alT))).sort((p,q2)=>(q2.a.tahun_lulus||0)-(p.a.tahun_lulus||0)||p.m.nama.localeCompare(q2.m.nama)); };
-  const draw=()=>{ $('#alBody').innerHTML=list().map(x=>`<tr class="click" data-m="${e(x.m.id)}"><td><b>${e(x.m.nama)}</b><div class="small mute">${e(x.d.nim||'')}</div></td><td class="small">${e(x.m.kampus||'')}<div class="mute">${e(x.m.jurusan||'')}</div></td><td>${e(x.a.tahun_lulus||'-')}</td>
+  const draw=()=>{ $('#alBody').innerHTML=list().map(x=>`<tr class="click" data-m="${e(x.m.id)}"><td><b>${e(x.m.nama)}</b><div class="small mute">${e(x.d.nim||'')}</div></td><td class="small">${e(x.m.kampus||'')}<div class="mute">${e(x.m.jurusan||'')}</div></td><td>${e(x.a.tahun_lulus||'-')}</td><td>${x.a.ipk_akhir!=null?e(ipkTxt(x.a.ipk_akhir)):'<span class="mute">-</span>'}</td>
       <td class="small">${x.a.pekerjaan||x.a.instansi?e([x.a.pekerjaan,x.a.instansi].filter(Boolean).join(' di ')):'<span class="mute">Belum diisi</span>'}${x.a.lanjut_studi?`<div class="mute">Studi: ${e(x.a.lanjut_studi)}</div>`:''}</td><td class="small">${e(x.a.kota||'')}</td>
-      <td class="small">${x.acc?(x.acc.must_change_pw?'<span class="chip wait">Belum login</span>':'<span class="chip ok">Aktif</span>'):'<span class="chip n">Belum ada</span>'}</td></tr>`).join('')||'<tr><td colspan="6" class="empty">Tidak ada alumni yang cocok.</td></tr>';
+      <td class="small">${x.acc?(x.acc.must_change_pw?'<span class="chip wait">Belum login</span>':'<span class="chip ok">Aktif</span>'):'<span class="chip n">Belum ada</span>'}</td></tr>`).join('')||'<tr><td colspan="7" class="empty">Tidak ada alumni yang cocok.</td></tr>';
     $$('#alBody [data-m]').forEach(r=>r.onclick=()=>alumniDrawer(r.dataset.m,byId[r.dataset.m]||{})); };
   $('#alQ').oninput=ev=>{F.alQ=ev.target.value;draw();}; $('#alT').onchange=ev=>{F.alT=ev.target.value;draw();};
-  $('#alCsv').onclick=()=>{ const rows=[['Nama','NIM','Kampus','Jurusan','Angkatan','Tahun lulus','Pekerjaan','Instansi','Bidang','Studi lanjut','Kota','LinkedIn','No HP']].concat(list().map(x=>[x.m.nama,x.d.nim,x.m.kampus,x.m.jurusan,x.m.angkatan,x.a.tahun_lulus,x.a.pekerjaan,x.a.instansi,x.a.bidang,x.a.lanjut_studi,x.a.kota,x.a.linkedin,x.d.no_hp]));
+  $('#alCsv').onclick=()=>{ const rows=[['Nama','NIM','Kampus','Jurusan','Angkatan','Tahun lulus','IPK akhir','Pekerjaan','Instansi','Bidang','Studi lanjut','Kota','LinkedIn','No HP']].concat(list().map(x=>[x.m.nama,x.d.nim,x.m.kampus,x.m.jurusan,x.m.angkatan,x.a.tahun_lulus,ipkTxt(x.a.ipk_akhir),x.a.pekerjaan,x.a.instansi,x.a.bidang,x.a.lanjut_studi,x.a.kota,x.a.linkedin,x.d.no_hp]));
     const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n'); const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv'})); a.download='Alumni_EFL_'+today()+'.csv'; a.click(); };
   draw();
   const KA='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
@@ -2370,14 +2374,16 @@ function alumniDrawer(mid,a){
   const f=(k,l,v,t='text')=>`<div><label for="x_${k}">${l}</label><input id="x_${k}" type="${t}" value="${e(v??'')}"></div>`;
   openDrawer(m.nama,`<p class="small mute" style="margin-top:0">${e(m.kampus||'')} · ${e(m.jurusan||'')} · Gen ${e(m.angkatan||'-')}</p>
     <div class="row2">${f('tahun_lulus','Tahun lulus',a.tahun_lulus,'number')}${f('kota','Kota',a.kota)}</div>
+    <div class="row2">${f('ipk_akhir','IPK akhir',ipkTxt(a.ipk_akhir))}<div></div></div>
     <div class="row2">${f('pekerjaan','Pekerjaan',a.pekerjaan)}${f('instansi','Instansi',a.instansi)}</div>
     <div class="row2">${f('bidang','Bidang',a.bidang)}${f('lanjut_studi','Studi lanjut',a.lanjut_studi)}</div>
     ${f('linkedin','LinkedIn',a.linkedin)}<label for="x_pesan">Pesan</label><textarea id="x_pesan">${e(a.pesan||'')}</textarea>
     <label class="row" style="gap:8px;font-weight:600"><input type="checkbox" id="x_hall" style="width:auto" ${a.tampil_di_hall===false?'':'checked'}> Tampil di Hall of Alumni</label>
     <button class="btn full" style="margin-top:14px" id="xSave">Simpan</button><button class="btn3 full" style="margin-top:8px" id="xMhs">Buka data mahasiswa & akun</button><div id="xMsg"></div>`);
   $('#xMhs').onclick=()=>mhsDrawer(mid);
-  $('#xSave').onclick=async()=>{ const v=k=>$('#x_'+k).value.trim(), th=parseInt(v('tahun_lulus'),10);
-    try{ await q(sb.from('alumni').upsert({mahasiswa_id:mid,tahun_lulus:isNaN(th)?null:th,kota:v('kota')||null,pekerjaan:v('pekerjaan')||null,instansi:v('instansi')||null,bidang:v('bidang')||null,lanjut_studi:v('lanjut_studi')||null,linkedin:v('linkedin')||null,pesan:v('pesan')||null,tampil_di_hall:$('#x_hall').checked,updated_at:new Date().toISOString()}));
+  $('#xSave').onclick=async()=>{ const v=k=>$('#x_'+k).value.trim(), th=parseInt(v('tahun_lulus'),10), ik=parseIpk(v('ipk_akhir'));
+    if(ik.err) return $('#xMsg').innerHTML=`<div class="msg err">${ik.err}</div>`;
+    try{ await q(sb.from('alumni').upsert({mahasiswa_id:mid,ipk_akhir:ik.v,tahun_lulus:isNaN(th)?null:th,kota:v('kota')||null,pekerjaan:v('pekerjaan')||null,instansi:v('instansi')||null,bidang:v('bidang')||null,lanjut_studi:v('lanjut_studi')||null,linkedin:v('linkedin')||null,pesan:v('pesan')||null,tampil_di_hall:$('#x_hall').checked,updated_at:new Date().toISOString()}));
       logAct('ubah_alumni',mid); closeLayer(); toast('Data alumni tersimpan'); render(); }catch(err){ $('#xMsg').innerHTML=`<div class="msg err">${e(errText(err))}</div>`; } };
 }
 
