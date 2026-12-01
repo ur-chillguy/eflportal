@@ -2032,7 +2032,7 @@ function updateBanner(){
   const go=()=>{ S.lastTab=S.tab; go2(); }; const go2=()=>{ b.remove(); S.tab='dunia'; renderTabs(); render(); };
   $('#wbGo').onclick=go; $('#wbAva').onclick=()=>{ if(b.classList.contains('min')){ b.classList.remove('min'); try{sessionStorage.removeItem('efl_banner_min');}catch(_){} } else go(); };
   $('#wbX').onclick=()=>{ b.classList.add('min'); try{sessionStorage.setItem('efl_banner_min','1');}catch(_){} };
-  const cv=$('#wbAva canvas'), x=cv.getContext('2d'), av=avDefault('L'), t0=performance.now();
+  const cv=$('#wbAva canvas'), x=cv.getContext('2d'), av=avNorm(S.prof&&S.prof.avatar)||avDefault(((S.data||{}).myDet||{}).jk==='P'?'P':'L'), t0=performance.now();
   clearTimeout(window.__wbRaf);
   const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
   const tick=()=>{ if(!document.body.contains(cv)) return; const T=(performance.now()-t0)/1000; x.setTransform(1,0,0,1,0,0); x.clearRect(0,0,200,224);
