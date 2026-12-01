@@ -1200,6 +1200,146 @@ const STATUS_STYLE={GM:{bg:'#1c1f24',fg:'#f2c418',t:'GM'},Arutmin:{bg:'#0f5b45',
 function myStatus(){ return S.isSuper?'GM':S.isStaff?'Arutmin':S.isPengurus?'Pengurus':((S.data||{}).me||{}).peran==='Visitor'?'Penyusup':S.isAlumni?'Alumni':''; }
 function myUnlocks(){ if(S.isSuper) return {has:()=>true,add(){}}; const u=new Set(S.myTitles||[]); if(S.isPengurus) u.add('pengurus'); if(S.isSuper) u.add('gm'); if(S.isAlumni) u.add('alumni'); return u; }
 
+/* ================= EFL DANCE (rhythm game ala Audition/AyoDance) =================
+   Musik dibuat langsung dengan WebAudio (tanpa lagu berhak cipta). Skor dikirim lewat kirim_skor('efldance'). */
+const EFLDance=(()=>{
+  const SONGS=[
+    {id:'santai',n:'Santai di Kampus',bpm:96,lv:'Mudah',bars:20,key:57,prog:[0,5,7,3],start:3,max:6,col:'#7fd0e6'},
+    {id:'semangat',n:'Semangat Pembinaan',bpm:118,lv:'Sedang',bars:24,key:60,prog:[0,7,9,5],start:4,max:7,col:'#ffd84a'},
+    {id:'lembur',n:'Lembur Hauling',bpm:136,lv:'Sulit',bars:28,key:62,prog:[9,5,0,7],start:4,max:9,col:'#ff5fa2'}];
+  const ARW={ArrowLeft:'←',ArrowUp:'↑',ArrowDown:'↓',ArrowRight:'→'}, KEYS=Object.keys(ARW);
+  const JUD=[['PERFECT',0.045,1000,'#ffd84a'],['GREAT',0.09,700,'#7fe07a'],['COOL',0.14,400,'#7fd0e6'],['BAD',0.21,100,'#ff9b6a']];
+  let G=null;
+  const mtof=m=>440*Math.pow(2,(m-69)/12);
+  function voice(ac,out,t,f,dur,type,gain,attack=0.005){ const o=ac.createOscillator(), g=ac.createGain(); o.type=type; o.frequency.setValueAtTime(f,t); g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(gain,t+attack); g.gain.exponentialRampToValueAtTime(0.0001,t+dur); o.connect(g).connect(out); o.start(t); o.stop(t+dur+0.02); }
+  function noise(ac,out,t,dur,gain,hp){ const len=Math.floor(ac.sampleRate*dur), b=ac.createBuffer(1,len,ac.sampleRate), d=b.getChannelData(0); for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*(1-i/len); const s=ac.createBufferSource(); s.buffer=b; const f=ac.createBiquadFilter(); f.type='highpass'; f.frequency.value=hp; const g=ac.createGain(); g.gain.value=gain; s.connect(f).connect(g).connect(out); s.start(t); }
+  function kick(ac,out,t){ const o=ac.createOscillator(), g=ac.createGain(); o.frequency.setValueAtTime(150,t); o.frequency.exponentialRampToValueAtTime(42,t+0.12); g.gain.setValueAtTime(0.9,t); g.gain.exponentialRampToValueAtTime(0.0001,t+0.22); o.connect(g).connect(out); o.start(t); o.stop(t+0.25); }
+  function schedule(){ // jadwalkan musik ~0.2 dtk ke depan
+    const ac=G.ac, spb=60/G.song.bpm;
+    while(G.nextStep<ac.currentTime+0.2){
+      const st=G.step, t=G.nextStep, beat=st/2, bar=Math.floor(beat/4), b4=beat%4, sg=G.song, root=sg.key+sg.prog[bar%4];
+      if(bar<sg.bars+2){
+        if(st%2===0){ kick(ac,G.mix,t); if(b4===1||b4===3) noise(ac,G.mix,t,0.18,0.35,1200); if(b4===3) voice(ac,G.mix,t,1760,0.05,'square',0.05); }
+        noise(ac,G.mix,t,0.04,st%2?0.12:0.07,7000);
+        voice(ac,G.mix,t,mtof(root-24+(st%4===3?12:0)),spb*0.45,'sawtooth',0.10);
+        if(st%4===2&&bar>=2){ for(const iv of [0,4,7]) voice(ac,G.mix,t,mtof(root+iv+(sg.prog[bar%4]===9||sg.prog[bar%4]===4?(iv===4?-1:0):0)),spb*0.4,'triangle',0.05); }
+        if(bar>=2&&(st%8===0||st%8===5)) voice(ac,G.mix,t,mtof(root+12+[0,4,7,12,7,4][(st/2+bar)%6|0]),spb*0.35,'square',0.035);
+      }
+      G.step++; G.nextStep+=spb/2;
+    }
+  }
+  function open(){
+    if(G) close(); const w=document.createElement('div'); w.id='dance';
+    w.innerHTML=`<style>
+      #dance{position:fixed;inset:0;z-index:45;background:#0d1020;color:#fff;font-family:'Pixelify Sans',system-ui,sans-serif;display:flex;flex-direction:column;user-select:none;-webkit-user-select:none;touch-action:none}
+      #dance canvas{flex:1;min-height:0;width:100%;image-rendering:pixelated;display:block}
+      #dance .dtop{position:absolute;top:10px;left:10px;right:10px;display:flex;gap:8px;align-items:center}
+      #dance .pill{background:#14202bf0;border:2px solid #000;border-radius:4px;padding:7px 12px;font:600 14px 'Pixelify Sans',system-ui;color:#fff;cursor:pointer;width:auto}
+      #dance .sp{flex:1}
+      #dance .hud{position:absolute;left:0;right:0;bottom:0;padding:10px 12px 14px;background:linear-gradient(transparent,#0d1020 30%);display:flex;flex-direction:column;align-items:center;gap:8px}
+      #dance .seq{display:flex;gap:6px;min-height:46px;flex-wrap:wrap;justify-content:center}
+      #dance .seq b{width:40px;height:42px;display:grid;place-items:center;font-size:26px;background:#22263f;border:2px solid #3a4060;border-radius:6px;color:#cfd6ff}
+      #dance .seq b.ok{background:#ffd84a;color:#14202b;border-color:#fff}
+      #dance .seq.salah b{background:#6b1f2a;border-color:#e5484d}
+      #dance .bar{position:relative;width:min(520px,92vw);height:16px;background:#22263f;border:2px solid #000;border-radius:8px;overflow:hidden}
+      #dance .bar i{position:absolute;top:0;bottom:0;width:4px;background:#fff;left:0;box-shadow:0 0 8px #fff}
+      #dance .bar u{position:absolute;top:-2px;bottom:-2px;left:75%;width:9%;transform:translateX(-50%);background:#ffd84a55;border-left:2px solid #ffd84a;border-right:2px solid #ffd84a}
+      #dance .jud{position:absolute;left:0;right:0;top:22%;text-align:center;font-size:clamp(28px,6vw,52px);font-weight:700;text-shadow:3px 3px 0 #000;pointer-events:none}
+      #dance .ctl{display:none;gap:10px;align-items:center}
+      #dance .ctl .pad{display:grid;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(2,52px);gap:6px}
+      #dance .ctl button{font-size:26px;border-radius:10px;background:#22263f;border:2px solid #4a5280;color:#fff;width:auto;padding:0;touch-action:manipulation}
+      #dance .ctl .tap{width:96px;height:96px;border-radius:50%;background:#ffd84a;color:#14202b;font-size:18px;font-weight:700;border:3px solid #fff}
+      @media (pointer:coarse){#dance .ctl{display:flex}#dance .help{display:none}}
+      #dance .menu{position:absolute;inset:0;display:grid;place-items:center;background:#0d1020e6;padding:16px}
+      #dance .menu .box{width:min(460px,100%);background:#14182c;border:2px solid #3a4060;border-radius:10px;padding:18px}
+      #dance .menu h2{margin:0 0 4px;font-size:26px}#dance .menu p{color:#b8c0e0;font-size:14px;margin:4px 0 12px;line-height:1.4}
+      #dance .song{display:flex;justify-content:space-between;align-items:center;width:100%;padding:12px 14px;margin:6px 0;background:#22263f;border:2px solid #3a4060;border-radius:8px;color:#fff;font:600 16px 'Pixelify Sans',system-ui;cursor:pointer}
+      #dance .song:hover,#dance .song:focus-visible{border-color:#ffd84a;outline:none}
+      #dance .song small{color:#b8c0e0;font-size:12px}
+    </style>
+    <canvas id="dcv"></canvas>
+    <div class="dtop"><button class="pill" id="dcX">Keluar</button><span class="pill" id="dcS" style="cursor:default">Skor 0</span><span class="pill" id="dcC" style="cursor:default">Combo 0</span><div class="sp"></div><span class="pill help" style="cursor:default;font-size:12px">Panah sesuai urutan, lalu SPASI saat garis di kotak kuning</span></div>
+    <div class="jud" id="dcJ"></div>
+    <div class="hud"><div class="seq" id="dcQ"></div><div class="bar"><u></u><i id="dcB"></i></div>
+      <div class="ctl"><div class="pad"><span></span><button data-k="ArrowUp" aria-label="Atas">↑</button><span></span><button data-k="ArrowLeft" aria-label="Kiri">←</button><button data-k="ArrowDown" aria-label="Bawah">↓</button><button data-k="ArrowRight" aria-label="Kanan">→</button></div><button class="tap" data-k=" " aria-label="Ketuk irama">TAP</button></div></div>
+    <div class="menu" id="dcM"><div class="box"><h2>EFL Dance</h2><p>Tekan tombol panah sesuai urutan yang muncul, lalu tekan <b>Spasi</b> (atau TAP) tepat saat garis putih masuk kotak kuning di ketukan ke-4. Salah tekan panah, urutan diulang dari awal. Makin tepat waktunya, makin besar skormu.</p>
+      ${SONGS.map((s,i)=>`<button class="song" data-s="${i}"><span>${s.n}<br><small>${s.bpm} BPM · ${s.bars} bar</small></span><span style="color:${s.col}">${s.lv}</span></button>`).join('')}</div></div>`;
+    document.body.appendChild(w);
+    G={w,cv:w.querySelector('#dcv'),stage:null,raf:0,state:'menu'}; G.ctx=G.cv.getContext('2d');
+    G.av=avNorm(S.prof&&S.prof.avatar)||avDefault('L'); G.mates=[{...avDefault('P'),hair:'kuncir',top:'kaos',topc:'#b0436e'},{...avDefault('L'),hair:'spike',top:'bomber',topc:'#2f6fb3'}];
+    for(const a of [G.av,...G.mates]) for(const an of ['walk','spellcast','emote']) lpcSheet(a,an);
+    w.querySelector('#dcX').onclick=close;
+    w.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>start(SONGS[+b.dataset.s]));
+    G.kd=ev=>{ if(G.state!=='play') { if(ev.key==='Escape') close(); return; } if(ARW[ev.key]||ev.key===' '){ ev.preventDefault(); press(ev.key); } else if(ev.key==='Escape') close(); };
+    window.addEventListener('keydown',G.kd);
+    w.querySelectorAll('.ctl [data-k]').forEach(b=>b.addEventListener('pointerdown',ev=>{ ev.preventDefault(); if(G.state==='play') press(b.dataset.k); }));
+    G.rs=()=>{ const d=devicePixelRatio||1; G.cv.width=Math.round(G.cv.clientWidth*d); G.cv.height=Math.round(G.cv.clientHeight*d); G.sc=Math.max(2,Math.round(Math.min(G.cv.width/200,G.cv.height/140))); G.bw=Math.ceil(G.cv.width/G.sc); G.bh=Math.ceil(G.cv.height/G.sc); if(!G.buf) G.buf=document.createElement('canvas'); G.buf.width=G.bw; G.buf.height=G.bh; G.bx=G.buf.getContext('2d'); };
+    G.rs(); addEventListener('resize',G.rs); loop();
+  }
+  function start(song){
+    const AC=window.AudioContext||window.webkitAudioContext; G.ac=G.ac||new AC(); G.ac.resume();
+    G.mix=G.ac.createGain(); G.mix.gain.value=0.55; G.mix.connect(G.ac.destination);
+    G.song=song; G.spb=60/song.bpm; G.t0=G.ac.currentTime+0.25; G.nextStep=G.t0; G.step=0;
+    G.score=0; G.combo=0; G.maxCombo=0; G.cnt={PERFECT:0,GREAT:0,COOL:0,BAD:0,MISS:0}; G.bar=-1; G.state='play'; G.sent=false;
+    G.w.querySelector('#dcM').style.display='none'; setScore();
+  }
+  const lat=()=>(G.ac.outputLatency||G.ac.baseLatency||0);
+  function newBar(bar){ const sg=G.song, len=Math.min(sg.max,sg.start+Math.floor((bar-2)/3)); G.seq=[...Array(Math.max(sg.start,len))].map(()=>KEYS[Math.floor(Math.random()*4)]); G.pos=0; G.judged=false; G.err=false; G.bar=bar; drawSeq(); }
+  function drawSeq(){ const q=G.w.querySelector('#dcQ'); q.className='seq'+(G.err?' salah':''); q.innerHTML=G.seq?G.seq.map((k,i)=>`<b class="${i<G.pos?'ok':''}">${ARW[k]}</b>`).join(''):''; }
+  function press(k){
+    const t=G.ac.currentTime-lat(), rel=(t-G.t0)/G.spb, bar=Math.floor(rel/4);
+    if(k===' '){ if(G.judged||!G.seq||G.bar<2) return; const target=G.t0+(G.bar*4+3)*G.spb, off=Math.abs(t-target);
+      if(off>0.35) return; G.judged=true; const done=G.pos>=G.seq.length; let j=done?JUD.find(x=>off<=x[1]):null; judge(j?j[0]:'MISS',j?j[2]:0,j?j[3]:'#e5484d'); return; }
+    if(!G.seq||G.judged||G.bar<2) return;
+    if(G.seq[G.pos]===k){ G.pos++; G.err=false; G.pose=(G.pose||0)+1; } else { G.pos=0; G.err=true; setTimeout(()=>{ if(G){ G.err=false; drawSeq(); } },180); }
+    drawSeq();
+  }
+  function judge(name,base,col){
+    G.cnt[name]++; if(name==='MISS'||name==='BAD') G.combo=0; else G.combo++; G.maxCombo=Math.max(G.maxCombo,G.combo);
+    G.score+=Math.round(base*(G.seq.length/4)*(1+Math.min(G.combo,20)*0.05)); setScore();
+    const j=G.w.querySelector('#dcJ'); j.textContent=name+(G.combo>1&&name!=='MISS'&&name!=='BAD'?' ×'+G.combo:''); j.style.color=col; j.animate([{transform:'scale(1.4)',opacity:1},{transform:'scale(1)',opacity:1},{opacity:0}],{duration:700,fill:'forwards'});
+    G.flash={t:performance.now(),c:col,ok:name!=='MISS'};
+  }
+  function setScore(){ G.w.querySelector('#dcS').textContent='Skor '+G.score.toLocaleString('id-ID'); G.w.querySelector('#dcC').textContent='Combo '+G.combo; }
+  async function finish(){
+    G.state='done'; const m=G.w.querySelector('#dcM'); m.style.display='grid';
+    const c=G.cnt, tot=Object.values(c).reduce((a,b)=>a+b,0)||1, acc=Math.round((c.PERFECT+c.GREAT*0.75+c.COOL*0.5+c.BAD*0.2)/tot*100);
+    m.innerHTML=`<div class="box"><h2>${e(G.song.n)}</h2><p style="font-size:30px;color:#ffd84a;margin:6px 0">${G.score.toLocaleString('id-ID')}</p>
+      <p>Perfect ${c.PERFECT} · Great ${c.GREAT} · Cool ${c.COOL} · Bad ${c.BAD} · Miss ${c.MISS}<br>Combo tertinggi ${G.maxCombo} · Ketepatan ${acc}%</p><p id="dcR">Mengirim skor…</p>
+      <button class="song" id="dcA"><span>Main lagi</span><span>↻</span></button><button class="song" id="dcO"><span>Pilih lagu lain</span><span>♪</span></button><button class="song" id="dcK"><span>Kembali ke EFL World</span><span>×</span></button></div>`;
+    m.querySelector('#dcA').onclick=()=>start(G.song); m.querySelector('#dcK').onclick=close; m.querySelector('#dcO').onclick=()=>{ close(); open(); };
+    try{ await q(sb.rpc('kirim_skor',{p_game:'efldance',p_skor:G.score,p_detail:{lagu:G.song.id,...c,combo:G.maxCombo,akurasi:acc}})); m.querySelector('#dcR').textContent='Skor tercatat di papan skor Arena.'; }
+    catch(err){ m.querySelector('#dcR').textContent='Skor belum tercatat: '+errText(err); }
+  }
+  function dancer(B,a,x,y,beat,phase,cheer){
+    const k=Math.floor(beat)%8; let an='walk',col=0,row=2;
+    if(cheer){ an='emote'; col=2; }
+    else if(G.state==='play'){ const seq=[['spellcast',3,2],['spellcast',4,2],['walk',2,3],['walk',6,1],['spellcast',5,2],['emote',2,2],['spellcast',2,2],['walk',4,2]][(k+phase)%8]; [an,col,row]=seq; }
+    const sh=lpcSheet(a,an)||lpcSheet(a,'walk'); if(!sh) return; const bob=(beat%1)<0.2?1:0;
+    B.fillStyle='rgba(0,0,0,.35)'; B.fillRect(x-10,y-2,20,3); B.drawImage(sh,col*64,row*64,64,64,x-32,y-62+bob,64,64);
+  }
+  function loop(){
+    if(!G) return; G.raf=requestAnimationFrame(loop); const B=G.bx, W=G.bw, H=G.bh, now=performance.now();
+    let beat=now/600;
+    if(G.state==='play'){ schedule(); const rel=(G.ac.currentTime-lat()-G.t0)/G.spb; beat=Math.max(0,rel); const bar=Math.floor(rel/4);
+      if(rel>=0&&bar!==G.bar&&bar>=2&&bar<G.song.bars+2){ if(G.bar>=2&&!G.judged) judge('MISS',0,'#e5484d'); newBar(bar); }
+      if(bar<2){ G.seq=null; const q=G.w.querySelector('#dcQ'); q.className='seq'; q.innerHTML=`<b style="width:auto;padding:0 14px;font-size:18px">${rel<0?'Siap…':'Mulai dalam '+(8-Math.max(0,Math.floor(rel)))}</b>`; }
+      G.w.querySelector('#dcB').style.left=((rel%4+4)%4/4*100)+'%';
+      if(bar>=G.song.bars+2){ if(G.bar>=2&&!G.judged) judge('MISS',0,'#e5484d'); finish(); } }
+    // panggung
+    B.fillStyle='#0d1020'; B.fillRect(0,0,W,H);
+    const floorY=Math.round(H*0.62);
+    for(let i=0;i<6;i++){ const a=Math.sin(beat*0.8+i)*0.5, cx=W*(i+0.5)/6; B.fillStyle=['#ff5fa255','#7fd0e655','#ffd84a55','#7fe07a55','#b48cff55','#ff9b6a55'][(i+Math.floor(beat))%6]; B.beginPath(); B.moveTo(cx,0); B.lineTo(cx+a*W*0.4-14,floorY); B.lineTo(cx+a*W*0.4+14,floorY); B.closePath(); B.fill(); }
+    const ts=8; for(let y=floorY;y<H;y+=ts) for(let x=0;x<W;x+=ts){ const on=((x/ts+y/ts+Math.floor(beat))%3)===0; B.fillStyle=on?['#ff5fa2','#7fd0e6','#ffd84a'][Math.floor(beat)%3]:(((x+y)/ts)%2?'#1c2140':'#232a50'); B.fillRect(x,y,ts-1,ts-1); }
+    if(G.flash&&now-G.flash.t<250&&G.flash.ok){ B.fillStyle=G.flash.c+'33'; B.fillRect(0,0,W,H); }
+    const cy=Math.min(H-6,floorY+Math.round((H-floorY)*0.55)), cheer=G.flash&&now-G.flash.t<400&&G.flash.ok;
+    dancer(B,G.mates[0],Math.round(W*0.28),cy-6,beat,2,false); dancer(B,G.mates[1],Math.round(W*0.72),cy-6,beat,4,false); dancer(B,G.av,Math.round(W/2),cy,beat,0,cheer);
+    const X=G.ctx; X.imageSmoothingEnabled=false; X.drawImage(G.buf,0,0,G.bw*G.sc,G.bh*G.sc);
+  }
+  function close(){ if(!G) return; cancelAnimationFrame(G.raf); removeEventListener('keydown',G.kd); removeEventListener('resize',G.rs); try{ G.mix&&G.mix.disconnect(); G.ac&&G.ac.close(); }catch(_){} G.w.remove(); G=null; }
+  return {open,close};
+})();
+
 /* ================= KOIN EFL (dihitung di server) ================= */
 const KOIN={saldo:null,milik:new Set(),kerja:new Set(),riwayat:[],toko:[],t:0};
 const fmtKoin=n=>Number(n||0).toLocaleString('id-ID');
@@ -1708,10 +1848,10 @@ const Dunia=(()=>{
       const boards=await Promise.all(games.map(g=>q(sb.rpc('papan_skor',{p_game:g.id,p_limit:10}))));
       const md=$('#layer .modal'); if(!md) return;
       md.innerHTML=`<h3>Arena Permainan</h3><p class="small mute" style="margin-top:0">Main dari browser yang sama dengan portal ini supaya skormu otomatis masuk papan skor. Peringkat 1 mendapat title juara.</p>
-        ${games.map((g,i)=>{const tt=(S.titleDefs||{})[g.title_juara];return `<div class="card" style="margin:10px 0"><div class="row" style="justify-content:space-between;align-items:flex-start"><div style="flex:1;min-width:180px"><h3 style="margin:0">${e(g.nama)}</h3><div class="small mute">${e(g.deskripsi||'')}</div>${tt?`<div class="small" style="margin-top:4px">Hadiah juara: <b style="color:${e(tt.warna)}">${e(tt.nama)}</b></div>`:''}</div><a class="btn" href="${e(g.url)}" target="_blank" rel="noopener" style="text-decoration:none">Main</a></div>
+        ${games.map((g,i)=>{const tt=(S.titleDefs||{})[g.title_juara];return `<div class="card" style="margin:10px 0"><div class="row" style="justify-content:space-between;align-items:flex-start"><div style="flex:1;min-width:180px"><h3 style="margin:0">${e(g.nama)}</h3><div class="small mute">${e(g.deskripsi||'')}</div>${tt?`<div class="small" style="margin-top:4px">Hadiah juara: <b style="color:${e(tt.warna)}">${e(tt.nama)}</b></div>`:''}</div><a class="btn" href="${e(g.url)}" ${String(g.url).startsWith('#')?`data-ig="${e(g.url.slice(1))}"`:'target="_blank" rel="noopener"'} style="text-decoration:none">Main</a></div>
           <div class="tblwrap" style="margin-top:10px"><table><thead><tr><th>#</th><th>Pemain</th><th style="text-align:right">Skor</th></tr></thead><tbody>${boards[i].map(r=>`<tr${r.user_id===S.uid?' style="background:#fbf1de"':''}><td><b>${r.peringkat}</b></td><td>${e(r.nama)}</td><td style="text-align:right;font-variant-numeric:tabular-nums"><b>${Number(r.skor).toLocaleString('id-ID')}</b></td></tr>`).join('')||'<tr><td colspan="3" class="empty">Belum ada skor. Jadilah yang pertama.</td></tr>'}</tbody></table></div></div>`;}).join('')||'<p class="mute">Belum ada permainan.</p>'}
         <button class="btn3 full" id="pX">Tutup</button>`;
-      $('#pX').onclick=closeLayer;
+      $('#pX').onclick=closeLayer; $$('[data-ig]',md).forEach(a=>a.onclick=ev=>{ ev.preventDefault(); closeLayer(); if(a.dataset.ig==='efldance') EFLDance.open(); });
     }catch(err){ toast(errText(err)); }
   }
   async function hall(){
