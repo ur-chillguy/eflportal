@@ -1202,6 +1202,25 @@ function myUnlocks(){ if(S.isSuper) return {has:()=>true,add(){}}; const u=new S
 
 /* ================= EFL DANCE (rhythm game ala Audition/AyoDance) =================
    Musik dibuat langsung dengan WebAudio (tanpa lagu berhak cipta). Skor dikirim lewat kirim_skor('efldance'). */
+// BGM EFL World: "The Streets of Prague" - Alexander Nakarada (CreatorChords), CC BY 4.0. Kredit di kredit.html dan tombol Bantuan.
+const BGM=(()=>{
+  const SRC='assets/world/bgm-streets-of-prague.mp3', KEY='efl_bgm_v1', VOL=0.55;
+  let a=null, want=false, hold=0, gest=null, fadeT=null;
+  const on=()=>{ try{ return localStorage.getItem(KEY)!=='0'; }catch(_){ return true; } };
+  const ui=()=>{ const b=document.getElementById('dBgm'); if(!b) return; const m=on(); b.classList.toggle('off',!m); b.setAttribute('aria-pressed',String(m)); b.title=m?'Musik nyala. Ketuk untuk mematikan':'Musik mati. Ketuk untuk menyalakan'; };
+  const disarm=()=>{ if(gest){ removeEventListener('pointerdown',gest,true); removeEventListener('keydown',gest,true); gest=null; } };
+  const arm=()=>{ if(gest) return; gest=()=>{ disarm(); sync(); }; addEventListener('pointerdown',gest,true); addEventListener('keydown',gest,true); };
+  function fadeIn(){ clearInterval(fadeT); if(!a) return; a.volume=0; let v=0; fadeT=setInterval(()=>{ if(!a){ clearInterval(fadeT); return; } v=Math.min(VOL,v+VOL/20); a.volume=v; if(v>=VOL) clearInterval(fadeT); },100); }
+  function sync(){ if(!a) return;
+    if(want&&on()&&!hold&&!document.hidden){ if(a.paused){ const p=a.play(); if(p&&p.then) p.then(fadeIn,arm); } }
+    else a.pause(); }
+  function start(){ stop(); a=new Audio(SRC); a.loop=true; a.preload='auto'; a.volume=VOL; want=true; document.addEventListener('visibilitychange',sync); sync(); ui();
+    setTimeout(()=>{ if(want&&on()) toast('♪ The Streets of Prague · Alexander Nakarada'); },1800); }
+  function stop(){ want=false; clearInterval(fadeT); disarm(); document.removeEventListener('visibilitychange',sync); if(a){ try{ a.pause(); a.removeAttribute('src'); a.load(); }catch(_){} a=null; } }
+  function toggle(){ const m=!on(); try{ localStorage.setItem(KEY,m?'1':'0'); }catch(_){} sync(); ui(); }
+  function pause(h){ hold=Math.max(0,hold+(h?1:-1)); sync(); }
+  return {start,stop,toggle,pause,ui};
+})();
 const EFLDance=(()=>{
   const SONGS=[
     {id:'santai',n:'Santai di Kampus',bpm:96,lv:'Mudah',bars:20,key:57,prog:[0,5,7,3],start:3,max:6,col:'#7fd0e6'},
@@ -1229,7 +1248,7 @@ const EFLDance=(()=>{
     }
   }
   function open(){
-    if(G) close(); const w=document.createElement('div'); w.id='dance';
+    if(G) close(); BGM.pause(true); const w=document.createElement('div'); w.id='dance';
     w.innerHTML=`<style>
       #dance{position:fixed;inset:0;z-index:45;background:#0d1020;color:#fff;font-family:'Pixelify Sans',system-ui,sans-serif;display:flex;flex-direction:column;user-select:none;-webkit-user-select:none;touch-action:none}
       #dance canvas{flex:1;min-height:0;width:100%;image-rendering:pixelated;display:block}
@@ -1344,7 +1363,7 @@ const EFLDance=(()=>{
     dancer(B,G.mates[0],Math.round(W*0.28),cy-6,beat,2,false); dancer(B,G.mates[1],Math.round(W*0.72),cy-6,beat,4,false); dancer(B,G.av,Math.round(W/2),cy,beat,0,cheer);
     const X=G.ctx; X.imageSmoothingEnabled=false; X.drawImage(G.buf,0,0,G.bw*G.sc,G.bh*G.sc);
   }
-  function close(){ if(!G) return; cancelAnimationFrame(G.raf); removeEventListener('keydown',G.kd); removeEventListener('resize',G.rs); try{ G.mix&&G.mix.disconnect(); G.ac&&G.ac.close(); }catch(_){} G.w.remove(); G=null; }
+  function close(){ if(!G) return; BGM.pause(false); cancelAnimationFrame(G.raf); removeEventListener('keydown',G.kd); removeEventListener('resize',G.rs); try{ G.mix&&G.mix.disconnect(); G.ac&&G.ac.close(); }catch(_){} G.w.remove(); G=null; }
   return {open,close};
 })();
 
@@ -1460,10 +1479,11 @@ const Dunia=(()=>{
       @media (pointer:coarse){#dunia .joy{display:block}}
       @media (pointer:fine){#dunia .emo{left:10px}}
       @media (max-width:560px){#dunia .mm{width:92px;height:92px}#dunia .chatbox{width:calc(100% - 150px)}#dunia .hide-s{display:none}}
+      #dunia #dBgm.off{opacity:.55;text-decoration:line-through}
     </style>
     <canvas id="dCv"></canvas>
     <div class="hud"><button class="pill" id="dOut">Keluar</button><span class="pill" id="dOn" style="cursor:default">1 online</span><div class="sp"></div>
-      <button class="pill" id="dKoin" title="Dompet koin EFL" aria-label="Dompet koin"><i class="coin" aria-hidden="true"></i><span data-koin>…</span></button><button class="pill" id="dAv">Avatar</button><button class="pill hide-s" id="dHelp">Bantuan</button><a class="pill hide-s" href="kredit.html" target="_blank" rel="noopener" style="text-decoration:none">Kredit</a><canvas class="mm" id="dMm" width="132" height="132" aria-label="Peta mini"></canvas></div>
+      <button class="pill" id="dKoin" title="Dompet koin EFL" aria-label="Dompet koin"><i class="coin" aria-hidden="true"></i><span data-koin>…</span></button><button class="pill" id="dAv">Avatar</button><button class="pill" id="dBgm" aria-label="Musik" aria-pressed="true">♪</button><button class="pill hide-s" id="dHelp">Bantuan</button><a class="pill hide-s" href="kredit.html" target="_blank" rel="noopener" style="text-decoration:none">Kredit</a><canvas class="mm" id="dMm" width="132" height="132" aria-label="Peta mini"></canvas></div>
     <button class="act hidden" id="dAct"></button>
     <div class="joy" id="dJoy"><i></i></div>
     <div class="emo"><button class="pill" id="dWave" title="Emote (G)" aria-haspopup="true">Emote</button>${S.isSuper?'<button class="pill" id="dHit" title="Pukul pemain terdekat (F)" style="background:#7a1f1f">Pukul</button>':''}<div class="emom hidden" id="dEmoM" role="menu">${Object.entries(EMO).map(([k,v])=>`<button class="pill" role="menuitem" data-emo="${k}">${v.n}</button>`).join('')}</div></div>
@@ -1472,7 +1492,7 @@ const Dunia=(()=>{
     const cv=$('#dCv'); st.cv=cv; st.ctx=cv.getContext('2d'); resize(); window.addEventListener('resize',resize);
     $('#dOut').onclick=()=>{ close(); go(S.lastTab||(S.isStaff?'ringkasan':'beranda')); };
     $('#dKoin').onclick=dompet; koinMuat(true).catch(()=>{});
-    $('#dAv').onclick=()=>editor(false); $('#dHelp').onclick=tutorial; $('#dAct').onclick=interact;
+    $('#dAv').onclick=()=>editor(false); $('#dHelp').onclick=tutorial; $('#dBgm').onclick=BGM.toggle; BGM.start(); $('#dAct').onclick=interact;
     $('#dWave').onclick=()=>$('#dEmoM').classList.toggle('hidden'); $$('#dEmoM [data-emo]').forEach(b=>b.onclick=()=>doEmote(b.dataset.emo)); if($('#dHit')) $('#dHit').onclick=punch;
     $('#dChat').onsubmit=ev=>{ev.preventDefault();const t=$('#dMsg').value.trim();if(!t)return;$('#dMsg').value='';sendChat(t);$('#dMsg').blur();};
     st.kd=ev=>{ if(/INPUT|TEXTAREA|SELECT/.test(ev.target.tagName)||$('#layer').innerHTML) return; const k=ev.key.toLowerCase();
@@ -1985,16 +2005,18 @@ const Dunia=(()=>{
       ['Ngobrol & menyapa',(t?'Ketik di kolom chat kanan bawah.':'Tekan T untuk mengetik, Q untuk menyapa, G untuk menu emote.')+' Pesanmu muncul sebagai balon di atas kepala dan masuk ke catatan chat teman yang berada di dekatmu.'],
       ['Title & item spesial','Title didapat dari kerajinan hadir, challenge, dan juara game. Beberapa kostum, warna, dan aura baru terbuka setelah kamu punya title tertentu. Cek di menu Avatar.'],
       ['Koin & kerja paruh waktu','Kamu dapat koin dari hadir pembinaan, isi evaluasi, kerja paruh waktu di Perpustakaan dan Loket, serta kuis literasi keuangan di Kantor Administrasi. Belanjakan di toko gaya lewat tombol koin di atas. Atur baik-baik ya, ini latihan mengelola uang.'],
-      ['Terima kasih, seniman LPC','Grafis kota dan karakter memakai aset Liberated Pixel Cup (CC-BY-SA/GPL/CC0). Daftar seniman ada di halaman Kredit (tombol di bawah Bantuan).']];
+      ['Terima kasih, seniman LPC','Grafis kota dan karakter memakai aset Liberated Pixel Cup (CC-BY-SA/GPL/CC0). Daftar seniman ada di halaman Kredit (tombol di bawah Bantuan).'],
+      ['Musik kota','Musik latar "The Streets of Prague" oleh Alexander Nakarada (CreatorChords), lisensi CC BY 4.0. Tombol ♪ di pojok atas untuk menyalakan atau mematikan.']];
     let i=0; const draw=()=>{ const [h,p]=steps[i]; openModal(`<div class="tut"><div class="num">EFL World · ${i+1} dari ${steps.length}</div><h3>${e(h)}</h3><p>${e(p)}</p><div class="dots">${steps.map((_,j)=>`<i class="${j===i?'on':''}"></i>`).join('')}</div><div class="row2">${i?'<button class="btn3" id="tPrev">Sebelumnya</button>':'<button class="btn3" id="tSkip">Lewati</button>'}<button class="btn" id="tNext">${i===steps.length-1?'Ayo jalan':'Lanjut'}</button></div></div>`);
       $('#scrim').onclick=null; if($('#tPrev')) $('#tPrev').onclick=()=>{i--;draw();}; if($('#tSkip')) $('#tSkip').onclick=fin; $('#tNext').onclick=()=>{if(i<steps.length-1){i++;draw();}else fin();}; };
     const fin=()=>{ closeLayer(); try{localStorage.setItem('efl_world_tut_v2_'+S.uid,'1');}catch(_){} }; draw();
   }
   function close(){
     const ed=$('#avEd'); if(ed) ed.remove();
-    if(!st){ const d=$('#dunia'); d&&d.remove(); return; }
+    if(!st){ BGM.stop(); const d=$('#dunia'); d&&d.remove(); return; }
     cancelAnimationFrame(st.raf); window.removeEventListener('keydown',st.kd); window.removeEventListener('keyup',st.ku); window.removeEventListener('resize',resize);
     clearTimeout(st.trackT); clearTimeout(st.reTimer);
+    BGM.stop();
     if(st.ch){ try{ st.ch.untrack(); sb.removeChannel(st.ch); }catch(_){} }
     const d=$('#dunia'); d&&d.remove(); st=null;
   }
