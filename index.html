@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f5b45">
 <title>Portal EFL — Beasiswa Arutmin Effort & Vokasi</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;600;700&family=DM+Serif+Display&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js"></script>
@@ -133,6 +133,140 @@ tr.click{cursor:pointer} tr.click:hover td{background:var(--soft)}
 @keyframes sp{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.spin{animation:none}}
 .loading{padding:60px 0;text-align:center;color:var(--mute)}
+/* ===== Naranta / Pengurus EFL ===== */
+.nr{--n-bg:#07161F;--n-s1:#0c2233;--n-s2:#0f2c46;--n-line:#1f3d5c;--n-tx:#e9effa;--n-mu:#9db1cc;--n-lime:#ADEA04;--n-blue:#093AFF;--n-mid:#0B255D;
+ font-family:Poppins,ui-sans-serif,system-ui,sans-serif;color:var(--n-tx);background:var(--n-bg);border-radius:20px;overflow:hidden;margin:0 -4px}
+.nr *{box-sizing:border-box}
+.nr h1,.nr h2,.nr h3{font-family:'DM Serif Display',Georgia,serif;font-weight:400;color:#fff;letter-spacing:0;margin:0}
+.nr a{color:var(--n-lime)}
+.nr .hero{position:relative;padding:34px 22px 28px;background:radial-gradient(120% 90% at 85% -10%,#0b3bd0 0%,#0B255D 38%,#07161F 78%);overflow:hidden}
+.nr .hero .logo{height:54px;width:auto;display:block;margin-bottom:18px}
+.nr .hero h1{font-size:clamp(34px,7vw,56px);line-height:1.02}
+.nr .hero h1 em{font-style:normal;color:var(--n-lime)}
+.nr .hero p{max-width:520px;color:#c5d3ea;margin:12px 0 0;font-size:15px}
+.nr .hero .tag{font-family:'DM Serif Display',serif;font-style:italic;color:var(--n-lime);margin-top:14px;font-size:17px}
+.nr .emb{position:absolute;right:-30px;top:-20px;width:230px;height:230px;opacity:.9;animation:nrSpin 60s linear infinite}
+@keyframes nrSpin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.nr .emb{animation:none}}
+.nr .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--n-line);margin-top:24px;border:1px solid var(--n-line);border-radius:12px;overflow:hidden}
+.nr .stats div{background:#0a1d2e;padding:12px 10px}
+.nr .stats b{display:block;font:400 28px/1 'DM Serif Display',serif;color:var(--n-lime)}
+.nr .stats span{font-size:12px;color:var(--n-mu)}
+.nr .sec{padding:26px 22px;border-top:1px solid var(--n-line)}
+.nr .sec>h2{font-size:28px;margin-bottom:4px}
+.nr .sub{color:var(--n-mu);font-size:13.5px;margin:0 0 16px}
+.nr .nav{display:flex;gap:4px;overflow-x:auto;padding:10px 14px;background:#081b2a;border-top:1px solid var(--n-line);position:sticky;top:0;z-index:3;scrollbar-width:none}
+.nr .nav::-webkit-scrollbar{display:none}
+.nr .nav a{color:var(--n-mu);text-decoration:none;font-size:13px;font-weight:600;padding:7px 12px;border-radius:8px;white-space:nowrap}
+.nr .nav a:hover,.nr .nav a:focus-visible{color:#fff;background:var(--n-s2);outline:none}
+.nr button,.nr input,.nr select,.nr textarea{font-family:inherit}
+.nr .btnL{background:var(--n-lime);color:#07161F;border:0;border-radius:10px;padding:10px 16px;font-weight:700;font-size:14px;cursor:pointer;width:auto}
+.nr .btnL:hover{filter:brightness(1.07)}
+.nr .btnG{background:transparent;color:var(--n-tx);border:1.5px solid var(--n-line);border-radius:10px;padding:9px 14px;font-weight:600;font-size:13px;cursor:pointer;width:auto}
+.nr .btnG:hover{border-color:var(--n-lime)}
+.nr .btnT{background:none;border:0;color:var(--n-lime);font-weight:600;font-size:13px;cursor:pointer;padding:4px 6px;width:auto;text-decoration:underline;text-underline-offset:3px}
+.nr button:focus-visible,.nr input:focus-visible,.nr select:focus-visible,.nr textarea:focus-visible{outline:2px solid var(--n-lime);outline-offset:2px}
+.nr .two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:700px){.nr .two{grid-template-columns:1fr}.nr .stats{grid-template-columns:repeat(2,1fr)}.nr .emb{width:160px;height:160px}}
+.nr .misi{margin:0;padding-left:20px;color:#d3def0;font-size:14.5px}.nr .misi li{margin:0 0 8px}
+.nr .vis{font-family:'DM Serif Display',serif;font-size:20px;line-height:1.35;color:#fff;margin:0;border-left:3px solid var(--n-lime);padding-left:14px}
+/* struktur */
+.nr .lvl{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--n-mu);margin:18px 0 8px;font-weight:600}
+.nr .grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.nr .pc{text-align:left;background:var(--n-s1);border:1.5px solid var(--n-line);border-radius:14px;padding:14px;cursor:pointer;color:var(--n-tx);width:100%;transition:border-color .15s,transform .15s}
+.nr .pc:hover{border-color:#3a6aa8;transform:translateY(-2px)}
+.nr .pc.on{border-color:var(--n-lime);background:var(--n-s2)}
+.nr .pc small{display:block;color:var(--n-lime);font-weight:600;font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+.nr .pc b{display:block;font-size:15px;margin-top:3px}
+.nr .pc span{display:block;font-size:12px;color:var(--n-mu);margin-top:2px}
+.nr .pc.me{box-shadow:inset 3px 0 0 var(--n-lime)}
+.nr .div{background:var(--n-s1);border:1px solid var(--n-line);border-radius:16px;padding:12px}
+.nr .div>h3{font-size:19px;margin:2px 4px 10px}
+.nr .div .pc{margin-bottom:8px;background:#0a1c2c}
+.nr .det{margin-top:14px;background:linear-gradient(135deg,#0f2c46,#0B255D);border:1px solid #2a5385;border-radius:16px;padding:18px}
+.nr .det h3{font-size:24px}
+.nr .det .role{color:var(--n-lime);font-weight:600;font-size:13px;margin:2px 0 10px}
+.nr .det ul{margin:8px 0 0;padding-left:18px;color:#d3def0;font-size:14px}.nr .det li{margin:0 0 6px}
+.nr .det dl{margin:10px 0 0;display:grid;gap:8px}.nr .det dt{font-weight:600;color:#fff;font-size:14px}.nr .det dd{margin:0;color:var(--n-mu);font-size:13.5px}
+/* alur */
+.nr .flow{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;counter-reset:f}
+.nr .flow div{background:var(--n-s1);border:1px solid var(--n-line);border-radius:12px;padding:12px}
+.nr .flow b{display:block;font:400 22px 'DM Serif Display',serif;color:var(--n-lime)}
+.nr .flow strong{font-size:13.5px}.nr .flow p{margin:4px 0 0;font-size:12.5px;color:var(--n-mu)}
+@media(max-width:760px){.nr .flow{grid-template-columns:1fr}}
+/* todo */
+.nr .bar{height:8px;background:#12304b;border-radius:9px;overflow:hidden;margin:8px 0 14px}.nr .bar i{display:block;height:100%;background:var(--n-lime);border-radius:9px;transition:width .4s}
+.nr .seg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.nr .seg button{background:transparent;border:1.5px solid var(--n-line);color:var(--n-mu);border-radius:9px;padding:7px 12px;font-weight:600;font-size:13px;cursor:pointer;width:auto}
+.nr .seg button.on{border-color:var(--n-lime);color:#fff;background:var(--n-s2)}
+.nr .grp{margin:18px 0 6px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--n-lime);font-weight:600}
+.nr .tk{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:start;padding:11px 0;border-bottom:1px solid var(--n-line)}
+.nr .tk .st{width:28px;height:28px;border-radius:8px;border:2px solid #3a5f88;background:transparent;color:#07161F;font-weight:800;cursor:pointer;display:grid;place-items:center;padding:0}
+.nr .tk .st[data-s="Berjalan"]{border-color:var(--n-lime);background:linear-gradient(90deg,var(--n-lime) 50%,transparent 50%)}
+.nr .tk .st[data-s="Selesai"]{background:var(--n-lime);border-color:var(--n-lime)}
+.nr .tk .st:disabled{cursor:default;opacity:.55}
+.nr .tk.done .tt{text-decoration:line-through;color:var(--n-mu)}
+.nr .tk .tt{font-weight:600;font-size:14.5px}
+.nr .tk .ds{font-size:12.5px;color:var(--n-mu);margin-top:2px}
+.nr .tk .mt{font-size:12px;color:var(--n-mu);margin-top:3px}
+.nr .tk .du{text-align:right;font-size:12.5px;font-weight:600;white-space:nowrap}
+.nr .tk .du.bad{color:#ff8b7a}.nr .tk .du.warn{color:#ffc86b}.nr .tk .du.ok{color:var(--n-lime)}
+.nr .tk .du small{display:block;font-weight:400;color:var(--n-mu)}
+.nr .foot{font-size:12.5px;color:var(--n-mu);margin-top:12px}
+/* timeline */
+.nr .tl{position:relative;margin:6px 0 0 8px;padding-left:22px;border-left:2px solid var(--n-line)}
+.nr .tl .ms{position:relative;padding:0 0 20px}
+.nr .tl .ms::before{content:"";position:absolute;left:-30px;top:4px;width:14px;height:14px;border-radius:50%;background:var(--n-bg);border:3px solid #3a5f88}
+.nr .tl .ms.now::before{border-color:var(--n-lime);background:var(--n-lime);box-shadow:0 0 0 5px #adea0433}
+.nr .tl .ms.past::before{background:#3a5f88}
+.nr .tl .rg{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--n-lime);font-weight:600}
+.nr .tl h3{font-size:22px;margin:2px 0}
+.nr .tl p{margin:0;color:var(--n-mu);font-size:13.5px}
+.nr .tl .nw{color:var(--n-lime);font-weight:600;font-size:12px}
+/* kabar */
+.nr .kb{padding:14px 0;border-bottom:1px solid var(--n-line)}
+.nr .kb:first-child{padding-top:0}
+.nr .kb h3{font-size:20px}
+.nr .kb .tp{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:600;color:var(--n-lime)}
+.nr .kb .tp.penting{color:#ffc86b}
+.nr .kb p{margin:6px 0;white-space:pre-wrap;color:#d3def0;font-size:14px}
+.nr .kb .by{font-size:12px;color:var(--n-mu)}
+.nr label.f{display:block;font-size:12.5px;font-weight:600;color:var(--n-mu);margin:10px 0 4px}
+.nr .fi,.nrm .fi{width:100%;background:#0a1c2c;color:#fff;border:1.5px solid var(--n-line);border-radius:10px;padding:10px 12px;font-size:14px}
+.nr .fi::placeholder{color:#6f86a6}
+/* identitas */
+.nr .pal{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.nr .pal div{border-radius:12px;padding:14px 10px 10px;font-size:12px;border:1px solid #ffffff22;min-height:92px;display:flex;flex-direction:column;justify-content:flex-end}
+.nr .pal b{font-size:13px}
+@media(max-width:600px){.nr .pal{grid-template-columns:repeat(2,1fr)}}
+.nr .logos{display:flex;gap:14px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.nr .logos img{height:64px;width:auto;background:#07161F;border-radius:10px;padding:8px}
+.nr .logos .lb{background:#fff}
+.nr .chk{margin:0;padding:0;list-style:none;columns:2;font-size:14px;color:#d3def0}.nr .chk li{margin:0 0 8px;break-inside:avoid;padding-left:20px;position:relative}
+.nr .chk li::before{content:"";position:absolute;left:0;top:6px;width:9px;height:9px;border-radius:2px;background:var(--n-lime)}
+@media(max-width:600px){.nr .chk{columns:1}}
+.nr .big{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.nr .big div{background:var(--n-s1);border:1px solid var(--n-line);border-radius:12px;padding:14px}
+.nr .big b{font:400 30px/1 'DM Serif Display',serif;color:var(--n-lime);display:block}
+.nr .big span{font-size:12.5px;color:var(--n-mu)}
+@media(max-width:700px){.nr .big{grid-template-columns:repeat(2,1fr)}}
+.nr .empty{color:var(--n-mu);font-size:14px;padding:6px 0}
+/* overlay game */
+#narOv{position:fixed;inset:0;z-index:50;background:#07161F;overflow-y:auto;overscroll-behavior:contain}
+#narOv .bk{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:10px 14px;background:#07161Ff2;border-bottom:1px solid #1f3d5c}
+#narOv .bk button{background:#ADEA04;color:#07161F;border:0;border-radius:8px;padding:9px 14px;font:700 14px Poppins,system-ui,sans-serif;cursor:pointer;width:auto}
+#narOv .bk span{color:#9db1cc;font:600 13px Poppins,system-ui,sans-serif}
+#narOv .nr{border-radius:0;margin:0 auto;max-width:900px}
+.nrm .fi{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+.nrcard{background:#07161F;border:1px solid #1f3d5c;border-radius:var(--r);padding:16px;margin-bottom:14px;color:#e9effa}
+.nrcard h3{font-family:'DM Serif Display',Georgia,serif;font-weight:400;font-size:20px;color:#fff;margin:0 0 6px}
+.nrcard .kk{padding:10px 0;border-top:1px solid #1f3d5c}.nrcard .kk:first-of-type{border-top:0}
+.nrcard .kk b{display:block;font-size:14.5px}.nrcard .kk p{margin:3px 0;font-size:13px;color:#c5d3ea;white-space:pre-wrap}.nrcard .kk small{color:#9db1cc;font-size:12px}
+.nrcard .btnL{background:#ADEA04;color:#07161F;border:0;border-radius:10px;padding:9px 14px;font-weight:700;font-size:13px;cursor:pointer;width:auto;margin-top:6px}
+.nrcard .tp{font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:#ADEA04}.nrcard .tp.penting{color:#ffc86b}
+#dunia #dNar{border-color:#ADEA04;color:#ADEA04;display:inline-flex;align-items:center;gap:7px;position:relative}
+#dunia #dNar svg{flex:none}
+#dunia #dNar.new::after{content:"";position:absolute;top:-5px;right:-5px;width:11px;height:11px;border-radius:50%;background:#ADEA04;border:2px solid #000}
 </style>
 </head>
 <body>
@@ -356,15 +490,16 @@ function showChangePw(forced){
 
 /* ================= SHELL ================= */
 function tabsFor(){
-  if(S.isStaff){ const t=[['ringkasan','Ringkasan'],['sesi','Sesi'],['mhs','Mahasiswa'],['site','Site'],['ipk','IPK'],['izin','Izin'],['evaluasi','Evaluasi'],['bahan','Bahan ajar'],['sertadm','Sertifikat'],['titlegame','Title & Game'],['alumniadm','Alumni'],['seleksi','Seleksi']]; if(S.isSuper) t.push(['admin','Admin & Log']); return t; }
-  if(S.isPic) return [['picringkas','Ringkasan site'],['picmhs','Mahasiswa'],['ipk','IPK']];
-  if(S.isAlumni) return [['alumni','Profil alumni'],['sertku','Sertifikat'],['kehadiran','Riwayat pembinaan'],['profil','Data diri']];
-  const t=[['beranda','Beranda'],['kehadiran','Kehadiran'],['izinku','Izin'],['evalku','Evaluasi'],['sertku','Sertifikat'],['profil','Profil']];
+  if(S.isStaff){ const t=[['ringkasan','Ringkasan'],['sesi','Sesi'],['mhs','Mahasiswa'],['site','Site'],['ipk','IPK'],['izin','Izin'],['evaluasi','Evaluasi'],['bahan','Bahan ajar'],['sertadm','Sertifikat'],['titlegame','Title & Game'],['alumniadm','Alumni'],['seleksi','Seleksi'],['naranta','Pengurus EFL']]; if(S.isSuper) t.push(['admin','Admin & Log']); return t; }
+  if(S.isPic) return [['picringkas','Ringkasan site'],['picmhs','Mahasiswa'],['ipk','IPK'],['naranta','Pengurus EFL']];
+  if(S.isAlumni) return [['alumni','Profil alumni'],['sertku','Sertifikat'],['kehadiran','Riwayat pembinaan'],['naranta','Pengurus EFL'],['profil','Data diri']];
+  const t=[['beranda','Beranda'],['kehadiran','Kehadiran'],['izinku','Izin'],['evalku','Evaluasi'],['sertku','Sertifikat'],['naranta','Pengurus EFL'],['profil','Profil']];
   if(S.isPengurus) t.push(['panitia','Panitia']); return t;
 }
 async function openApp(){
   $('#app').innerHTML='<div class="loading">Memuat data…</div>';
   await loadData();
+  NAR.load(true).then(()=>{ try{renderTabs();}catch(_){} }).catch(()=>{});
   const tabs=tabsFor(); if(!S.tab||!tabs.find(t=>t[0]===S.tab)) S.tab=tabs[0][0];
   const roleLbl=S.isSuper?'GM':S.isStaff?'Arutmin':S.isPic?'PIC '+((S.picSites||[]).join(', ')||'-'):S.isPengurus?'Pengurus EFL':S.isAlumni?'Alumni':'Mahasiswa';
   $('#app').innerHTML=`<div class="top"><div class="in">
@@ -381,7 +516,7 @@ async function openApp(){
   else { render(); showTutorial(); }
 }
 function renderTabs(){
-  const n={izin:(S.data.izin||[]).filter(z=>z.status==='Menunggu').length};
+  const n={izin:(S.data.izin||[]).filter(z=>z.status==='Menunggu').length,naranta:S.tab==='naranta'?0:NAR.unread()};
   $('#tabs').innerHTML=tabsFor().map(([k,l])=>`<button class="tab ${S.tab===k?'on':''}" data-t="${k}">${l}${n[k]?`<span class="n">${n[k]}</span>`:''}</button>`).join('');
   $$('#tabs .tab').forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;renderTabs();render();window.scrollTo(0,0);});
 }
@@ -498,7 +633,7 @@ VIEWS.beranda=el=>{
   else if(det.foto_status==='Menunggu verifikasi') todo.push('Pas foto sedang diverifikasi panitia.');
   sesiTerbuka().filter(s=>!s.aktif).forEach(s=>todo.push(`Sesi berikutnya: <b>${e(s.materi)}</b>, ${tglFmt(s.tanggal)}. Berhalangan? <a href="#" data-izin="${e(s.id)}">Ajukan izin</a>`));
   html+=`<div class="card"><h3>Perlu perhatian</h3>${todo.length?`<div class="list">${todo.map(t=>`<div class="it"><div class="t">${t}</div></div>`).join('')}</div>`:'<div class="empty">Semua beres. Tidak ada yang perlu kamu lakukan sekarang.</div>'}</div>`;
-  el.innerHTML=html; bindCommon(el);
+  el.innerHTML=html; bindCommon(el); NAR.mount(el);
 };
 function bindCommon(el){
   $$('[data-absen]',el).forEach(b=>b.onclick=()=>absenFlow(b.dataset.absen));
@@ -672,6 +807,169 @@ function evalForm(sid,kind){
 }
 
 /* ---------- Panitia (Pengurus EFL) ---------- */
+/* ================= NARANTA / PENGURUS EFL ================= */
+const NAR_EMB=(c1,c2)=>`<svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><g fill="${c1||'#ADEA04'}">${[0,90,180,270].map(r=>`<path transform="rotate(${r} 50 50)" d="M50 6C63 20 63 34 50 43C37 34 37 20 50 6Z"/>`).join('')}</g><g fill="none" stroke="${c2||'#ADEA04'}" stroke-width="3.2" opacity=".75"><circle cx="50" cy="50" r="13"/><path d="M50 3v6M50 91v6M3 50h6M91 50h6" stroke-linecap="round"/></g><circle cx="50" cy="50" r="5" fill="${c1||'#ADEA04'}"/></svg>`;
+const NAR_DIV=['Acara & Operasional','Humas & Media','Pembinaan Anggota'];
+const NAR_JD={
+ 'Ketua':{t:'Menjaga arah',p:['Memimpin rapat dan menetapkan prioritas','Penghubung utama dengan Comdev Arutmin','Memantau kinerja divisi tiap bulan','Menandatangani surat dan LPJ']},
+ 'Sekretaris':{t:'Menjaga catatan',p:['Surat, SK, dan arsip organisasi','Notulen rapat dan pembinaan','Rekap absensi dan izin anggota','Database anggota lintas angkatan']},
+ 'Bendahara':{t:'Menjaga uang',p:['Rekening EFL dengan dua penanda tangan','RAB dan buku kas tiap kegiatan','Laporan keuangan bulanan terbuka','Bukti transaksi tersimpan rapi']},
+ 'Acara & Operasional':{t:'Organizer setiap kegiatan Arutmin dan program EFL',d:[['Rundown & teknis','Susun alur acara, kebutuhan alat, dan pembagian peran tiap kegiatan.'],['Logistik & tempat','Konsumsi, perlengkapan, ruangan, transport. Checklist H-7 dan H-1.'],['Lapangan hari-H','Registrasi peserta, penanganan kendala, koordinasi dengan panitia Arutmin.'],['Evaluasi & bahan LPJ','Rapat evaluasi paling lambat H+3, bahan laporan untuk Sekretaris dan Bendahara.']]},
+ 'Humas & Media':{t:'Wajah EFL di luar, sekaligus penjaga hubungan dengan alumni',d:[['Dokumentasi','Foto dan video setiap kegiatan, tersimpan rapi di drive bersama.'],['Media sosial EFL','Konten rutin: kegiatan, profil anggota, dan cerita alumni.'],['MC & publikasi','Pembawa acara, undangan, poster, dan rilis kegiatan.'],['Jejaring alumni','Kabar dan kontak lulusan tetap tercatat. Undang mereka kembali ke kegiatan.']]},
+ 'Pembinaan Anggota':{t:'Memastikan tidak ada anggota yang tertinggal',d:[['Kehadiran pembinaan','Ingatkan jadwal, hubungi yang absen 1× sebelum menjadi 2×.'],['Kedekatan lintas kampus','Kelompok kecil campuran kampus, jurusan, dan daerah asal.'],['Penyambutan & kaderisasi','Penanggung jawab materi dan pendampingan penerima baru.'],['Jaga akademik','IPK di bawah 2,75 berarti beasiswa berhenti. Bentuk kelompok belajar.']]}
+};
+const NAR_SILABUS=[
+ ['Foundation','Membangun fondasi karakter, kepemimpinan dasar, dan tanggung jawab mahasiswa sebagai penerima beasiswa Arutmin.',['Rindam (Leadership & Teamwork)','Arutmin Introduction & Personal Responsibility','Napza Socialization','Mental Health']],
+ ['Self Management','Mengembangkan kemampuan mengelola waktu, keuangan, dan produktivitas selama masa perkuliahan.',['Money Management','Time Management & Productivity']],
+ ['Thinking Skill','Mengasah kemampuan berpikir kritis, analitis, dan inovatif dalam mengidentifikasi masalah serta merumuskan solusi.',['Critical Thinking & Problem Solving','Design Thinking / Innovation Mindset','Entrepreneurship Mindset']],
+ ['Communication Skill','Memperkuat kemampuan komunikasi profesional dalam menyampaikan gagasan, bernegosiasi, dan membangun jejaring.',['Public Speaking & Effective Presentation','Communication & Negotiation Skills','Networking & Personal Branding']],
+ ['Professional Skills','Membekali mahasiswa dengan keterampilan praktis untuk bekerja secara kolaboratif, mengelola konflik, dan menjalankan proyek.',['Conflict Management','Project Management']],
+ ['Future Readiness','Mempersiapkan mahasiswa menghadapi dunia kerja melalui literasi digital, pemahaman teknologi, dan etika profesional.',['Digital Literacy & AI Awareness','Work Environment & Professional Ethics']],
+ ['Extras','Kegiatan tambahan yang bersifat pengayaan, eksposur, dan dilaksanakan sesuai kebutuhan program.',['Buka Bersama Arutmin','Mantap Menatap Masa Depan','Site Visit']]
+];
+const NAR={
+ data:null, f:'all', sel:null, el:null, scroll:null,
+ async load(force){ if(this.data&&!force) return this.data;
+   const [dft,tg,inf]=await Promise.all([q(sb.rpc('pengurus_daftar')),q(sb.from('pengurus_tugas').select('*').order('urut').order('due')),q(sb.from('pengurus_info').select('*').order('sematkan',{ascending:false}).order('created_at',{ascending:false}).limit(40))]);
+   this.data={dft:dft||[],tg:tg||[],inf:inf||[]}; return this.data; },
+ seenKey(){ return 'efl_nar_seen_'+S.uid; },
+ unread(){ const d=this.data; if(!d||!d.inf.length) return 0; let s=''; try{s=localStorage.getItem(this.seenKey())||'';}catch(_){} return d.inf.filter(x=>x.created_at>s&&x.dibuat_oleh!==S.uid).length; },
+ markSeen(){ const d=this.data; if(!d||!d.inf.length) return; const m=d.inf.reduce((a,x)=>x.created_at>a?x.created_at:a,''); try{localStorage.setItem(this.seenKey(),m);}catch(_){} },
+ me(){ const d=this.data; return d&&S.prof&&S.prof.mahasiswa_id?d.dft.find(x=>x.mhs===S.prof.mahasiswa_id):null; },
+ canManage(){ const m=this.me(); return !!(S.isStaff||(S.isPengurus&&m&&m.jabatan!=='Anggota')); },
+ canPost(){ return !!(S.isStaff||S.isPengurus); },
+ canTodo(){ return !!(S.isStaff||S.isPengurus); },
+ async refresh(){ await this.load(true); if(this.el&&document.body.contains(this.el)) this.render(this.el); try{renderTabs();}catch(_){} },
+ today(){ const d=new Date(); return new Date(d.getFullYear(),d.getMonth(),d.getDate()); },
+ pd(s){ if(!s) return null; const [y,m,d]=s.split('-').map(Number); return new Date(y,m-1,d); },
+ tgl(s){ const d=this.pd(s); return d?d.getDate()+' '+['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'][d.getMonth()]+' '+d.getFullYear():''; },
+ due(t){ if(t.status==='Selesai') return {c:'ok',a:'Selesai',b:t.due?this.tgl(t.due):''}; if(!t.due) return {c:'',a:'Tanpa tenggat',b:''};
+   const n=Math.round((this.pd(t.due)-this.today())/864e5); const b=this.tgl(t.due)+(t.tentatif?' · usulan':'');
+   if(n<0) return {c:'bad',a:'Terlambat '+(-n)+' hari',b}; if(n===0) return {c:'warn',a:'Hari ini',b}; if(n<=7) return {c:'warn',a:n+' hari lagi',b}; return {c:'',a:this.tgl(t.due),b:t.tentatif?'usulan':''}; },
+ kabarHtml(list,opt){ opt=opt||{}; if(!list.length) return '<p class="empty">Belum ada kabar.</p>';
+   return list.map(x=>{ const own=x.dibuat_oleh===S.uid||S.isStaff;
+     return `<div class="kb"><span class="tp ${x.tipe==='penting'?'penting':''}">${x.tipe==='penting'?'Penting':x.tipe==='pengumuman'?'Pengumuman':'Info'}${x.sematkan?' · Disematkan':''}</span><h3>${e(x.judul)}</h3>${x.isi?`<p>${e(x.isi)}</p>`:''}<div class="by">${e(x.nama_pembuat||'Pengurus')} · ${this.tgl(x.created_at.slice(0,10))}${own&&!opt.ro?` · <button class="btnT" data-ke="${e(x.id)}">Ubah</button><button class="btnT" data-kd="${e(x.id)}">Hapus</button>`:''}</div></div>`; }).join(''); },
+ kabarForm(x){ const mg=this.canManage();
+   openModal(`<div class="nrm"><h3>${x?'Ubah kabar':'Kabar baru'}</h3><p class="small mute" style="margin-top:0">Tampil di halaman Pengurus EFL, Beranda mahasiswa, Papan Pengumuman, dan Ringkasan admin.</p>
+    <label class="lbl" for="kbJ">Judul</label><input id="kbJ" class="fi" maxlength="120" value="${e(x?x.judul:'')}">
+    <label class="lbl" for="kbI" style="margin-top:10px">Isi</label><textarea id="kbI" class="fi" rows="5" maxlength="1500">${e(x?x.isi||'':'')}</textarea>
+    <label class="lbl" for="kbT" style="margin-top:10px">Jenis</label><select id="kbT" class="fi"><option value="info">Info</option><option value="pengumuman">Pengumuman</option><option value="penting">Penting</option></select>
+    ${mg?`<label style="display:flex;gap:8px;align-items:center;margin-top:12px;font-weight:600"><input type="checkbox" id="kbP" style="width:auto" ${x&&x.sematkan?'checked':''}> Sematkan di paling atas</label>`:''}
+    <div id="kbM"></div><button class="btn full" id="kbGo" style="margin-top:14px">${x?'Simpan perubahan':'Terbitkan kabar'}</button><button class="btn3 full" style="margin-top:8px" id="kbX">Batal</button></div>`);
+   if(x) $('#kbT').value=x.tipe; $('#kbX').onclick=closeLayer;
+   $('#kbGo').onclick=async()=>{ const j=$('#kbJ').value.trim(); if(!j){ $('#kbM').innerHTML='<div class="msg err">Judul wajib diisi.</div>'; return; }
+     const row={judul:j,isi:$('#kbI').value.trim()||null,tipe:$('#kbT').value,updated_at:new Date().toISOString()}; if(mg) row.sematkan=$('#kbP').checked;
+     const b=$('#kbGo'); b.disabled=true;
+     try{ if(x) await q(sb.from('pengurus_info').update(row).eq('id',x.id)); else await q(sb.from('pengurus_info').insert({...row,dibuat_oleh:S.uid,nama_pembuat:S.prof.display_name}));
+       closeLayer(); toast('Kabar tersimpan'); await this.refresh(); }catch(err){ b.disabled=false; $('#kbM').innerHTML=`<div class="msg err">${e(errText(err))}</div>`; } }; },
+ tugasForm(t){ const d=this.data; const kel=[...new Set(d.tg.filter(x=>x.jenis==='tugas').map(x=>x.kelompok))];
+   const isMs=t?t.jenis==='milestone':false;
+   openModal(`<div class="nrm"><h3>${t?'Ubah item':'Tambah item'}</h3>
+    ${t?'':`<label class="lbl" for="tfJn">Jenis</label><select id="tfJn" class="fi"><option value="tugas">Tugas (to-do)</option><option value="milestone">Tahap di timeline</option></select>`}
+    <label class="lbl" for="tfJ" style="margin-top:10px">Judul</label><input id="tfJ" class="fi" maxlength="140" value="${e(t?t.judul:'')}">
+    <label class="lbl" for="tfD" style="margin-top:10px">Keterangan</label><textarea id="tfD" class="fi" rows="3" maxlength="500">${e(t?t.deskripsi||'':'')}</textarea>
+    <div id="tfTug"><label class="lbl" for="tfK" style="margin-top:10px">Kelompok</label><input id="tfK" class="fi" list="tfKl" value="${e(t?t.kelompok:'Fondasi 100 hari')}"><datalist id="tfKl">${kel.map(k=>`<option value="${e(k)}">`).join('')}</datalist></div>
+    <label class="lbl" for="tfV" style="margin-top:10px">Divisi</label><select id="tfV" class="fi">${['Semua','BPH',...NAR_DIV].map(v=>`<option>${e(v)}</option>`).join('')}</select>
+    <div id="tfPj"><label class="lbl" for="tfP" style="margin-top:10px">Penanggung jawab</label><input id="tfP" class="fi" maxlength="80" value="${e(t?t.pj||'':'')}"></div>
+    <div id="tfMu"><label class="lbl" for="tfM" style="margin-top:10px">Mulai</label><input id="tfM" type="date" class="fi" value="${t&&t.mulai?t.mulai:''}"></div>
+    <label class="lbl" for="tfT" style="margin-top:10px">Tenggat</label><input id="tfT" type="date" class="fi" value="${t&&t.due?t.due:''}">
+    <label style="display:flex;gap:8px;align-items:center;margin-top:12px;font-weight:600"><input type="checkbox" id="tfN" style="width:auto" ${!t||t.tentatif?'checked':''}> Tanggal masih usulan (tentatif)</label>
+    <div id="tfMsg"></div><button class="btn full" id="tfGo" style="margin-top:14px">Simpan</button>${t?'<button class="btnbad full" style="margin-top:8px" id="tfDel">Hapus item</button>':''}<button class="btn3 full" style="margin-top:8px" id="tfX">Batal</button></div>`);
+   if(t) $('#tfV').value=t.divisi;
+   const sync=()=>{ const ms=t?isMs:$('#tfJn').value==='milestone'; $('#tfTug').classList.toggle('hidden',ms); $('#tfPj').classList.toggle('hidden',ms); $('#tfMu').classList.toggle('hidden',!ms); }; sync(); if(!t) $('#tfJn').onchange=sync;
+   $('#tfX').onclick=closeLayer;
+   if(t) $('#tfDel').onclick=async function(){ if(!confirmInline(this,'Ketuk lagi untuk menghapus')) return; try{ await q(sb.from('pengurus_tugas').delete().eq('id',t.id)); closeLayer(); toast('Item dihapus'); await NAR.refresh(); }catch(err){ toast(errText(err)); } };
+   $('#tfGo').onclick=async()=>{ const j=$('#tfJ').value.trim(); if(!j){ $('#tfMsg').innerHTML='<div class="msg err">Judul wajib diisi.</div>'; return; }
+     const jenis=t?t.jenis:$('#tfJn').value; const ms=jenis==='milestone';
+     const row={judul:j,deskripsi:$('#tfD').value.trim()||null,divisi:$('#tfV').value,due:$('#tfT').value||null,tentatif:$('#tfN').checked,jenis,updated_at:new Date().toISOString(),updated_by:S.uid};
+     if(ms){ row.mulai=$('#tfM').value||null; row.kelompok='Linimasa 2027'; } else { row.kelompok=$('#tfK').value.trim()||'Umum'; row.pj=$('#tfP').value.trim()||null; }
+     const b=$('#tfGo'); b.disabled=true;
+     try{ if(t) await q(sb.from('pengurus_tugas').update(row).eq('id',t.id)); else { row.urut=(Math.max(0,...d.tg.map(x=>x.urut||0))+1); await q(sb.from('pengurus_tugas').insert(row)); }
+       closeLayer(); toast('Tersimpan'); await this.refresh(); }catch(err){ b.disabled=false; $('#tfMsg').innerHTML=`<div class="msg err">${e(errText(err))}</div>`; } }; },
+ detailHtml(p){ const jd=NAR_JD[p.posisi]||NAR_JD[p.divisi]||{t:'',p:[]}; const dv=NAR_JD[p.divisi]; const d=this.data;
+   const mine=d.tg.filter(x=>x.jenis==='tugas'&&x.status!=='Selesai'&&(x.divisi===p.divisi||x.divisi==='Semua')).slice(0,4);
+   const list=p.divisi==='BPH'?`<ul>${(NAR_JD[p.posisi]||{p:[]}).p.map(x=>`<li>${e(x)}</li>`).join('')}</ul>`:`<dl>${(dv&&dv.d||[]).map(([a,b])=>`<dt>${e(a)}</dt><dd>${e(b)}</dd>`).join('')}</dl>`;
+   const role=p.divisi==='BPH'?(NAR_JD[p.posisi]||{}).t:(dv&&dv.t);
+   return `<div class="det"><h3>${e(p.nama)}</h3><div class="role">${e(p.posisi==='Anggota'?'Anggota':p.posisi)} · ${e(p.divisi==='BPH'?'Badan Pengurus Harian':'Divisi '+p.divisi)}</div>
+     <div style="color:var(--n-mu);font-size:13px">${e(p.kampus||'')}${p.angkatan?' · Gen '+e(p.angkatan):''}</div>
+     ${role?`<p style="margin:12px 0 0;font-family:'DM Serif Display',serif;font-size:19px;color:#fff">${e(role)}</p>`:''}${list}
+     ${mine.length&&this.canTodo()?`<div class="lvl">Yang sedang berjalan di ${p.divisi==='BPH'?'BPH':'divisinya'}</div><ul>${mine.map(x=>`<li>${e(x.judul)} <span style="color:var(--n-mu)">· ${e(this.due(x).a)}</span></li>`).join('')}</ul>`:''}</div>`; },
+ strukturHtml(){ const d=this.data, me=this.me(); const card=p=>`<button class="pc ${this.sel===p.mhs?'on':''} ${me&&me.mhs===p.mhs?'me':''}" data-pc="${e(p.mhs)}"><small>${e(p.posisi)}</small><b>${e(p.nama)}</b><span>${e(p.kampus||'')}</span></button>`;
+   const bph=d.dft.filter(x=>x.divisi==='BPH');
+   return `<div class="lvl" style="margin-top:0">Badan Pengurus Harian</div><div class="grid3">${bph.map(card).join('')}</div>
+     <div class="lvl">Divisi</div><div class="grid3" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">${NAR_DIV.map(v=>`<div class="div"><h3>${e(v)}</h3>${d.dft.filter(x=>x.divisi===v).map(card).join('')||'<p class="empty">Belum ada.</p>'}</div>`).join('')}</div>
+     <div id="nrDet">${this.sel?this.detailHtml(d.dft.find(x=>x.mhs===this.sel)||d.dft[0]):'<p class="empty" style="margin-top:14px">Ketuk nama untuk melihat jobdesk.</p>'}</div>`; },
+ todoHtml(){ const d=this.data, me=this.me(); let L=d.tg.filter(x=>x.jenis==='tugas'); const all=L; const mg=this.canManage();
+   if(this.f==='mine'&&me) L=L.filter(x=>x.divisi===me.divisi||x.divisi==='Semua'); if(this.f==='open') L=L.filter(x=>x.status!=='Selesai');
+   const done=all.filter(x=>x.status==='Selesai').length, pct=all.length?Math.round(done/all.length*100):0;
+   const groups=[]; L.forEach(x=>{ let g=groups.find(y=>y.k===x.kelompok); if(!g){ g={k:x.kelompok,a:[]}; groups.push(g); } g.a.push(x); });
+   return `<div class="row" style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap"><b>${done} dari ${all.length} tugas selesai</b>${mg?'<button class="btnL" id="nrAdd">Tambah item</button>':''}</div><div class="bar"><i style="width:${pct}%"></i></div>
+     <div class="seg" role="group" aria-label="Saring tugas"><button data-fl="all" class="${this.f==='all'?'on':''}">Semua</button>${me?`<button data-fl="mine" class="${this.f==='mine'?'on':''}">Divisiku</button>`:''}<button data-fl="open" class="${this.f==='open'?'on':''}">Belum selesai</button></div>
+     ${groups.length?groups.map(g=>`<div class="grp">${e(g.k)}</div>${g.a.map(t=>{ const du=this.due(t); return `<div class="tk ${t.status==='Selesai'?'done':''}"><button class="st" data-st="${e(t.id)}" data-s="${t.status}" aria-label="Status: ${t.status}. Ketuk untuk ganti">${t.status==='Selesai'?'✓':''}</button><div><div class="tt">${e(t.judul)}</div>${t.deskripsi?`<div class="ds">${e(t.deskripsi)}</div>`:''}<div class="mt">${e(t.divisi)}${t.pj?' · PJ: '+e(t.pj):''} · ${t.status}${mg?` · <button class="btnT" data-te="${e(t.id)}">Ubah</button>`:''}</div></div><div class="du ${du.c}">${e(du.a)}${du.b?`<small>${e(du.b)}</small>`:''}</div></div>`; }).join('')}`).join(''):'<p class="empty">Tidak ada tugas pada saringan ini.</p>'}
+     <p class="foot">Ketuk kotak untuk mengganti status: belum, berjalan, selesai. Tanggal bertanda "usulan" masih tentatif sampai disepakati di rapat perdana. Perubahan terlihat oleh semua pengurus.</p>`; },
+ timelineHtml(){ const M=this.data.tg.filter(x=>x.jenis==='milestone').sort((a,b)=>(a.mulai||'')<(b.mulai||'')?-1:1), T=this.today(), mg=this.canManage();
+   if(!M.length) return '<p class="empty">Linimasa belum diisi.</p>';
+   const mon=s=>this.pd(s)?['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'][this.pd(s).getMonth()]:'';
+   return `<div class="tl">${M.map(m=>{ const a=this.pd(m.mulai),b=this.pd(m.due); const now=a&&b&&T>=a&&T<=b, past=b&&T>b;
+     return `<div class="ms ${now?'now':past?'past':''}"><div class="rg">${mon(m.mulai)} – ${mon(m.due)} ${b?b.getFullYear():''}${now?' <span class="nw">· sekarang</span>':''}</div><h3>${e(m.judul)}</h3><p>${e(m.deskripsi||'')}</p>${mg?`<button class="btnT" data-te="${e(m.id)}" style="padding-left:0">Ubah</button>`:''}</div>`; }).join('')}</div>
+     <p class="foot">Sepanjang tahun: pembinaan rutin bersama Arutmin, dengan EFL sebagai tuan rumah. Linimasa ini masih usulan dan bisa berubah menyesuaikan jadwal Arutmin.</p>`; },
+ render(el){ this.el=el; const d=this.data;
+   if(!d){ el.innerHTML='<div class="loading">Memuat halaman Pengurus EFL…</div>'; this.load().then(()=>this.render(el)).catch(err=>{ el.innerHTML=`<div class="card"><div class="msg err">${e(errText(err))}</div></div>`; }); return; }
+   const done=d.tg.filter(x=>x.jenis==='tugas'&&x.status==='Selesai').length, tot=d.tg.filter(x=>x.jenis==='tugas').length;
+   const todo=this.canTodo();
+   el.innerHTML=`<div class="nr" id="nrRoot">
+    <header class="hero"><div class="emb" aria-hidden="true">${NAR_EMB('#ADEA04','#ffffff')}</div><img class="logo" src="assets/efl_putih.png" alt="Effort Future Leaders" width="64" height="54">
+      <h1>Kabinet <em>Naranta</em><br>2026 – 2027</h1><p>Pengurus angkatan pertama Effort Future Leaders, wadah kepemimpinan penerima Beasiswa Arutmin Effort &amp; Vokasi.</p><div class="tag">#MembangunPondasiMelahirkanInspirasi</div>
+      <div class="stats"><div><b>${d.dft.length}</b><span>pengurus</span></div><div><b>3</b><span>divisi + BPH</span></div><div><b>${todo?done+'/'+tot:'5'}</b><span>${todo?'tugas selesai':'tahap 2027'}</span></div><div><b>${d.inf.length}</b><span>kabar</span></div></div></header>
+    <nav class="nav" aria-label="Bagian halaman"><a href="#" data-sc="nrKabar">Kabar</a><a href="#" data-sc="nrVisi">Visi &amp; misi</a><a href="#" data-sc="nrStruk">Struktur</a><a href="#" data-sc="nrAlur">Cara kerja</a><a href="#" data-sc="nrTodo">${todo?'To-do &amp; timeline':'Linimasa'}</a><a href="#" data-sc="nrPemb">Pembinaan</a><a href="#" data-sc="nrId">Identitas</a><a href="#" data-sc="nrAturan">Komitmen</a></nav>
+    <section class="sec" id="nrKabar"><h2>Kabar terbaru</h2><p class="sub">Info dari pengurus. Tampil juga di Beranda, Papan Pengumuman, dan Ringkasan admin.</p>${this.canPost()?'<button class="btnL" id="nrKb" style="margin-bottom:14px">Tulis kabar</button>':''}<div id="nrKbl">${this.kabarHtml(d.inf)}</div></section>
+    <section class="sec" id="nrVisi"><h2>Visi &amp; misi</h2><div class="two" style="margin-top:12px"><div><p class="vis">Menjadi wadah pengembangan diri dan kepemimpinan bagi mahasiswa penerima Beasiswa Arutmin yang solid lintas kampus, memiliki rasa memiliki terhadap program beasiswa, dan berkontribusi nyata bagi keberlangsungan program Arutmin maupun masyarakat sekitar.</p></div>
+      <ol class="misi"><li>Menyelenggarakan program pengembangan kompetensi organisasi, kepemimpinan, dan soft skill secara berkelanjutan.</li><li>Membangun budaya kekeluargaan dan solidaritas antarmahasiswa penerima beasiswa lintas universitas, prodi, dan daerah asal.</li><li>Menumbuhkan rasa memiliki dan tanggung jawab moral terhadap Program Beasiswa Arutmin, termasuk pasca lulus.</li><li>Menjadi mitra pelaksana kegiatan Arutmin sekaligus menginisiasi program kerja mandiri yang bermanfaat.</li><li>Menjaga jejaring dan komunikasi berkelanjutan antara alumni dan anggota aktif.</li></ol></div></section>
+    <section class="sec" id="nrStruk"><h2>Struktur kepengurusan</h2><p class="sub">Ketuk nama untuk melihat jobdesk. Pelaporan: Anggota → Koordinator Divisi → Ketua EFL → Arutmin.</p><div id="nrStrukB">${this.strukturHtml()}</div></section>
+    <section class="sec" id="nrAlur"><h2>Alur satu kegiatan</h2><p class="sub">Dari brief Comdev sampai laporan selesai. Setiap program kerja diajukan lewat proposal singkat ke Arutmin sebelum dieksekusi.</p>
+      <div class="flow"><div><b>H-30</b><strong>Brief &amp; bagi tugas</strong><p>Comdev memberi brief, Ketua membagi peran ke tiap divisi.</p></div><div><b>H-14</b><strong>Rencana &amp; anggaran</strong><p>Acara menyusun rundown, Bendahara menyusun RAB, Humas menyiapkan publikasi.</p></div><div><b>H-7</b><strong>Cek ulang</strong><p>Checklist logistik, konfirmasi peserta, pengingat dari Pembinaan Anggota.</p></div><div><b>Hari-H</b><strong>Eksekusi</strong><p>Registrasi, absensi, MC, dokumentasi, penanganan kendala.</p></div><div><b>H+7</b><strong>Evaluasi &amp; LPJ</strong><p>Rapat evaluasi, lalu LPJ dan laporan keuangan diserahkan ke Comdev.</p></div></div></section>
+    <section class="sec" id="nrTodo"><h2>${todo?'To-do &amp; timeline':'Linimasa 2027'}</h2><p class="sub">${todo?'Checklist kerja pengurus beserta tenggatnya, lalu linimasa setahun.':'Gambaran besar kegiatan EFL tahun 2027.'}</p>
+      ${todo?`<div id="nrTodoB">${this.todoHtml()}</div><div class="lvl" style="margin-top:26px">Linimasa 2027</div>`:''}<div id="nrTlB">${this.timelineHtml()}</div></section>
+    <section class="sec" id="nrPemb"><h2>Silabus pembinaan</h2><p class="sub">Kurikulum pembinaan Arutmin per kategori kompetensi. Jadwal tiap sesi menyusul setelah dikonfirmasi Arutmin.</p><button class="btnG" id="nrSil">Lihat silabus</button></section>
+    <section class="sec" id="nrId"><h2>Identitas Naranta</h2><p class="sub">Palet dan huruf resmi untuk semua materi EFL.</p>
+      <div class="pal"><div style="background:#093AFF"><b>Electric Blue</b>#093AFF</div><div style="background:#ADEA04;color:#07161F"><b>Lime</b>#ADEA04</div><div style="background:#07161F"><b>Deep Navy</b>#07161F</div><div style="background:#0B255D"><b>Midnight Blue</b>#0B255D</div></div>
+      <p style="margin:14px 0 0;color:#d3def0;font-size:14px">Judul memakai <span style="font-family:'DM Serif Display',serif;font-size:18px;color:#fff">DM Serif Display</span>, teks memakai <b>Poppins</b>.</p>
+      <div class="logos"><img src="assets/efl_putih.png" alt="Logo EFL versi putih"><img class="lb" src="assets/efl_biru.png" alt="Logo EFL versi biru"><div style="width:64px;height:64px;background:#07161F;border-radius:10px;padding:8px">${NAR_EMB()}</div></div></section>
+    <section class="sec" id="nrAturan"><h2>Komitmen &amp; aturan main</h2><div class="two" style="margin-top:12px"><div><div class="lvl" style="margin-top:0">Komitmen waktu</div><ul class="chk"><li>Rapat rutin pengurus, dengan notulen dibagikan</li><li>Terlibat setiap ada kegiatan pembinaan Arutmin</li><li>EFL berjalan sepanjang tahun, bukan proyek satu semester</li></ul><div class="lvl">Kanal komunikasi</div><ul class="chk"><li>Grup WhatsApp pengurus inti (BPH + 3 koordinator)</li><li>Grup WhatsApp seluruh pengurus</li><li>Koordinasi ke Arutmin lewat Comdev/PPM</li></ul></div>
+      <div><div class="lvl" style="margin-top:0">Kesepakatan bersama</div><ul class="chk" style="columns:1"><li>Izin diajukan lewat form sebelum kegiatan dimulai.</li><li>Dua kali absen tanpa kabar: ditandai dan dipanggil.</li><li>Setiap rupiah uang EFL dilaporkan terbuka ke anggota.</li><li>LPJ dan laporan keuangan diserahkan paling lambat 14 hari setelah kegiatan.</li></ul></div></div>
+      <div class="lvl">Target usulan 2027</div><div class="big"><div><b>90</b><span>dari 98 penerima aktif dengan kehadiran aman</span></div><div><b>7 hari</b><span>penerima baru masuk grup dan database setelah penyambutan</span></div><div><b>14 hari</b><span>batas LPJ setelah kegiatan</span></div><div><b>100%</b><span>penerima dan alumni merasa memiliki</span></div></div></section></div>`;
+   this.bind(el); this.markSeen(); try{renderTabs();}catch(_){} const dk=document.getElementById('dNar'); if(dk) dk.classList.remove('new');
+   if(this.scroll){ const t=el.querySelector('#'+this.scroll); this.scroll=null; t&&t.scrollIntoView({behavior:'smooth'}); } },
+ bind(el){ const R=$('#nrRoot',el);
+   $$('[data-sc]',R).forEach(a=>a.onclick=ev=>{ ev.preventDefault(); const t=R.querySelector('#'+a.dataset.sc); t&&t.scrollIntoView({behavior:'smooth',block:'start'}); });
+   const kb=$('#nrKb',R); if(kb) kb.onclick=()=>this.kabarForm(null);
+   $('#nrSil',R).onclick=silabusModal; this.bindKabar(R); this.bindStruk(R); this.bindTodo(R); },
+ bindKabar(R){ const d=this.data;
+   $$('[data-ke]',R).forEach(b=>b.onclick=()=>this.kabarForm(d.inf.find(x=>x.id===b.dataset.ke)));
+   $$('[data-kd]',R).forEach(b=>b.onclick=async()=>{ if(!confirmInline(b,'Ketuk lagi untuk menghapus')) return; try{ await q(sb.from('pengurus_info').delete().eq('id',b.dataset.kd)); toast('Kabar dihapus'); await this.refresh(); }catch(err){ toast(errText(err)); } }); },
+ bindStruk(R){ $$('[data-pc]',R).forEach(b=>b.onclick=()=>{ this.sel=this.sel===b.dataset.pc?null:b.dataset.pc; $('#nrStrukB',R).innerHTML=this.strukturHtml(); this.bindStruk(R); const dt=$('#nrDet .det',R); dt&&dt.scrollIntoView({behavior:'smooth',block:'nearest'}); }); },
+ bindTodo(R){ const d=this.data, B=$('#nrTodoB',R); const T=$('#nrTlB',R);
+   const edit=b=>b.onclick=()=>this.tugasForm(d.tg.find(x=>x.id===b.dataset.te)); if(T) $$('[data-te]',T).forEach(edit);
+   if(!B) return; $$('[data-te]',B).forEach(edit); const a=$('#nrAdd',B); if(a) a.onclick=()=>this.tugasForm(null);
+   $$('[data-fl]',B).forEach(b=>b.onclick=()=>{ this.f=b.dataset.fl; B.innerHTML=this.todoHtml(); this.bindTodo(R); });
+   $$('[data-st]',B).forEach(b=>b.onclick=async()=>{ const t=d.tg.find(x=>x.id===b.dataset.st); const nx={Belum:'Berjalan',Berjalan:'Selesai',Selesai:'Belum'}[t.status]; b.disabled=true;
+     try{ const r=await q(sb.rpc('tugas_status',{p_id:t.id,p_status:nx})); if(!r.ok) throw new Error(r.msg); t.status=nx; B.innerHTML=this.todoHtml(); this.bindTodo(R); }catch(err){ b.disabled=false; toast(errText(err)); } }); },
+ /* overlay di EFL World */
+ open(){ let ov=document.getElementById('narOv'); if(ov) ov.remove(); ov=document.createElement('div'); ov.id='narOv'; ov.setAttribute('role','dialog'); ov.setAttribute('aria-label','Pengurus EFL');
+   ov.innerHTML='<div class="bk"><button id="narBk">Kembali ke kota</button><span>Pengurus EFL · Kabinet Naranta</span></div><div id="narIn" style="padding:0 0 40px"></div>'; document.body.appendChild(ov);
+   $('#narBk').onclick=()=>this.closeOv(); this.kd=ev=>{ if(ev.key==='Escape'){ ev.stopPropagation(); this.closeOv(); } }; window.addEventListener('keydown',this.kd,true);
+   this.render($('#narIn')); $('#narBk').focus(); },
+ closeOv(){ const ov=document.getElementById('narOv'); if(ov) ov.remove(); if(this.kd){ window.removeEventListener('keydown',this.kd,true); this.kd=null; } this.el=null; },
+ /* kartu ringkas di Beranda / Ringkasan / Papan */
+ card(){ const d=this.data; if(!d||!d.inf.length) return ''; return `<div class="nrcard"><h3>Kabar Pengurus EFL</h3>${d.inf.slice(0,3).map(x=>`<div class="kk"><span class="tp ${x.tipe==='penting'?'penting':''}">${x.tipe==='penting'?'Penting':x.tipe==='pengumuman'?'Pengumuman':'Info'}</span><b>${e(x.judul)}</b>${x.isi?`<p>${e((x.isi.length>180?x.isi.slice(0,180)+'…':x.isi))}</p>`:''}<small>${e(x.nama_pembuat||'Pengurus')} · ${this.tgl(x.created_at.slice(0,10))}</small></div>`).join('')}<button class="btnL" data-nar-go>Buka halaman Pengurus EFL</button></div>`; },
+ mount(el){ const slot=document.createElement('div'); el.prepend(slot); const put=()=>{ if(!document.body.contains(slot)) return; slot.innerHTML=this.card(); const b=$('[data-nar-go]',slot); if(b) b.onclick=()=>go('naranta'); };
+   if(this.data) put(); else this.load().then(put).catch(()=>{}); }
+};
+function silabusModal(){ openModal(`<div class="nrm"><h3>Silabus Pembinaan Arutmin</h3><p class="small mute" style="margin-top:0">Kurikulum pembinaan per kategori kompetensi. Jadwal tiap sesi menyusul setelah dikonfirmasi Arutmin.</p>
+  <div style="max-height:56vh;overflow:auto">${NAR_SILABUS.map(([k,ket,l])=>`<div style="padding:10px 0;border-top:1px solid var(--line)"><b>${e(k)}</b><div class="small mute" style="margin:2px 0 6px">${e(ket)}</div><ul style="margin:0;padding-left:18px;font-size:14px">${l.map(x=>`<li>${e(x)}</li>`).join('')}</ul></div>`).join('')}</div>
+  <button class="btn3 full" style="margin-top:12px" id="slX">Tutup</button></div>`); $('#slX').onclick=closeLayer; }
+VIEWS.naranta=el=>{ NAR.render(el); };
+
 VIEWS.panitia=el=>{
   const D=S.data, list=D.sesi.filter(s=>!s.arsip);
   const sid=S.filters.pSesi||(list[0]&&list[0].id); S.filters.pSesi=sid;
@@ -890,6 +1188,7 @@ VIEWS.ringkasan=el=>{
    <div class="card"><h3>Sebaran penerima aktif</h3>${kampusBars(wajib)}</div>`;
   $$('[data-go]',el).forEach(b=>b.onclick=ev=>{ev.preventDefault();go(b.dataset.go);});
   $$('[data-gof]',el).forEach(b=>b.onclick=ev=>{ev.preventDefault();S.filters.mF=b.dataset.gof;go('mhs');});
+  NAR.mount(el);
 };
 function kampusBars(list){
   const g={}; list.forEach(x=>{const k=x.m.kampus||'-';g[k]=g[k]||{};const a='Gen '+x.m.angkatan;g[k][a]=(g[k][a]||0)+1;});
@@ -1750,7 +2049,7 @@ const Dunia=(()=>{
     </style>
     <canvas id="dCv"></canvas>
     <div class="hud"><button class="pill" id="dOut">Keluar</button><span class="pill" id="dOn" style="cursor:default">1 online</span><div class="sp"></div>
-      <button class="pill" id="dKoin" title="Dompet koin EFL" aria-label="Dompet koin"><i class="coin" aria-hidden="true"></i><span data-koin>…</span></button><button class="pill" id="dAv">Avatar</button><button class="pill" id="dBgm" aria-label="Musik" aria-pressed="true">♪</button><button class="pill hide-s" id="dHelp">Bantuan</button><a class="pill hide-s" href="kredit.html" target="_blank" rel="noopener" style="text-decoration:none">Kredit</a><canvas class="mm" id="dMm" width="132" height="132" aria-label="Peta mini"></canvas></div>
+      <button class="pill" id="dKoin" title="Dompet koin EFL" aria-label="Dompet koin"><i class="coin" aria-hidden="true"></i><span data-koin>…</span></button><button class="pill" id="dNar" title="Pengurus EFL · Kabinet Naranta" aria-label="Pengurus EFL">${NAR_EMB('#ADEA04','#ADEA04').replace('<svg ','<svg width="18" height="18" ')}Naranta</button><button class="pill" id="dAv">Avatar</button><button class="pill" id="dBgm" aria-label="Musik" aria-pressed="true">♪</button><button class="pill hide-s" id="dHelp">Bantuan</button><a class="pill hide-s" href="kredit.html" target="_blank" rel="noopener" style="text-decoration:none">Kredit</a><canvas class="mm" id="dMm" width="132" height="132" aria-label="Peta mini"></canvas></div>
     <button class="act hidden" id="dAct"></button>
     <div class="joy" id="dJoy"><i></i></div>
     <div class="emo"><button class="pill" id="dWave" title="Emote (G)" aria-haspopup="true">Emote</button>${S.isSuper?'<button class="pill" id="dHit" title="Pukul pemain terdekat (F)" style="background:#7a1f1f">Pukul</button>':''}<div class="emom hidden" id="dEmoM" role="menu">${Object.entries(EMO).map(([k,v])=>`<button class="pill" role="menuitem" data-emo="${k}">${v.n}</button>`).join('')}</div></div>
@@ -1759,10 +2058,10 @@ const Dunia=(()=>{
     const cv=$('#dCv'); st.cv=cv; st.ctx=cv.getContext('2d'); resize(); window.addEventListener('resize',resize);
     $('#dOut').onclick=()=>{ close(); go(S.lastTab||(S.isStaff?'ringkasan':'beranda')); };
     $('#dKoin').onclick=dompet; koinMuat(true).catch(()=>{});
-    $('#dAv').onclick=()=>editor(false); $('#dHelp').onclick=tutorial; $('#dBgm').onclick=BGM.toggle; BGM.start(); $('#dAct').onclick=interact;
+    $('#dNar').onclick=()=>NAR.open(); NAR.load().then(()=>{ const b=document.getElementById('dNar'); if(b&&NAR.unread()) b.classList.add('new'); }).catch(()=>{}); $('#dAv').onclick=()=>editor(false); $('#dHelp').onclick=tutorial; $('#dBgm').onclick=BGM.toggle; BGM.start(); $('#dAct').onclick=interact;
     $('#dWave').onclick=()=>$('#dEmoM').classList.toggle('hidden'); $$('#dEmoM [data-emo]').forEach(b=>b.onclick=()=>doEmote(b.dataset.emo)); if($('#dHit')) $('#dHit').onclick=punch;
     $('#dChat').onsubmit=ev=>{ev.preventDefault();const t=$('#dMsg').value.trim();if(!t)return;$('#dMsg').value='';sendChat(t);$('#dMsg').blur();};
-    st.kd=ev=>{ if(/INPUT|TEXTAREA|SELECT/.test(ev.target.tagName)||$('#layer').innerHTML) return; const k=ev.key.toLowerCase();
+    st.kd=ev=>{ if(/INPUT|TEXTAREA|SELECT/.test(ev.target.tagName)||$('#layer').innerHTML||document.getElementById('narOv')) return; const k=ev.key.toLowerCase();
       if(['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d'].includes(k)){st.keys[k]=true;st.target=null;ev.preventDefault();}
       if((k==='e'||k==='enter')&&st.zone){interact();ev.preventDefault();} if(k==='t'){$('#dMsg').focus();ev.preventDefault();} if(k==='q') wave(); if(k==='g') $('#dEmoM').classList.toggle('hidden'); if(k==='f') punch(); if(k==='escape') closeEmo(); };
     st.ku=ev=>{ st.keys[ev.key.toLowerCase()]=false; };
@@ -1994,7 +2293,7 @@ const Dunia=(()=>{
       if(S.isAlumni) return panel('Kantor Administrasi','<p>Perbarui data alumni: tempat kerja, kota, dan kabar terbarumu.</p><button class="btn full" id="pGo">Buka profil alumni</button>',md=>$('#pGo',md).onclick=()=>leave('alumni'));
       const op=sesiTerbuka(); return panel('Kantor Administrasi',`<p class="small mute" style="margin-top:0">Ajukan izin tidak hadir atau terlambat, lengkap dengan surat resmi.</p>${op.length?`<div class="list">${op.map(s=>`<div class="it"><div class="t"><b>${e(s.materi)}</b><div class="small mute">${tglFmt(s.tanggal)}</div></div><button class="btn2 sm" data-iz="${e(s.id)}">Ajukan izin</button></div>`).join('')}</div>`:'<p class="mute">Belum ada sesi yang bisa diajukan izin.</p>'}<button class="btn3 full" style="margin-top:12px" id="pPr">Data diri & pas foto</button>`,
         md=>{$$('[data-iz]',md).forEach(b=>b.onclick=()=>izinForm(b.dataset.iz)); $('#pPr',md).onclick=()=>leave('profil');}); }
-    if(z.k==='papan'){ const L=D.sesi.filter(s=>!s.arsip).slice(0,6); return panel('Papan Pengumuman',L.length?`<div class="list">${L.map(s=>`<div class="it"><div class="t"><b>${e(s.materi)}</b><div class="small mute">${tglFmt(s.tanggal)} · ${e(s.lokasi||'')}</div></div>${sesiChip(s)}</div>`).join('')}</div>`:'<p class="mute">Belum ada pengumuman.</p>'); }
+    if(z.k==='papan'){ const L=D.sesi.filter(s=>!s.arsip).slice(0,6); try{ await NAR.load(); }catch(_){} const kb=NAR.data&&NAR.data.inf.length?`<div class="nrcard" style="margin-top:0"><h3>Kabar Pengurus EFL</h3>${NAR.data.inf.slice(0,3).map(x=>`<div class="kk"><span class="tp ${x.tipe==='penting'?'penting':''}">${x.tipe==='penting'?'Penting':x.tipe==='pengumuman'?'Pengumuman':'Info'}</span><b>${e(x.judul)}</b>${x.isi?`<p>${e(x.isi.length>140?x.isi.slice(0,140)+'…':x.isi)}</p>`:''}</div>`).join('')}<button class="btnL" id="pNar">Buka halaman Pengurus EFL</button></div>`:''; return panel('Papan Pengumuman',kb+(L.length?`<div class="list">${L.map(s=>`<div class="it"><div class="t"><b>${e(s.materi)}</b><div class="small mute">${tglFmt(s.tanggal)} · ${e(s.lokasi||'')}</div></div>${sesiChip(s)}</div>`).join('')}</div>`:'<p class="mute">Belum ada pengumuman.</p>'),md=>{ const b=$('#pNar',md); if(b) b.onclick=()=>{ closeLayer(); NAR.open(); }; }); }
     if(z.k==='keluar') return keluarKamar();
     if(z.k==='kamar') return asrama();
     if(z.k==='arena') return arena();
@@ -2370,7 +2669,7 @@ const Dunia=(()=>{
     const fin=()=>{ closeLayer(); try{localStorage.setItem('efl_world_tut_v2_'+S.uid,'1');}catch(_){} }; draw();
   }
   function close(){
-    const ed=$('#avEd'); if(ed) ed.remove();
+    const ed=$('#avEd'); if(ed) ed.remove(); NAR.closeOv();
     if(!st){ BGM.stop(); const d=$('#dunia'); d&&d.remove(); return; }
     cancelAnimationFrame(st.raf); window.removeEventListener('keydown',st.kd); window.removeEventListener('keyup',st.ku); window.removeEventListener('resize',resize);
     clearTimeout(st.trackT); clearTimeout(st.reTimer);
