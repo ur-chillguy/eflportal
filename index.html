@@ -2391,14 +2391,19 @@ function alumniDrawer(mid,a){
 /* ================= SELEKSI BEASISWA (admin) ================= */
 VIEWS.seleksi=async el=>{
   el.innerHTML='<div class="loading">Memuat data seleksi…</div>';
-  let P=[],W=[],T=[];
+  let P=[],W=[],T=[],PR=[];
+  const F=S.filters;
+  try{ PR=await q(sb.from('seleksi_periode').select('id,tahun,nama').order('tahun',{ascending:false})); }catch(err){ el.innerHTML=`<div class="msg err">${e(errText(err))}</div>`; return; }
+  if(!PR.length){ el.innerHTML='<h2>Seleksi</h2><div class="empty">Belum ada data seleksi.</div>'; return; }
+  if(!PR.find(x=>String(x.id)===String(F.slP))) F.slP=String(PR[0].id);
+  const per=PR.find(x=>String(x.id)===String(F.slP));
   try{ [P,W,T]=await Promise.all([
-    q(sb.from('seleksi_peserta').select('id,id_pendaftaran,nama,kampus,jurusan,site,ring,prioritas,nomor_peserta,hasil_tpu,tahap_terakhir,tahap_gugur,alasan_gugur,status_akhir,dalam_kuota,skor_total,keputusan_at').order('id').limit(5000)),
+    q(sb.from('seleksi_peserta').select('id,id_pendaftaran,nama,kampus,jurusan,site,ring,prioritas,nomor_peserta,hasil_tpu,tahap_terakhir,tahap_gugur,alasan_gugur,status_akhir,dalam_kuota,skor_total,keputusan_at').eq('periode_id',per.id).order('id').limit(5000)),
     q(sb.from('seleksi_wawancara').select('peserta_id,skor_total,rekomendasi')),
     q(sb.from('seleksi_tpu').select('peserta_id,nilai_akhir,peringkat'))]); }catch(err){ el.innerHTML=`<div class="msg err">${e(errText(err))}</div>`; return; }
   const wBy={}; W.forEach(w=>{ (wBy[w.peserta_id]=wBy[w.peserta_id]||[]).push(w); });
   const tBy=Object.fromEntries(T.map(t=>[t.peserta_id,t]));
-  const F=S.filters;
+  
   const cnt=f=>P.filter(f).length;
   const valid=P.filter(p=>!/^(Bukan mahasiswa baru|Isian ganda)/.test(p.alasan_gugur||''));
   const tpu=P.filter(p=>p.hasil_tpu), wwc=P.filter(p=>p.tahap_terakhir==='Wawancara'), lulus=P.filter(p=>p.status_akhir==='Lulus dan Berhak'), tdk=P.filter(p=>p.tahap_terakhir==='Wawancara'&&p.status_akhir==='Tidak lulus'), tunggu=P.filter(p=>p.tahap_terakhir==='Wawancara'&&p.status_akhir==='Menunggu keputusan');
@@ -2407,8 +2412,8 @@ VIEWS.seleksi=async el=>{
   const top=Math.max(1,valid.length);
   const kamp=[...new Set(P.map(p=>p.kampus).filter(Boolean))].sort();
   const stLabel=p=>p.tahap_gugur?`<span class="chip bad">Gugur: ${e(p.tahap_gugur)}</span>`:p.status_akhir==='Lulus dan Berhak'?'<span class="chip ok">Lulus dan Berhak</span>':p.status_akhir==='Tidak lulus'?'<span class="chip bad">Tidak lulus (final)</span>':'<span class="chip wait">Menunggu keputusan</span>';
-  el.innerHTML=`<h2>Seleksi 2026</h2>
-   <p class="mute" style="margin-top:-4px;max-width:78ch">Perjalanan semua pendaftar Beasiswa Arutmin Effort & Vokasi 2026. Hanya terlihat oleh Admin dan GM. Keputusan final peserta wawancara diambil di sini.</p>
+  el.innerHTML=`<div class="row" style="gap:12px;align-items:center;flex-wrap:wrap"><h2 style="margin:0">Seleksi ${e(per.tahun)}</h2><select id="slP" aria-label="Tahun seleksi">${PR.map(x=>`<option value="${e(x.id)}" ${String(x.id)===String(F.slP)?'selected':''}>Seleksi ${e(x.tahun)}</option>`).join('')}</select></div>
+   <p class="mute" style="margin-top:-4px;max-width:78ch">Perjalanan semua pendaftar Beasiswa Arutmin Effort & Vokasi tahun ${e(per.tahun)}. Hanya terlihat oleh Admin dan GM. Keputusan final peserta wawancara diambil di sini.</p>
    <div class="grid kpis">${steps.map((s,i)=>`<div class="kpi ${i===3&&s[1]?'ok':''}"><div class="l">${e(s[0])}</div><div class="v">${s[1]}</div><div class="s">${e(s[2])}</div></div>`).join('')}</div>
    <div class="card"><h3 style="margin:0 0 10px">Alur seleksi</h3>${steps.map(s=>`<div style="display:flex;align-items:center;gap:10px;margin:6px 0"><div style="width:150px" class="small"><b>${e(s[0])}</b></div><div style="flex:1;background:#eeeae1;border-radius:6px;height:22px"><div style="width:${Math.max(2,Math.round(s[1]/top*100))}%;background:var(--green,#0f5b45);height:22px;border-radius:6px"></div></div><div style="width:44px;text-align:right;font-weight:800">${s[1]}</div></div>`).join('')}</div>
    <div class="tblwrap" style="margin-bottom:14px"><table><thead><tr><th>Kampus</th><th>Pendaftar valid</th><th>Lanjut TPU</th><th>Lulus TPU</th><th>Wawancara</th><th>Lulus dan Berhak</th></tr></thead><tbody>${kamp.map(k=>{const g=P.filter(p=>p.kampus===k); const gv=g.filter(p=>!/^(Bukan mahasiswa baru|Isian ganda)/.test(p.alasan_gugur||'')); return `<tr><td><b>${e(k)}</b></td><td>${gv.length}</td><td>${g.filter(p=>p.hasil_tpu).length}</td><td>${g.filter(p=>p.hasil_tpu==='Lulus').length}</td><td>${g.filter(p=>p.tahap_terakhir==='Wawancara').length}</td><td>${g.filter(p=>p.status_akhir==='Lulus dan Berhak').length}</td></tr>`;}).join('')}</tbody></table></div>
@@ -2420,9 +2425,9 @@ VIEWS.seleksi=async el=>{
   const draw=()=>{ const L=list().sort((a,b)=>(rank[a.tahap_terakhir]??3)-(rank[b.tahap_terakhir]??3)||a.nama.localeCompare(b.nama)); $('#slCnt').textContent=L.length+' dari '+P.length+' isian';
     $('#slBody').innerHTML=L.slice(0,400).map(p=>`<tr class="click" data-i="${e(p.id)}"><td><b>${e(p.nama)}</b><div class="small mute">${e(p.id_pendaftaran||'')}</div></td><td class="small">${e(p.kampus||'')}</td><td class="small">${e(p.nomor_peserta||'-')}</td><td>${stLabel(p)}</td><td class="small">${e(p.alasan_gugur||(p.tahap_terakhir==='Wawancara'?'Sudah diwawancara':''))}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">Tidak ada data yang cocok.</td></tr>'+(L.length>400?`<tr><td colspan="5" class="small mute">Menampilkan 400 teratas, persempit pencarian untuk melihat sisanya.</td></tr>`:'');
     $$('#slBody [data-i]').forEach(r=>r.onclick=()=>seleksiDrawer(P.find(p=>String(p.id)===r.dataset.i))); };
-  $('#slQ').oninput=ev=>{F.slQ=ev.target.value;draw();}; $('#slT').onchange=ev=>{F.slT=ev.target.value;draw();}; $('#slK').onchange=ev=>{F.slK=ev.target.value;draw();}; $('#slV').onchange=ev=>{F.slV=ev.target.checked;draw();};
+  $('#slP').onchange=ev=>{F.slP=ev.target.value;F.slT='';F.slK='';F.slQ='';VIEWS.seleksi(el);}; $('#slQ').oninput=ev=>{F.slQ=ev.target.value;draw();}; $('#slT').onchange=ev=>{F.slT=ev.target.value;draw();}; $('#slK').onchange=ev=>{F.slK=ev.target.value;draw();}; $('#slV').onchange=ev=>{F.slV=ev.target.checked;draw();};
   $('#slCsv').onclick=()=>{ const rows=[['ID Pendaftaran','Nama','Kampus','Jurusan','Site','Nomor Peserta','Tahap terakhir','Status','Alasan']].concat(list().map(p=>[p.id_pendaftaran,p.nama,p.kampus,p.jurusan,p.site,p.nomor_peserta,p.tahap_terakhir,p.tahap_gugur?'Gugur':p.status_akhir,p.alasan_gugur]));
-    const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n'); const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv'})); a.download='Seleksi_2026_'+today()+'.csv'; a.click(); };
+    const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n'); const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv'})); a.download='Seleksi_'+per.tahun+'_'+today()+'.csv'; a.click(); };
   draw();
   function seleksiDrawer(p){
     if(!p) return; const ws=wBy[p.id]||[], t=tBy[p.id], isW=p.tahap_terakhir==='Wawancara';
