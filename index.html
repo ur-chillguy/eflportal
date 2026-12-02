@@ -1012,21 +1012,23 @@ function mhsDrawer(id){
       <div><label for="f_wajib">Wajib pembinaan</label><select id="f_wajib"><option value="1" ${d.wajib?'selected':''}>Ya</option><option value="0" ${!d.wajib?'selected':''}>Tidak</option></select></div></div>
     <div class="row2">${f('ipk','IPK',d.ipk,'number')}${f('semester_ipk','Semester IPK',d.semester_ipk)}</div>
     <div class="row2">${f('wajib_sejak','Wajib sejak',d.wajib_sejak,'date')}<div><label for="f_peran">Peran</label><select id="f_peran"><option value="">-</option><option ${m.peran==='Pengurus EFL'?'selected':''}>Pengurus EFL</option><option ${m.peran==='Visitor'?'selected':''}>Visitor</option></select></div></div>
+    ${id?`<div class="row2"><div><label for="f_jab">Jabatan Pengurus EFL</label><select id="f_jab"><option value="">-</option><option>BPH</option><option>Ketua Divisi</option><option>Anggota</option></select></div><div class="small mute" style="align-self:end">Hanya BPH dan Ketua Divisi yang bisa belanja dan menata Sekre.</div></div>`:''}
     <label for="f_catatan">Catatan</label><textarea id="f_catatan">${e(d.catatan||'')}</textarea>
     <button class="btn full" style="margin-top:14px" id="mSave">${id?'Simpan perubahan':'Tambah mahasiswa'}</button><div id="mMsg"></div>
     ${id?`<div class="card" style="margin-top:16px"><h3>Akun login</h3>${acc?`<p class="small" style="margin-top:0">Username: <b>${e(acc.username)}</b> · ${acc.must_change_pw?'belum ganti password awal':'aktif'}</p><button class="btn3 full" id="aReset">Reset password</button>`:`<p class="small mute" style="margin-top:0">Belum punya akun. NIM dipakai sebagai username.</p><button class="btn2 full" id="aNew">Buat akun</button>`}<div id="aMsg"></div></div>`:''}`);
   if(id&&m.foto_path) sb.storage.from('pas-foto').createSignedUrl(m.foto_path,600).then(r=>{if(r.data&&$('#dFoto')) $('#dFoto').src=r.data.signedUrl;});
+  if(id&&$('#f_jab')) q(sb.from('pengurus_jabatan').select('jabatan').eq('mahasiswa_id',id).maybeSingle()).then(r=>{ if(r&&r.jabatan&&$('#f_jab')) $('#f_jab').value=r.jabatan; }).catch(()=>{});
   const val=k=>{const x=$('#f_'+k);return x?x.value.trim():'';};
   $('#mSave').onclick=async()=>{
     const msg=$('#mMsg'); if(!val('nama')) return msg.innerHTML='<div class="msg err">Nama wajib diisi.</div>';
     const ipk=val('ipk')===''?null:Number(val('ipk').replace(',','.'));
     if(ipk!=null&&(ipk<0||ipk>4)) return msg.innerHTML='<div class="msg err">IPK harus antara 0 dan 4.</div>';
-    const mv={nama:val('nama'),kampus:val('kampus'),jurusan:val('jurusan'),angkatan:parseInt(val('angkatan'),10)||null,status:val('status'),peran:val('peran')||null,updated_at:new Date().toISOString()};
+    const mv={nama:val('nama'),kampus:val('kampus'),jurusan:val('jurusan'),angkatan:parseInt(val('angkatan'),10)||null,status:val('status'),peran:val('peran')||(val('jab')?'Pengurus EFL':null),updated_at:new Date().toISOString()};
     const dv={nim:val('nim').toUpperCase()||null,tahun_sk:parseInt(val('tahun_sk'),10)||null,jalur:val('jalur'),jk:val('jk'),no_hp:val('no_hp'),asal_kab:val('asal_kab'),wajib:val('wajib')==='1',wajib_sejak:val('wajib_sejak')||today(),ipk,semester_ipk:val('semester_ipk')||null,catatan:val('catatan')||null,updated_at:new Date().toISOString(),updated_by:S.uid};
     const b=$('#mSave'); b.disabled=true;
     try{
       let mid=id;
-      if(id){ await q(sb.from('mahasiswa').update(mv).eq('id',id)); await q(sb.from('mahasiswa_detail').update(dv).eq('mahasiswa_id',id)); }
+      if(id){ await q(sb.from('mahasiswa').update(mv).eq('id',id)); await q(sb.from('mahasiswa_detail').update(dv).eq('mahasiswa_id',id)); await q(sb.rpc('sekre_set_jabatan',{p_mhs:id,p_jabatan:val('jab')})); }
       else{ const nums=S.data.mhs.map(x=>parseInt(String(x.id).slice(1),10)).filter(n=>!isNaN(n)); mid='M'+String(Math.max(0,...nums)+1).padStart(3,'0');
         await q(sb.from('mahasiswa').insert({id:mid,...mv})); await q(sb.from('mahasiswa_detail').insert({mahasiswa_id:mid,...dv})); }
       // sinkron peran pengurus dengan hak akses
@@ -1670,12 +1672,12 @@ function pixelize(src,opt={}){
 const Dunia=(()=>{
   // Peta & aset grafis (LPC, lisensi CC-BY-SA/GPL/CC0, lihat kredit.html). Satuan koordinat = piksel peta.
   const ASSET='assets/world/', SPEED=82, NEAR=210;
-  let WD=null, GROUND=null, ATLAS=null, FJ=null, FIMG=null, B=[], WW=1024, WH=1024, BOARD={x:0,y:0}, loading=null;
+  let WD=null, GROUND=null, ATLAS=null, FJ=null, FIMG=null, SIMG=null, B=[], WW=1024, WH=1024, BOARD={x:0,y:0}, loading=null;
   function loadWorld(){
     if(loading) return loading;
     const img=src=>new Promise((ok,no)=>{ const i=new Image(); i.onload=()=>ok(i); i.onerror=()=>no(new Error('Gagal memuat '+src)); i.src=ASSET+src; });
-    loading=Promise.all([fetch(ASSET+'world.json').then(r=>{ if(!r.ok) throw new Error('Peta EFL World tidak ditemukan'); return r.json(); }),img('ground.png'),img('atlas.png'),fetch(ASSET+'furni.json').then(r=>r.json()),img('furni.png')])
-      .then(([w,g,a,fj,fi])=>{ WD=w; GROUND=g; ATLAS=a; FJ=fj; FIMG=fi; WW=w.W; WH=w.H; BOARD={x:w.board[0],y:w.board[1]};
+    loading=Promise.all([fetch(ASSET+'world.json').then(r=>{ if(!r.ok) throw new Error('Peta EFL World tidak ditemukan'); return r.json(); }),img('ground.png'),img('atlas.png'),fetch(ASSET+'furni.json').then(r=>r.json()),img('furni.png'),fetch(ASSET+'sekre.json').then(r=>r.json()),img('sekre.png')])
+      .then(([w,g,a,fj,fi,sj,si])=>{ WD=w; GROUND=g; ATLAS=a; FJ=fj; FIMG=fi; SIMG=si; Object.assign(FJ.furni,sj.furni); for(const k in sj.atlas) FJ.atlas[k]=[...sj.atlas[k],'s']; FJ.rooms.sekre=[16,11,'keramik']; WW=w.W; WH=w.H; BOARD={x:w.board[0],y:w.board[1]};
         B=w.buildings.map(b=>({...b,d:b.h})); return w; })
       .catch(err=>{ loading=null; throw err; });
     return loading;
@@ -1784,7 +1786,8 @@ const Dunia=(()=>{
     const pc=innerWidth<600?1.9:innerWidth<1500?2.2:innerWidth>1900?3.5:3; st.s=Math.max(2,Math.round(pc*d)); st.pcss=st.s/d;
     st.bw=Math.ceil(st.cv.width/st.s); st.bh=Math.ceil(st.cv.height/st.s);
     if(!st.buf) st.buf=document.createElement('canvas'); st.buf.width=st.bw; st.buf.height=st.bh; st.bx=st.buf.getContext('2d'); st.bx.imageSmoothingEnabled=false; }
-  function cam(){ if(st.room){ const R=st.room, tw=R.w*32, th=R.oy+R.h*32+10; return {x:Math.round((tw-st.bw)/2),y:Math.round((th-st.bh)/2)+(st.dekor?Math.round(st.bh*0.18):0)}; }
+  function cam(){ if(st.room&&st.room.sekre){ const R=st.room, tw=R.w*32, th=R.oy+R.h*32+10, me=st.me; const cx=tw<=st.bw?Math.round((tw-st.bw)/2):Math.round(Math.min(Math.max(me.x-st.bw/2,0),tw-st.bw)), cy=th<=st.bh?Math.round((th-st.bh)/2):Math.round(Math.min(Math.max(me.y-st.bh/2,0),th-st.bh)); return {x:cx,y:cy}; }
+    if(st.room){ const R=st.room, tw=R.w*32, th=R.oy+R.h*32+10; return {x:Math.round((tw-st.bw)/2),y:Math.round((th-st.bh)/2)+(st.dekor?Math.round(st.bh*0.18):0)}; }
     const cx=st.bw>=WW?Math.round((WW-st.bw)/2):Math.round(Math.max(0,Math.min(WW-st.bw,st.me.x-st.bw/2))), cy=st.bh>=WH?Math.round((WH-st.bh)/2):Math.round(Math.max(0,Math.min(WH-st.bh,st.me.y-24-st.bh/2))); return {x:cx,y:cy}; }
   function screenToWorld(cx,cy){ const c=cam(); return {x:cx/st.pcss+c.x,y:cy/st.pcss+c.y}; }
   async function connect(){
@@ -1985,8 +1988,8 @@ const Dunia=(()=>{
       const hs=D.sesi.filter(s=>s.selesai&&D.myAbsen.some(a=>a.sesi_id===s.id));
       return panel('Loket Sertifikat',hs.length?`<div class="list">${hs.map(s=>`<div class="it"><div class="t"><b>${e(s.materi)}</b><div class="small mute">${tglFmt(s.tanggal)}</div></div><button class="btn sm" data-ct="${e(s.id)}">Ambil</button></div>`).join('')}</div>`:'<p class="mute">Belum ada sertifikat. Sertifikat bisa diambil setelah kamu hadir dan sesinya ditutup panitia.</p>',
         md=>$$('[data-ct]',md).forEach(b=>b.onclick=async()=>{b.disabled=true;try{const c=await q(sb.rpc('klaim_sertifikat',{p_sesi:b.dataset.ct}));await downloadCert(c);}catch(err){toast(errText(err));}b.disabled=false;})); }
-    if(z.k==='panitia'){ if(S.isPengurus||S.isStaff) return panel('Pos Panitia EFL','<p>Pantau kehadiran peserta dan isi evaluasi panitia.</p><button class="btn full" id="pGo">Buka menu panitia</button>',md=>$('#pGo',md).onclick=()=>leave(S.isStaff?'ringkasan':'panitia'));
-      return panel('Pos Panitia EFL','<p class="mute">Pos ini khusus Pengurus EFL. Ada pertanyaan? Sapa teman berlabel PENGURUS.</p>'); }
+    if(z.k==='panitia'){ const menu=(S.isPengurus||S.isStaff)?'<button class="btn3 full" id="pMn" style="margin-top:8px">Buka menu panitia</button>':'';
+      return panel('Sekre Pengurus EFL','<p style="margin-top:0">Markas Pengurus EFL. Semua boleh mampir dan lihat-lihat. Yang bisa belanja dan menata ruangan hanya BPH dan Ketua Divisi.</p><button class="btn full" id="pGo">Masuk Sekre</button>'+menu,md=>{ $('#pGo',md).onclick=()=>enterSekre(); if($('#pMn',md)) $('#pMn',md).onclick=()=>leave(S.isStaff?'ringkasan':'panitia'); }); }
     if(z.k==='izin'){ if(S.isStaff) return panel('Kantor Administrasi','<button class="btn full" id="pGo">Buka daftar izin</button>',md=>$('#pGo',md).onclick=()=>leave('izin'));
       if(S.isAlumni) return panel('Kantor Administrasi','<p>Perbarui data alumni: tempat kerja, kota, dan kabar terbarumu.</p><button class="btn full" id="pGo">Buka profil alumni</button>',md=>$('#pGo',md).onclick=()=>leave('alumni'));
       const op=sesiTerbuka(); return panel('Kantor Administrasi',`<p class="small mute" style="margin-top:0">Ajukan izin tidak hadir atau terlambat, lengkap dengan surat resmi.</p>${op.length?`<div class="list">${op.map(s=>`<div class="it"><div class="t"><b>${e(s.materi)}</b><div class="small mute">${tglFmt(s.tanggal)}</div></div><button class="btn2 sm" data-iz="${e(s.id)}">Ajukan izin</button></div>`).join('')}</div>`:'<p class="mute">Belum ada sesi yang bisa diajukan izin.</p>'}<button class="btn3 full" style="margin-top:12px" id="pPr">Data diri & pas foto</button>`,
@@ -2058,14 +2061,16 @@ const Dunia=(()=>{
   function roomBlock(R,x,y,skip){ const gx=Math.floor((x)/32), gy=Math.floor((y-R.oy)/32);
     for(const it of R.layout){ if(it===skip) continue; const f=FJ.furni[it.i]; if(!f||f.l) continue; if(gx>=it.x&&gx<it.x+f.w&&gy>=it.y&&gy<it.y+f.h) return true; } return false; }
   function roomSolid(x,y){ const R=st.room; if(x<6||x>R.w*32-6||y<R.oy+10) return true; if(y>R.oy+R.h*32-2) return Math.abs(x-R.doorX)>14||y>R.oy+R.h*32+8; return roomBlock(R,x,y); }
-  function fat(B2,n,dx,dy){ const r=FJ.atlas[n]; if(r) B2.drawImage(FIMG,r[0],r[1],r[2],r[3],dx,dy,r[2],r[3]); }
+  function fat(B2,n,dx,dy){ const r=FJ.atlas[n]; if(r) B2.drawImage(r[4]?SIMG:FIMG,r[0],r[1],r[2],r[3],dx,dy,r[2],r[3]); }
   function drawRoom(now,T){
     const B2=st.bx, c=cam(), R=st.room, me=st.me, vw=st.bw, vh=st.bh, fl=FJ.rooms[R.tipe][2];
     B2.setTransform(1,0,0,1,0,0); B2.imageSmoothingEnabled=false; B2.fillStyle='#1a1f2b'; B2.fillRect(0,0,vw,vh);
     const ox=-c.x, oy=-c.y;
+    if(R.sekre) sekreBack(B2,ox,oy,R,T,vw);
+    else{
     for(let x=0;x<R.w;x++){ fat(B2,'wall_'+fl,ox+x*32,oy+R.oy-64); for(let y=0;y<R.h;y++) fat(B2,'floor_'+fl,ox+x*32,oy+R.oy+y*32); }
     for(let i=0;i<Math.max(1,Math.floor(R.w/3));i++){ const wx=ox+Math.round((i+0.5)*R.w*32/Math.max(1,Math.floor(R.w/3)))-15; fat(B2,'window',wx,oy+R.oy-52); }
-    B2.fillStyle='#2a1d14'; B2.fillRect(ox-6,oy+R.oy-64,6,R.h*32+72); B2.fillRect(ox+R.w*32,oy+R.oy-64,6,R.h*32+72); B2.fillRect(ox-6,oy+R.oy+R.h*32,R.w*32+12,6);
+    B2.fillStyle='#2a1d14'; B2.fillRect(ox-6,oy+R.oy-64,6,R.h*32+72); B2.fillRect(ox+R.w*32,oy+R.oy-64,6,R.h*32+72); B2.fillRect(ox-6,oy+R.oy+R.h*32,R.w*32+12,6); }
     fat(B2,'door',ox+R.doorX-16,oy+R.oy+R.h*32-3);
     const objs=[];
     for(const it of R.layout){ const f=FJ.furni[it.i], r=FJ.atlas['f_'+it.i]; if(!f||!r) continue; const px=ox+it.x*32+Math.round((f.w*32-r[2])/2), py=oy+R.oy+(it.y+f.h)*32-r[3]-(f.l?Math.round((f.h*32-r[3])/2):2);
@@ -2077,7 +2082,7 @@ const Dunia=(()=>{
     const X=st.ctx; X.setTransform(1,0,0,1,0,0); X.imageSmoothingEnabled=false; X.drawImage(st.buf,0,0,st.bw*st.s,st.bh*st.s);
     X.setTransform(st.dpr,0,0,st.dpr,0,0); labels(X,c,T,now);
   }
-  const TIPE_N={asrama:'Asrama (3×3)',kost:'Kost (3×6)',eksklusif:'Kost eksklusif (6×6)'};
+  const TIPE_N={sekre:'Sekre',asrama:'Asrama (3×3)',kost:'Kost (3×6)',eksklusif:'Kost eksklusif (6×6)'};
   async function enterRoom(owner,nama){
     let d; try{ d=owner===S.uid?await q(sb.rpc('kamar_saya')):await q(sb.from('kamar').select('tipe,layout').eq('user_id',owner).maybeSingle()); }catch(err){ return toast(errText(err)); }
     if(!d) return toast('Kamar teman belum siap. Minta dia masuk kamarnya dulu.');
@@ -2086,8 +2091,95 @@ const Dunia=(()=>{
     st.room={owner,nama:nama||S.prof.display_name,tipe:d.tipe,layout:(d.layout||[]).slice(),w,h,oy:64,doorX:Math.round(w*16)};
     st.me.x=st.room.doorX; st.me.y=st.room.oy+h*32-20; st.me.face=0; st.target=null; st.zone=null; st.dekor=null; roomHud(); sendPos(true); trackSoon();
   }
-  function keluarKamar(){ if(!st||!st.room) return; closeLayer(); st.room=null; st.dekor=null; const p=st.cityPos||WD.spawn; const b=B.find(x=>x.k==='kamar'); st.me.x=b?b.door[0]:p.x; st.me.y=b?b.door[1]+20:p.y; st.me.face=2; st.target=null; roomHud(); sendPos(true); trackSoon(); }
+
+  /* ---------- Sekre Pengurus EFL: ruangan bersama, 5 tema ---------- */
+  let SEK=null; const TEMA_N={standar:'Standar Sekre',jepang:'Japanese Style',cyber:'Cyber Futuristic',pantai:'Beach Workspace',hutan:'Forest Magnificent'};
+  const KAT_SEK={umum:'Kantor',jepang:'Jepang',cyber:'Cyber',pantai:'Pantai',hutan:'Hutan'};
+  const hsh=n=>{ const x=Math.sin(n*127.1+311.7)*43758.5453; return x-Math.floor(x); };
+  function sekreBack(B,ox,oy,R,T,vw){
+    const tm=R.tema||'standar', W=R.w*32, top=oy+R.oy, bot=top+R.h*32, rc=(c,x,y,w,h)=>{ B.fillStyle=c; B.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h)); };
+    const gr=(y0,y1,c0,c1,x0,x1)=>{ const g=B.createLinearGradient(0,y0,0,y1); g.addColorStop(0,c0); g.addColorStop(1,c1); B.fillStyle=g; B.fillRect(x0,y0,x1-x0,y1-y0); };
+    const planks=(c1,c2,ln)=>{ for(let y=0;y<R.h*4;y++){ rc(y%2?c1:c2,ox,top+y*8,W,8); rc(ln,ox,top+y*8,W,1); for(let x=0;x<W;x+=48){ rc(ln,ox+((x+y*19)%W),top+y*8,1,8); } } };
+    const rail=()=>{ rc('#6b4426',ox-4,top-6,W+8,5); rc('#8a5a2b',ox-4,top-8,W+8,3); for(let x=0;x<=W;x+=64){ rc('#5a3a22',ox+x-2,top-14,5,14); rc('#8a5a2b',ox+x-2,top-16,5,3); } };
+    if(tm==='pantai'||tm==='hutan'){
+      const x0=0,x1=vw,y0=top-128;
+      if(tm==='pantai'){
+        gr(y0,top-52,'#6cc4f5','#d9f2ff',x0,x1); B.fillStyle='#fff6c8'; B.beginPath(); B.arc(ox+W*0.78,top-96,16,0,7); B.fill(); B.fillStyle='rgba(255,246,200,.25)'; B.beginPath(); B.arc(ox+W*0.78,top-96,26,0,7); B.fill();
+        for(let k=0;k<4;k++){ const cx=((T*6+k*190)%(vw+160))-80; rc('rgba(255,255,255,.85)',cx,top-112+k*9,60,8); rc('rgba(255,255,255,.85)',cx+12,top-118+k*9,34,8); }
+        gr(top-52,top,'#2bb0d6','#0b6fa8',x0,x1);
+        for(let r=0;r<6;r++){ const yy=top-48+r*8; for(let x=0;x<vw;x+=4){ const w=Math.sin(x*0.05+T*1.6+r*1.3)*2.2; rc('rgba(255,255,255,'+(0.18+r*0.06)+')',x,yy+w,4,1.5); } }
+        for(let x=0;x<vw;x+=4){ const w=Math.sin(x*0.07+T*2.2)*2; rc('rgba(255,255,255,.7)',x,top-8+w,4,3); }
+        planks('#d1ac70','#c49e62','#a67e45'); rc('rgba(240,220,160,.5)',ox,bot-10,W,10); for(let i=0;i<30;i++) rc('#e8d19a',ox+hsh(i)*W,top+hsh(i+50)*R.h*32,2,2); rail();
+      } else {
+        gr(y0,top-40,'#8fc4f5','#eaf5ff',x0,x1);
+        const mt=(c,base,hh,off,sp)=>{ B.fillStyle=c; B.beginPath(); B.moveTo(0,top-30); for(let x=0;x<=vw;x+=16){ const u=(x+off)/sp; B.lineTo(x,base-hh*(0.55*Math.abs(Math.sin(u))+0.45*Math.abs(Math.sin(u*2.3+1)))); } B.lineTo(vw,top-30); B.fill(); };
+        mt('#9fb4d6',top-34,84,40,70); mt('#6f8cb8',top-30,58,160,52); 
+        B.fillStyle='rgba(255,255,255,.9)'; for(let k=0;k<3;k++){ const px=70+k*Math.max(150,vw/3); B.beginPath(); B.moveTo(px,top-110); B.lineTo(px-9,top-98); B.lineTo(px+9,top-98); B.fill(); }
+        for(let k=0;k<4;k++){ const cx=((T*5+k*230)%(vw+200))-100; rc('rgba(255,255,255,.8)',cx,top-100+k*11,70,9); rc('rgba(255,255,255,.8)',cx+14,top-107+k*11,38,9); }
+        rc('#2e6b45',0,top-30,vw,30); for(let x=0;x<vw;x+=10){ const hh=14+hsh(x)*18; B.fillStyle=hsh(x+3)>0.5?'#1f5a3a':'#2a7048'; B.beginPath(); B.moveTo(x,top-12-hh); B.lineTo(x-6,top-6); B.lineTo(x+6,top-6); B.fill(); }
+        gr(top-12,top,'rgba(150,200,170,.0)','rgba(220,240,230,.6)',0,vw);
+        planks('#9d6e40','#93663a','#6e4a28'); for(let i=0;i<24;i++) rc(hsh(i)>0.5?'#c9902f':'#8a4a2b',ox+hsh(i+9)*W,top+hsh(i+33)*R.h*32,3,2); rail();
+      }
+      return;
+    }
+    if(tm==='jepang'){
+      rc('#f2ead2',ox,top-128,W,128); rc('#4a2f1c',ox,top-128,W,8); rc('#5a3a22',ox,top-34,W,34);
+      for(let x=0;x<W;x+=64){ rc('#6b4426',ox+x,top-120,3,86); for(let g=1;g<4;g++) rc('#d8ccaa',ox+x+g*16,top-120,1,86); for(let g=0;g<5;g++) rc('#d8ccaa',ox+x,top-118+g*17,64,1); }
+      rc('#6b4426',ox,top-122,W,3); rc('#6b4426',ox,top-36,W,3); rc('#3d2616',ox,top-2,W,2);
+      for(let y=0;y<R.h;y++) for(let x=0;x<R.w;x+=2){ const h=((x/2+y)%2)===0; rc(y%2?'#c3bd72':'#cdc77c',ox+x*32,top+y*32,64,32); B.strokeStyle='#37421f'; B.lineWidth=1; B.strokeRect(ox+x*32+.5,top+y*32+.5,63,31); rc('#37421f',ox+x*32,top+y*32,64,2); }
+      rc('#3d2616',ox-6,top-128,6,R.h*32+134); rc('#3d2616',ox+W,top-128,6,R.h*32+134); rc('#3d2616',ox-6,bot,W+12,6); return;
+    }
+    if(tm==='cyber'){
+      rc('#0c0f20',ox,top-128,W,128);
+      for(let k=0;k<10;k++){ const bx=ox+k*(W/10), bh=30+hsh(k)*58; rc('#151a38',bx,top-30-bh,W/10-4,bh+28); for(let wy=0;wy<bh;wy+=8) for(let wx=4;wx<W/10-8;wx+=8){ const on=hsh(k*100+wy*3+wx)>0.55; if(on) rc(((Math.floor(T*0.6+wx+wy)%7)===0)?'#ff3cc8':'#00eeff',bx+wx,top-30-bh+wy+4,3,3); } }
+      rc('#1a1f44',ox,top-30,W,30); rc('#00eeff',ox,top-31,W,2); rc('#ff3cc8',ox,top-6,W,2); for(let x=0;x<W;x+=64) rc('#2a3170',ox+x,top-30,2,30);
+      rc('#0a0c1c',ox,top,W,R.h*32); B.strokeStyle='rgba(0,238,255,.28)'; B.lineWidth=1; for(let x=0;x<=W;x+=32){ B.beginPath(); B.moveTo(ox+x+.5,top); B.lineTo(ox+x+.5,bot); B.stroke(); } for(let y=0;y<=R.h*32;y+=32){ B.beginPath(); B.moveTo(ox,top+y+.5); B.lineTo(ox+W,top+y+.5); B.stroke(); }
+      const sy=top+((T*40)%(R.h*32)); rc('rgba(255,60,200,.18)',ox,sy,W,6);
+      rc('#00eeff',ox-4,top-128,4,R.h*32+134); rc('#00eeff',ox+W,top-128,4,R.h*32+134); rc('#ff3cc8',ox-4,bot,W+8,4); return;
+    }
+    rc('#e8dcc4',ox,top-128,W,128); rc('#d4c7a8',ox,top-128,W,10); rc('#b9a97f',ox,top-30,W,30); rc('#a8986e',ox,top-31,W,2);
+    for(let x=0;x<W;x+=96) fat(B,'window',ox+x+33,top-104);
+    for(let x=0;x<R.w;x++) for(let y=0;y<R.h;y++) fat(B,'floor_keramik',ox+x*32,top+y*32);
+    rc('#2a1d14',ox-6,top-128,6,R.h*32+134); rc('#2a1d14',ox+W,top-128,6,R.h*32+134); rc('#2a1d14',ox-6,bot,W+12,6);
+  }
+  function sekreSet(d){ SEK={tema:d.tema,milik:new Set(d.milik||[]),saldo:d.saldo,bisa:!!d.bisa,riwayat:d.riwayat||[],layout:d.layout||[]}; }
+  async function enterSekre(){
+    let d; try{ d=await q(sb.rpc('sekre_muat')); }catch(err){ return toast(errText(err)); }
+    sekreSet(d); closeLayer(); if(!st.room) st.cityPos={x:st.me.x,y:st.me.y};
+    st.room={owner:'sekre',sekre:true,nama:'Sekre Pengurus EFL',tipe:'sekre',tema:d.tema,layout:(d.layout||[]).slice(),w:16,h:11,oy:128,doorX:256};
+    st.me.x=st.room.doorX; st.me.y=st.room.oy+st.room.h*32-20; st.me.face=0; st.target=null; st.zone=null; st.dekor=null; roomHud(); sendPos(true); trackSoon();
+  }
+  const star=n=>fmtKoin(n)+' ★';
+  async function sekreMenu(){
+    panel('Sekre Pengurus EFL','<div class="loading" style="padding:20px">Memuat…</div>',null,true);
+    try{ const [d,it]=await Promise.all([q(sb.rpc('sekre_muat')),q(sb.from('sekre_item').select('*').eq('aktif',true).order('urut'))]); sekreSet(d); SEKI=it; }catch(err){ return panel('Sekre Pengurus EFL',`<div class="msg err">${e(errText(err))}</div>`,null,true); }
+    const R=st.room, bisa=SEK.bisa;
+    const rows=['standar','jepang','cyber','pantai','hutan'].map(t=>{ const own=t==='standar'||SEK.milik.has('tema:'+t), it=SEKI.find(x=>x.id==='tema:'+t);
+      const act=!bisa?(R.tema===t?'<span class="chip ok">Dipakai</span>':''):R.tema===t?'<span class="chip ok">Dipakai</span>':own?`<button class="btn3 sm" data-tp="${t}">Pakai</button>`:`<button class="btn sm" data-tb="${t}">Beli</button>`;
+      return `<div class="it"><div class="t"><b>${TEMA_N[t]}</b><div class="small mute">${t==='standar'?'Gratis':own?'Sudah dimiliki':star(it?it.harga:0)}</div></div>${act}</div>`; }).join('');
+    const rw=SEK.riwayat.map(r=>`<div class="it"><div class="t">${e(r.catatan||r.jenis)}<div class="small mute">${new Date(r.created_at).toLocaleDateString('id-ID',{day:'numeric',month:'short'})}</div></div><b style="color:${r.jumlah<0?'#c2402f':'#1f7a5c'}">${r.jumlah>0?'+':''}${fmtKoin(r.jumlah)} ★</b></div>`).join('')||'<p class="mute small">Belum ada transaksi.</p>';
+    const gm=S.isStaff?`<h4 style="margin:16px 0 6px">Beri star (admin)</h4><div class="row2"><input id="bsN" type="number" inputmode="numeric" placeholder="Jumlah, mis. 1000" aria-label="Jumlah star"><input id="bsC" placeholder="Catatan, mis. Proyek Financial Awareness" aria-label="Catatan star"></div><button class="btn full" id="bsGo" style="margin-top:8px">Kirim star ke kas Sekre</button>`:'';
+    panel('Sekre Pengurus EFL',`<div class="kpi" style="margin:0 0 12px"><div class="l">Kas star Sekre</div><div class="v">${star(SEK.saldo)}</div><div class="s">Star didapat saat Pengurus EFL menyelesaikan proyek pembinaan (misalnya Financial Awareness +1000). Kas ini dipakai bersama. ${bisa?'Kamu bisa belanja dan menata ruangan.':'Belanja dan dekorasi hanya untuk BPH dan Ketua Divisi.'}</div></div>
+      <h4 style="margin:6px 0">Tema ruangan</h4><div class="list">${rows}</div>
+      ${bisa?'<button class="btn3 full" id="stK" style="margin-top:10px">Toko furnitur Sekre</button>':''}
+      <h4 style="margin:16px 0 6px">Riwayat kas</h4><div class="list" style="max-height:200px;overflow:auto">${rw}</div>${gm}`,
+      md=>{ if($('#stK',md)) $('#stK',md).onclick=sekreToko;
+        $$('[data-tb]',md).forEach(b=>b.onclick=async()=>{ const t=b.dataset.tb, it=SEKI.find(x=>x.id==='tema:'+t); if(!confirm(`Beli tema ${TEMA_N[t]} seharga ${fmtKoin(it.harga)} star dari kas Sekre?`)) return; try{ const r=await q(sb.rpc('sekre_beli',{p_item:'tema:'+t})); if(!r.ok) return toast(r.msg); const r2=await q(sb.rpc('sekre_tema',{p_tema:t})); if(st.room&&st.room.sekre&&r2.ok) st.room.tema=t; roomHud(); toast('Tema '+TEMA_N[t]+' aktif.'); sekreMenu(); }catch(err){ toast(errText(err)); } });
+        $$('[data-tp]',md).forEach(b=>b.onclick=async()=>{ try{ const r=await q(sb.rpc('sekre_tema',{p_tema:b.dataset.tp})); if(!r.ok) return toast(r.msg); if(st.room&&st.room.sekre){ st.room.tema=r.tema; roomHud(); } toast('Tema diganti.'); sekreMenu(); }catch(err){ toast(errText(err)); } });
+        if($('#bsGo',md)) $('#bsGo',md).onclick=async()=>{ const n=parseInt($('#bsN',md).value,10); if(!n) return toast('Isi jumlah star.'); try{ await q(sb.rpc('admin_beri_star',{p_jumlah:n,p_catatan:$('#bsC',md).value})); toast('Star masuk ke kas Sekre.'); sekreMenu(); }catch(err){ toast(errText(err)); } }; },true);
+  }
+  let SEKI=[], sekreKat='umum';
+  async function sekreToko(){
+    try{ const [d,it]=await Promise.all([q(sb.rpc('sekre_muat')),q(sb.from('sekre_item').select('*').eq('aktif',true).order('urut'))]); sekreSet(d); SEKI=it; }catch(err){ return toast(errText(err)); }
+    const all=SEKI.filter(t=>t.id.startsWith('furni:')&&FJ.furni[t.id.slice(6)]), L=all.filter(t=>t.kategori===sekreKat);
+    const tabs=`<div style="display:flex;gap:6px;margin:0 0 10px;flex-wrap:wrap">${Object.keys(KAT_SEK).map(k=>`<button class="${k===sekreKat?'btn':'btn3'} sm" data-sk="${k}">${KAT_SEK[k]} <span class="small" style="opacity:.75">(${all.filter(t=>t.kategori===k).length})</span></button>`).join('')}</div>`;
+    panel('Toko furnitur Sekre',`<p class="small mute" style="margin-top:0">Kas: <b>${star(SEK.saldo)}</b>. Ada ${all.length} furnitur. Barang yang dibeli jadi milik bersama dan ditata lewat tombol Dekorasi.</p>${tabs}<div class="list">${L.map(t=>{ const id=t.id.slice(6), own=SEK.milik.has(t.id); return `<div class="it" style="align-items:center"><div style="width:64px;display:grid;place-items:center">${furniThumb(id)}</div><div class="t"><b>${e(t.nama)}</b><div class="small mute">${t.w}×${t.h} petak · ${own?'Sudah dimiliki':star(t.harga)}</div></div>${own?'<span class="chip ok">Punya</span>':SEK.bisa?`<button class="btn sm" data-sb="${e(t.id)}">Beli</button>`:''}</div>`; }).join('')}</div>`,
+      md=>{ $$('[data-sk]',md).forEach(b=>b.onclick=()=>{ sekreKat=b.dataset.sk; sekreToko(); });
+        $$('[data-sb]',md).forEach(b=>b.onclick=async()=>{ const t=L.find(x=>x.id===b.dataset.sb); if(!confirm(`Beli "${t.nama}" seharga ${fmtKoin(t.harga)} star dari kas Sekre?`)) return; try{ const r=await q(sb.rpc('sekre_beli',{p_item:t.id})); if(!r.ok) return toast(r.msg); toast('Terbeli: '+t.nama); sekreToko(); }catch(err){ toast(errText(err)); } }); },true);
+  }
+  function keluarKamar(){ if(!st||!st.room) return; closeLayer(); const wasSekre=st.room.sekre; st.room=null; st.dekor=null; const p=st.cityPos||WD.spawn; const b=B.find(x=>x.k===(wasSekre?'panitia':'kamar')); st.me.x=b?b.door[0]:p.x; st.me.y=b?b.door[1]+20:p.y; st.me.face=2; st.target=null; roomHud(); sendPos(true); trackSoon(); }
   function roomHud(){ const a=$('#dAct'); if(a) a.classList.add('hidden'); st.zone=null; const mm=$('#dMm'); if(mm) mm.style.display=st.room?'none':''; let h=$('#dRoom'); if(!st.room){ if(h) h.remove(); return; } if(!h){ h=document.createElement('div'); h.id='dRoom'; h.className='roomhud'; $('#dunia').appendChild(h); }
+    if(st.room.sekre){ h.innerHTML=`<span class="pill" style="cursor:default">Sekre Pengurus EFL · ${e(TEMA_N[st.room.tema]||'')}</span>${SEK&&SEK.bisa?'<button class="pill" id="rDek">Dekorasi</button>':''}<button class="pill" id="rSk">Menu Sekre</button><button class="pill" id="rOut">Keluar</button>`; if($('#rDek',h)) $('#rDek',h).onclick=dekorBuka; $('#rSk',h).onclick=sekreMenu; $('#rOut',h).onclick=keluarKamar; return; }
     const own=st.room.owner===S.uid;
     h.innerHTML=`<span class="pill" style="cursor:default">${own?'Kamarku':'Kamar '+e(String(st.room.nama).split(' ')[0])} · ${e(TIPE_N[st.room.tipe])}</span>${own?'<button class="pill" id="rDek">Dekorasi</button>':''}<button class="pill" id="rInv">Undang teman</button><button class="pill" id="rOut">Keluar kamar</button>`;
     if(own) $('#rDek',h).onclick=dekorBuka; $('#rInv',h).onclick=undangPanel; $('#rOut',h).onclick=keluarKamar; }
@@ -2101,7 +2193,7 @@ const Dunia=(()=>{
         $$('[data-bk]',md).forEach(b=>b.onclick=async()=>{ const t=b.dataset.bk; try{ if(await koinBeli({n:TIPE_N[t],shop:'kamar:'+t,harga:harga(t)})){ await q(sb.rpc('kamar_pindah',{p_tipe:t})); asrama(); } }catch(err){ toast(errText(err)); } });
         $$('[data-pk]',md).forEach(b=>b.onclick=async()=>{ try{ const r=await q(sb.rpc('kamar_pindah',{p_tipe:b.dataset.pk})); if(!r.ok) return toast(r.msg); toast('Pindah ke '+TIPE_N[r.tipe]+'.'); asrama(); }catch(err){ toast(errText(err)); } }); });
   }
-  function furniThumb(id){ const r=FJ.atlas['f_'+id]; if(!r) return ''; const k=Math.min(2,56/Math.max(r[2],r[3])); return `<span class="fth" style="display:inline-block;image-rendering:pixelated;width:${Math.round(r[2]*k)}px;height:${Math.round(r[3]*k)}px;background:url(${ASSET}furni.png) -${Math.round(r[0]*k)}px -${Math.round(r[1]*k)}px/${Math.round(FIMG.width*k)}px ${Math.round(FIMG.height*k)}px"></span>`; }
+  function furniThumb(id){ const r=FJ.atlas['f_'+id]; if(!r) return ''; const IM=r[4]?SIMG:FIMG, k=Math.min(2,56/Math.max(r[2],r[3])); return `<span class="fth" style="display:inline-block;image-rendering:pixelated;width:${Math.round(r[2]*k)}px;height:${Math.round(r[3]*k)}px;background:url(${ASSET}${r[4]?'sekre.png':'furni.png'}) -${Math.round(r[0]*k)}px -${Math.round(r[1]*k)}px/${Math.round(IM.width*k)}px ${Math.round(IM.height*k)}px"></span>`; }
   let furniTier=1; const TIER=[null,['Murah','Hemat untuk awal'],['Menengah','Nyaman & modern'],['Mewah','Emas, marmer, jati']];
   async function tokoFurni(){
     try{ await koinMuat(true); }catch(err){ return toast(errText(err)); }
@@ -2119,14 +2211,14 @@ const Dunia=(()=>{
   function dekorBuka(){ st.dekor={sel:null,hover:null}; st.target=null; dekorBar(); }
   function dekorBar(){
     let bar=$('#dDek'); if(!st.dekor){ if(bar) bar.remove(); return; } if(!bar){ bar=document.createElement('div'); bar.id='dDek'; bar.className='dekbar'; $('#dunia').appendChild(bar); }
-    const R=st.room, placed=new Set(R.layout.map(i=>i.i)), own=Object.keys(FJ.furni).filter(id=>S.isSuper||KOIN.milik.has('furni:'+id));
+    const R=st.room, placed=new Set(R.layout.map(i=>i.i)), own=Object.keys(FJ.furni).filter(id=>R.sekre?(FJ.furni[id].s&&SEK.milik.has('furni:'+id)):(!FJ.furni[id].s&&(S.isSuper||KOIN.milik.has('furni:'+id))));
     const inv=own.filter(id=>!placed.has(id));
     bar.innerHTML=`<div class="dh"><b>Dekorasi</b><span class="small">${st.dekor.sel?'Ketuk lantai untuk menaruh '+e(FJ.furni[st.dekor.sel].n):'Pilih barang, atau ketuk barang di kamar untuk mengangkatnya.'}</span><button class="pill" id="dkT">Toko</button><button class="pill" id="dkS" style="background:#0f5b45">Simpan</button><button class="pill" id="dkX">Batal</button></div>
       <div class="dl">${inv.length?inv.map(id=>`<button class="di ${st.dekor.sel===id?'on':''}" data-di="${id}" title="${e(FJ.furni[id].n)}">${furniThumb(id)}<span>${e(FJ.furni[id].n)}</span></button>`).join(''):'<span class="small" style="padding:8px">Semua barang sudah terpasang. Beli lagi di Toko.</span>'}</div>`;
     $$('[data-di]',bar).forEach(b=>b.onclick=()=>{ st.dekor.sel=st.dekor.sel===b.dataset.di?null:b.dataset.di; dekorBar(); });
-    $('#dkT',bar).onclick=tokoFurni;
-    $('#dkX',bar).onclick=async()=>{ st.dekor=null; dekorBar(); const d=await q(sb.rpc('kamar_saya')).catch(()=>null); if(d&&st.room) st.room.layout=d.layout; };
-    $('#dkS',bar).onclick=async()=>{ try{ const r=await q(sb.rpc('kamar_simpan',{p_layout:st.room.layout})); if(!r.ok) return toast(r.msg); toast('Kamar tersimpan.'); st.dekor=null; dekorBar(); }catch(err){ toast(errText(err)); } };
+    $('#dkT',bar).onclick=R.sekre?sekreToko:tokoFurni;
+    $('#dkX',bar).onclick=async()=>{ st.dekor=null; dekorBar(); const d=await q(sb.rpc(st.room.sekre?'sekre_muat':'kamar_saya')).catch(()=>null); if(d&&st.room) st.room.layout=d.layout; };
+    $('#dkS',bar).onclick=async()=>{ try{ const r=await q(sb.rpc(st.room.sekre?'sekre_simpan':'kamar_simpan',{p_layout:st.room.layout})); if(!r.ok) return toast(r.msg); toast(st.room.sekre?'Sekre tersimpan.':'Kamar tersimpan.'); st.dekor=null; dekorBar(); }catch(err){ toast(errText(err)); } };
   }
   function dekorTap(p){ const R=st.room, gx=Math.floor(p.x/32), gy=Math.floor((p.y-R.oy)/32);
     if(st.dekor.sel){ const f=FW(st.dekor.sel), x=Math.min(Math.max(0,gx),R.w-f.w), y=Math.min(Math.max(0,gy),R.h-f.h); st.dekor.hover={x,y};
