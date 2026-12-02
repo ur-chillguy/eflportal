@@ -337,7 +337,7 @@ function showChangePw(forced){
 
 /* ================= SHELL ================= */
 function tabsFor(){
-  if(S.isStaff){ const t=[['ringkasan','Ringkasan'],['sesi','Sesi'],['mhs','Mahasiswa'],['site','Site'],['ipk','IPK'],['izin','Izin'],['evaluasi','Evaluasi'],['bahan','Bahan ajar'],['sertadm','Sertifikat'],['titlegame','Title & Game'],['alumniadm','Alumni']]; if(S.isSuper) t.push(['admin','Admin & Log']); return t; }
+  if(S.isStaff){ const t=[['ringkasan','Ringkasan'],['sesi','Sesi'],['mhs','Mahasiswa'],['site','Site'],['ipk','IPK'],['izin','Izin'],['evaluasi','Evaluasi'],['bahan','Bahan ajar'],['sertadm','Sertifikat'],['titlegame','Title & Game'],['alumniadm','Alumni'],['seleksi','Seleksi']]; if(S.isSuper) t.push(['admin','Admin & Log']); return t; }
   if(S.isPic) return [['picringkas','Ringkasan site'],['picmhs','Mahasiswa'],['ipk','IPK']];
   if(S.isAlumni) return [['alumni','Profil alumni'],['sertku','Sertifikat'],['kehadiran','Riwayat pembinaan'],['profil','Data diri']];
   const t=[['beranda','Beranda'],['kehadiran','Kehadiran'],['izinku','Izin'],['evalku','Evaluasi'],['sertku','Sertifikat'],['profil','Profil']];
@@ -2388,6 +2388,59 @@ function alumniDrawer(mid,a){
 }
 
 /* ================= TITLE & GAME (admin) ================= */
+/* ================= SELEKSI BEASISWA (admin) ================= */
+VIEWS.seleksi=async el=>{
+  el.innerHTML='<div class="loading">Memuat data seleksi…</div>';
+  let P=[],W=[],T=[];
+  try{ [P,W,T]=await Promise.all([
+    q(sb.from('seleksi_peserta').select('id,id_pendaftaran,nama,kampus,jurusan,site,ring,prioritas,nomor_peserta,hasil_tpu,tahap_terakhir,tahap_gugur,alasan_gugur,status_akhir,dalam_kuota,skor_total,keputusan_at').order('id').limit(5000)),
+    q(sb.from('seleksi_wawancara').select('peserta_id,skor_total,rekomendasi')),
+    q(sb.from('seleksi_tpu').select('peserta_id,nilai_akhir,peringkat'))]); }catch(err){ el.innerHTML=`<div class="msg err">${e(errText(err))}</div>`; return; }
+  const wBy={}; W.forEach(w=>{ (wBy[w.peserta_id]=wBy[w.peserta_id]||[]).push(w); });
+  const tBy=Object.fromEntries(T.map(t=>[t.peserta_id,t]));
+  const F=S.filters;
+  const cnt=f=>P.filter(f).length;
+  const valid=P.filter(p=>!/^(Bukan mahasiswa baru|Isian ganda)/.test(p.alasan_gugur||''));
+  const tpu=P.filter(p=>p.hasil_tpu), wwc=P.filter(p=>p.tahap_terakhir==='Wawancara'), lulus=P.filter(p=>p.status_akhir==='Lulus dan Berhak'), tdk=P.filter(p=>p.tahap_terakhir==='Wawancara'&&p.status_akhir==='Tidak lulus'), tunggu=P.filter(p=>p.tahap_terakhir==='Wawancara'&&p.status_akhir==='Menunggu keputusan');
+  const gAdm=valid.filter(p=>p.tahap_gugur==='Administrasi').length, gTpu=P.filter(p=>p.tahap_gugur==='TPU').length;
+  const steps=[['Pendaftar valid',valid.length,`${P.length-valid.length} isian tidak dihitung (ganda / bukan Semester 1)`],['Lanjut ke TPU',tpu.length,`${gAdm} gugur di Administrasi`],['Lanjut ke Wawancara',wwc.length,`${gTpu} gugur di TPU`],['Lulus dan Berhak',lulus.length,`${tunggu.length} menunggu keputusan, ${tdk.length} tidak lulus`]];
+  const top=Math.max(1,valid.length);
+  const kamp=[...new Set(P.map(p=>p.kampus).filter(Boolean))].sort();
+  const stLabel=p=>p.tahap_gugur?`<span class="chip bad">Gugur: ${e(p.tahap_gugur)}</span>`:p.status_akhir==='Lulus dan Berhak'?'<span class="chip ok">Lulus dan Berhak</span>':p.status_akhir==='Tidak lulus'?'<span class="chip bad">Tidak lulus (final)</span>':'<span class="chip wait">Menunggu keputusan</span>';
+  el.innerHTML=`<h2>Seleksi 2026</h2>
+   <p class="mute" style="margin-top:-4px;max-width:78ch">Perjalanan semua pendaftar Beasiswa Arutmin Effort & Vokasi 2026. Hanya terlihat oleh Admin dan GM. Keputusan final peserta wawancara diambil di sini.</p>
+   <div class="grid kpis">${steps.map((s,i)=>`<div class="kpi ${i===3&&s[1]?'ok':''}"><div class="l">${e(s[0])}</div><div class="v">${s[1]}</div><div class="s">${e(s[2])}</div></div>`).join('')}</div>
+   <div class="card"><h3 style="margin:0 0 10px">Alur seleksi</h3>${steps.map(s=>`<div style="display:flex;align-items:center;gap:10px;margin:6px 0"><div style="width:150px" class="small"><b>${e(s[0])}</b></div><div style="flex:1;background:#eeeae1;border-radius:6px;height:22px"><div style="width:${Math.max(2,Math.round(s[1]/top*100))}%;background:var(--green,#0f5b45);height:22px;border-radius:6px"></div></div><div style="width:44px;text-align:right;font-weight:800">${s[1]}</div></div>`).join('')}</div>
+   <div class="tblwrap" style="margin-bottom:14px"><table><thead><tr><th>Kampus</th><th>Pendaftar valid</th><th>Lanjut TPU</th><th>Lulus TPU</th><th>Wawancara</th><th>Lulus dan Berhak</th></tr></thead><tbody>${kamp.map(k=>{const g=P.filter(p=>p.kampus===k); const gv=g.filter(p=>!/^(Bukan mahasiswa baru|Isian ganda)/.test(p.alasan_gugur||'')); return `<tr><td><b>${e(k)}</b></td><td>${gv.length}</td><td>${g.filter(p=>p.hasil_tpu).length}</td><td>${g.filter(p=>p.hasil_tpu==='Lulus').length}</td><td>${g.filter(p=>p.tahap_terakhir==='Wawancara').length}</td><td>${g.filter(p=>p.status_akhir==='Lulus dan Berhak').length}</td></tr>`;}).join('')}</tbody></table></div>
+   <div class="toolbar"><input id="slQ" placeholder="Cari nama, no. peserta, ID pendaftaran" value="${e(F.slQ||'')}"><select id="slT"><option value="">Semua tahap</option>${['Administrasi','TPU','Wawancara'].map(t=>`<option ${F.slT===t?'selected':''}>${t}</option>`).join('')}</select><select id="slK"><option value="">Semua kampus</option>${kamp.map(k=>`<option ${F.slK===k?'selected':''}>${e(k)}</option>`).join('')}</select><label class="row" style="gap:6px;font-weight:600"><input type="checkbox" id="slV" style="width:auto" ${F.slV?'checked':''}> Sembunyikan isian tidak dihitung</label><button class="btn3" id="slCsv">Unduh CSV</button></div>
+   <div class="small mute" id="slCnt" style="margin:4px 0"></div>
+   <div class="tblwrap"><table><thead><tr><th>Nama</th><th>Kampus</th><th>No. peserta</th><th>Posisi</th><th>Alasan / catatan</th></tr></thead><tbody id="slBody"></tbody></table></div>`;
+  const list=()=>{ const qq=(F.slQ||'').toLowerCase(); return P.filter(p=>(!qq||[p.nama,p.nomor_peserta,p.id_pendaftaran].join(' ').toLowerCase().includes(qq))&&(!F.slT||p.tahap_terakhir===F.slT)&&(!F.slK||p.kampus===F.slK)&&(!F.slV||!/^(Bukan mahasiswa baru|Isian ganda)/.test(p.alasan_gugur||''))); };
+  const rank={Wawancara:0,TPU:1,Administrasi:2};
+  const draw=()=>{ const L=list().sort((a,b)=>(rank[a.tahap_terakhir]??3)-(rank[b.tahap_terakhir]??3)||a.nama.localeCompare(b.nama)); $('#slCnt').textContent=L.length+' dari '+P.length+' isian';
+    $('#slBody').innerHTML=L.slice(0,400).map(p=>`<tr class="click" data-i="${e(p.id)}"><td><b>${e(p.nama)}</b><div class="small mute">${e(p.id_pendaftaran||'')}</div></td><td class="small">${e(p.kampus||'')}</td><td class="small">${e(p.nomor_peserta||'-')}</td><td>${stLabel(p)}</td><td class="small">${e(p.alasan_gugur||(p.tahap_terakhir==='Wawancara'?'Sudah diwawancara':''))}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">Tidak ada data yang cocok.</td></tr>'+(L.length>400?`<tr><td colspan="5" class="small mute">Menampilkan 400 teratas, persempit pencarian untuk melihat sisanya.</td></tr>`:'');
+    $$('#slBody [data-i]').forEach(r=>r.onclick=()=>seleksiDrawer(P.find(p=>String(p.id)===r.dataset.i))); };
+  $('#slQ').oninput=ev=>{F.slQ=ev.target.value;draw();}; $('#slT').onchange=ev=>{F.slT=ev.target.value;draw();}; $('#slK').onchange=ev=>{F.slK=ev.target.value;draw();}; $('#slV').onchange=ev=>{F.slV=ev.target.checked;draw();};
+  $('#slCsv').onclick=()=>{ const rows=[['ID Pendaftaran','Nama','Kampus','Jurusan','Site','Nomor Peserta','Tahap terakhir','Status','Alasan']].concat(list().map(p=>[p.id_pendaftaran,p.nama,p.kampus,p.jurusan,p.site,p.nomor_peserta,p.tahap_terakhir,p.tahap_gugur?'Gugur':p.status_akhir,p.alasan_gugur]));
+    const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n'); const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv'})); a.download='Seleksi_2026_'+today()+'.csv'; a.click(); };
+  draw();
+  function seleksiDrawer(p){
+    if(!p) return; const ws=wBy[p.id]||[], t=tBy[p.id], isW=p.tahap_terakhir==='Wawancara';
+    const row=(k,v)=>`<tr><th style="width:38%">${e(k)}</th><td>${v}</td></tr>`;
+    openDrawer(p.nama,`<div style="margin-bottom:10px">${stLabel(p)}</div>
+      <div class="tblwrap"><table><tbody>${row('ID pendaftaran',e(p.id_pendaftaran||'-'))}${row('Nomor peserta TPU',e(p.nomor_peserta||'-'))}${row('Kampus',e(p.kampus||'-'))}${row('Jurusan',e(p.jurusan||'-'))}${row('Site',e(p.site||'-'))}${row('Ring / Prioritas',e((p.ring||'-')+' / '+(p.prioritas||'-')))}${row('Skor screening',p.skor_total!=null?e(Number(p.skor_total).toFixed(1)):'-')}${t?row('TPU',`nilai ${e(Number(t.nilai_akhir).toFixed(1))}, peringkat ${e(t.peringkat)}, hasil ${e(p.hasil_tpu||'-')}`):row('TPU',e(p.hasil_tpu||'Tidak ikut'))}${ws.length?row('Wawancara',ws.map(w=>`skor ${e(Number(w.skor_total).toFixed(1))}, rekomendasi ${e(w.rekomendasi||'-')}`).join('<br>')):''}${p.alasan_gugur?row('Alasan gugur',e(p.alasan_gugur)):''}${p.keputusan_at?row('Keputusan final',e(new Date(p.keputusan_at).toLocaleString('id-ID'))):''}</tbody></table></div>
+      ${isW?`<div class="card" style="margin-top:14px"><h3 style="margin:0 0 6px">Keputusan final</h3><p class="small mute" style="margin-top:0">Tersimpan di database dan bisa diubah lagi selama belum diumumkan.</p><div id="kpBtns" class="row" style="gap:8px;flex-wrap:wrap"><button class="btn" id="kpL">Nyatakan Lulus dan Berhak</button><button class="btn3" id="kpT">Nyatakan Tidak lulus</button>${p.status_akhir!=='Menunggu keputusan'?'<button class="btn3" id="kpR">Kembalikan ke menunggu</button>':''}</div><div id="kpMsg" style="margin-top:8px"></div></div>`:''}`);
+    if(!isW) return;
+    const apply=async(st,lbl)=>{ $('#kpBtns').style.display='none'; $('#kpMsg').innerHTML=`<div class="msg">Yakin menetapkan <b>${e(p.nama)}</b> sebagai <b>${e(lbl)}</b>?</div><div class="row" style="gap:8px;margin-top:8px"><button class="btn" id="kpY">Ya, simpan</button><button class="btn3" id="kpN">Batal</button></div>`;
+      $('#kpN').onclick=()=>{ $('#kpMsg').innerHTML=''; $('#kpBtns').style.display=''; };
+      $('#kpY').onclick=async()=>{ $('#kpY').disabled=true; try{ const now=new Date().toISOString();
+        await q(sb.from('seleksi_peserta').update({status_akhir:st,keputusan_oleh:st==='Menunggu keputusan'?null:S.uid,keputusan_at:st==='Menunggu keputusan'?null:now,updated_at:now}).eq('id',p.id));
+        await q(sb.from('seleksi_riwayat').insert({peserta_id:p.id,tahap:'Keputusan final',status:lbl,tanggal:now.slice(0,10),catatan:'Ditetapkan oleh admin lewat portal'}));
+        logAct('keputusan_seleksi',p.nama,lbl); toast('Tersimpan: '+lbl); closeLayer(); VIEWS.seleksi(el); }catch(err){ toast(errText(err)); $('#kpY').disabled=false; } }; };
+    $('#kpL').onclick=()=>apply('Lulus dan Berhak','Lulus dan Berhak'); $('#kpT').onclick=()=>apply('Tidak lulus','Tidak lulus'); if($('#kpR')) $('#kpR').onclick=()=>apply('Menunggu keputusan','Menunggu keputusan');
+  }
+};
+
 VIEWS.titlegame=async el=>{
   el.innerHTML='<div class="loading">Memuat title dan permainan…</div>';
   let T=[],UT=[],G=[];
