@@ -165,6 +165,25 @@ function errText(err){const m=String(err&&err.message||err);
 const CREST=`<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 4 6v9c0 7.5 5.1 12.9 12 15 6.9-2.1 12-7.5 12-15V6L16 2z" fill="#0f5b45"/><path d="M16 5.2 7 8.3v6.9c0 5.8 3.8 10 9 11.8 5.2-1.8 9-6 9-11.8V8.3L16 5.2z" fill="#e8a13a"/><path d="M11 11h10M11 15.5h7M11 20h10M11 11v9" stroke="#0f5b45" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg>`;
 const crestTag=()=>`<span class="crest">${CREST}Pengurus EFL</span>`;
 function levelChip(l){return l==='Aman'?'<span class="chip ok">Aman</span>':l==='Peringatan'?'<span class="chip wait">Peringatan</span>':l?'<span class="chip bad">'+e(l)+'</span>':'<span class="chip n">-</span>';}
+const KAT_TINJAU=['Akademik kampus (UAS, seminar, ujian)','PKL, KKN, atau magang','Tugas atau delegasi resmi kampus','Sakit atau rawat inap','Musibah keluarga','Kendala teknis absen','Lainnya'];
+const TINJAU_LBL={Ditangguhkan:'Ditangguhkan, menunggu konfirmasi kampus',Dispensasi:'Dispensasi, alfa tetap tercatat',Ditolak:'Ditolak, tetap dihitung alfa'};
+function riwayatChips(r){ r=r||{}; let h=''; if(r.dispensasi>0) h+=` <span class="chip n" title="Pernah alfa, lalu diberi dispensasi setelah dikonfirmasi kampus">Dispensasi ×${r.dispensasi}</span>`; if(r.ditangguhkan>0) h+=` <span class="chip wait" title="Alfa ditangguhkan sambil menunggu konfirmasi kampus">Ditangguhkan ×${r.ditangguhkan}</span>`; if(r.izin_total>=2) h+=` <span class="chip wait" title="Izin disetujui lebih dari satu kali">Izin berulang ×${r.izin_total}</span>`; return h; }
+function alfaSesi(mid){ const D=S.data, d=D.det[mid]||{}; if(!d.wajib) return [];
+  return (D.sesi||[]).filter(s=>s.selesai&&d.wajib_sejak&&s.tanggal>=d.wajib_sejak&&!D.absen.some(a=>a.sesi_id===s.id&&a.mahasiswa_id===mid)&&!(D.izin||[]).some(z=>z.sesi_id===s.id&&z.mahasiswa_id===mid&&z.jenis==='tidak_hadir'&&z.status==='Disetujui')).sort((a,b)=>a.tanggal<b.tanggal?-1:1); }
+function tinjauAlfa(mid,sid){
+  const D=S.data, sx=sesiById(sid), cur=D.tinj[mid+'|'+sid]||{}, m=D.mhs.find(x=>x.id===mid);
+  openModal(`<h3 style="margin-top:0">Tinjau alfa</h3><p class="small mute" style="margin-top:-6px">${e(m.nama)} · ${e(sx.materi)} · ${tglFmt(sx.tanggal)}</p>
+   <p class="small" style="max-width:60ch">Catatan alfa tetap tersimpan apa pun keputusannya. Dispensasi hanya mengecualikan alfa ini dari hitungan tindak lanjut.</p>
+   <label for="tjS">Keputusan</label><select id="tjS">${Object.keys(TINJAU_LBL).map(k=>`<option value="${k}" ${cur.status===k?'selected':''}>${TINJAU_LBL[k]}</option>`).join('')}</select>
+   <label for="tjK">Alasan</label><select id="tjK"><option value="">-</option>${KAT_TINJAU.map(k=>`<option ${cur.kategori===k?'selected':''}>${e(k)}</option>`).join('')}</select>
+   <label for="tjF">Konfirmasi kampus</label><input id="tjF" value="${e(cur.konfirmasi_kampus||'')}" placeholder="Contoh: Dikonfirmasi Wakil Rektor III ULM, 3 Des 2026">
+   <label for="tjC">Catatan</label><textarea id="tjC" placeholder="Keterangan tambahan">${e(cur.catatan||'')}</textarea>
+   <div class="row" style="gap:8px;margin-top:12px"><button class="btn" id="tjSave">Simpan</button>${cur.status?'<button class="btn3" id="tjDel">Hapus tinjauan</button>':''}<button class="btn3" id="tjX">Batal</button></div><div id="tjM"></div>`);
+  $('#tjX').onclick=closeLayer;
+  $('#tjSave').onclick=async()=>{ const row={mahasiswa_id:mid,sesi_id:sid,status:$('#tjS').value,kategori:$('#tjK').value||null,konfirmasi_kampus:$('#tjF').value.trim()||null,catatan:$('#tjC').value.trim()||null,diputuskan_oleh:S.uid,updated_at:new Date().toISOString()};
+    try{ await q(sb.from('alfa_tinjauan').upsert(row)); logAct('tinjau_alfa',mid+':'+sid,{status:row.status}); closeLayer(); toast('Tinjauan tersimpan'); await reload(); mhsDrawer(mid); }catch(err){ $('#tjM').innerHTML=`<div class="msg err">${e(errText(err))}</div>`; } };
+  if($('#tjDel')) $('#tjDel').onclick=async()=>{ try{ await q(sb.from('alfa_tinjauan').delete().eq('mahasiswa_id',mid).eq('sesi_id',sid)); closeLayer(); toast('Tinjauan dihapus'); await reload(); mhsDrawer(mid); }catch(err){ $('#tjM').innerHTML=`<div class="msg err">${e(errText(err))}</div>`; } };
+}
 function ipkChip(v){if(v==null||v==='')return '<span class="chip n">Belum diisi</span>';const x=Number(v);return x<2.75?`<span class="chip bad">${x.toFixed(2)}</span>`:x<3?`<span class="chip wait">${x.toFixed(2)}</span>`:`<span class="chip ok">${x.toFixed(2)}</span>`;}
 
 /* ===== IPS per semester ===== */
@@ -392,7 +411,7 @@ async function loadData(){
   D.sesi=ss; D.bahan=bh; D.peng=Object.fromEntries(pg.map(x=>[x.kunci,x.nilai]));
   D.sert=await q(sb.from('sertifikat').select('*').order('issued_at',{ascending:false}));
   if(S.isStaff||S.isPic){
-    const [m,d,a,z,rk,ep,ec,pr,rl,ips,psr]=await Promise.all([
+    const [m,d,a,z,rk,ep,ec,pr,rl,ips,psr,tjn]=await Promise.all([
       q(sb.from('mahasiswa').select('*').order('nama')),
       q(sb.from('mahasiswa_detail').select('*')),
       q(sb.from('absen').select('id,sesi_id,mahasiswa_id,nama_input,nim_input,created_at,jarak_m,status_lokasi,selfie_path,legacy_selfie,sumber').limit(5000)),
@@ -403,8 +422,10 @@ async function loadData(){
       q(sb.from('profiles').select('id,username,display_name,mahasiswa_id,must_change_pw,created_at')),
       q(sb.from('user_roles').select('*')),
       q(sb.from('ipk_semester').select('mahasiswa_id,semester,ips').limit(3000)),
-      q(sb.from('pic_site').select('user_id,site'))]);
+      q(sb.from('pic_site').select('user_id,site')),
+      q(sb.from('alfa_tinjauan').select('*'))]);
     D.picSites={}; psr.forEach(x=>{ (D.picSites[x.user_id]=D.picSites[x.user_id]||[]).push(x.site); }); if(S.isPic) S.picSites=(D.picSites[S.uid]||[]).sort();
+    D.tinj={}; tjn.forEach(x=>{ D.tinj[x.mahasiswa_id+'|'+x.sesi_id]=x; });
     D.ips={}; ips.forEach(x=>{ (D.ips[x.mahasiswa_id]=D.ips[x.mahasiswa_id]||{})[x.semester]=Number(x.ips); });
     D.mhs=m; D.det=Object.fromEntries(d.map(x=>[x.mahasiswa_id,x])); D.absen=a; D.izin=z;
     D.rekap=Object.fromEntries(rk.map(x=>[x.mahasiswa_id,x])); D.evp=ep; D.evc=ec; D.prof=pr; D.roles=rl;
@@ -729,6 +750,7 @@ const SITES=['Asamasam','Kintap','Satui','Batulicin','Senakin','NPLCT'];
 const waLink=hp=>{ const n=String(hp||'').replace(/\D/g,''); if(!n) return ''; const w=n.startsWith('0')?'62'+n.slice(1):n.startsWith('62')?n:'62'+n; return 'https://wa.me/'+w; };
 function picKondisi(x){
   const c=[]; if(x.m.status==='Aktif'&&x.d.wajib){ if(x.r.level==='Peringatan') c.push(['wait','Peringatan']); else if(x.r.level==='Siap ditindaklanjuti') c.push(['bad','Siap ditindaklanjuti']); }
+  if(x.m.status==='Aktif'&&x.r.izin_total>=2) c.push(['wait','Izin berulang ×'+x.r.izin_total]);
   const ik=x.d.ipk!=null?Number(x.d.ipk):null; if(x.m.status==='Aktif'&&ik!=null&&ik<3) c.push([ik<2.75?'bad':'wait','IPK '+ik.toFixed(2).replace('.',',')]);
   const sr=ipsSeries((S.data.ips||{})[x.m.id]); if(x.m.status==='Aktif'&&sr.length&&sr[sr.length-1][1]<3&&!(ik!=null&&ik<3)) c.push(['wait','IPS terakhir '+sr[sr.length-1][1].toFixed(2).replace('.',',')]);
   return c;
@@ -746,7 +768,7 @@ async function picDetail(id){
     ${row('IPK',e(ik)+(d.semester_ipk?`<div class="small mute">${e(d.semester_ipk)}</div>`:''))}
     ${row('Catatan',e(d.catatan))}
    </tbody></table></div>
-   ${m.status==='Aktif'&&d.wajib?`<h4 style="margin:6px 0">Kehadiran pembinaan</h4><p style="margin:0 0 10px">Hadir <b>${r.hadir||0}</b> · Izin disetujui <b>${r.izin||0}</b> · Terlambat <b>${r.terlambat||0}</b> · Tanpa keterangan <b>${r.alfa||0}</b> ${levelChip(r.level)}</p>`:''}
+   ${m.status==='Aktif'&&d.wajib?`<h4 style="margin:6px 0">Kehadiran pembinaan</h4><p style="margin:0 0 10px">Hadir <b>${r.hadir||0}</b> · Izin disetujui <b>${r.izin||0}</b> · Terlambat <b>${r.terlambat||0}</b> · Tanpa keterangan <b>${r.alfa||0}</b> ${levelChip(r.level)}${riwayatChips(r)}</p>`:''}
    <h4 style="margin:6px 0">Riwayat izin</h4>${izs.length?`<div class="tblwrap" style="margin-bottom:12px"><table><thead><tr><th>Sesi</th><th>Jenis</th><th>Alasan</th><th>Status</th></tr></thead><tbody>${izs.map(z=>{const sx=sesiById(z.sesi_id);return `<tr><td class="small">${e(sx?sx.materi:z.sesi_id)}<div class="mute">${sx?tglFmt(sx.tanggal):''}</div></td><td class="small">${z.jenis==='terlambat'?'Terlambat':'Tidak hadir'}</td><td class="small">${e(z.alasan)}</td><td>${izinChip(z.status)}</td></tr>`;}).join('')}</tbody></table></div>`:'<p class="mute" style="margin:0 0 12px">Belum pernah mengajukan izin.</p>'}
    <div id="pdIps"></div><div id="pdAlu"></div>
    <button class="btn3 full" style="margin-top:12px" id="pdX">Tutup</button>`);
@@ -848,6 +870,7 @@ VIEWS.ringkasan=el=>{
   if(fotoWait.length) acts.push(`<b>${fotoWait.length} pas foto</b> menunggu verifikasi. <a href="#" data-gof="foto">Lihat</a>`);
   if(sesiAktif().length) sesiAktif().forEach(s=>acts.push(`Absen <b>${e(s.materi)}</b> masih dibuka. Tutup setelah acara selesai agar status kehadiran dihitung. <a href="#" data-go="sesi">Kelola sesi</a>`));
   if(risk.length) acts.push(`<b>${risk.length} mahasiswa</b> berstatus Peringatan atau Siap ditindaklanjuti. <a href="#" data-gof="risk">Lihat</a>`);
+  const ulang=wajib.filter(x=>x.r.izin_total>=2); if(ulang.length) acts.push(`<b>${ulang.length} mahasiswa</b> sudah izin lebih dari sekali: ${e(ulang.map(x=>x.m.nama).join(', '))}.`);
   if(ipk275.length) acts.push(`<b>${ipk275.length} mahasiswa</b> IPK di bawah 2,75. <a href="#" data-gof="ipk">Lihat</a>`);
   const noIpk=wajib.filter(x=>x.d.ipk==null).length; if(noIpk) acts.push(`<b>${noIpk} mahasiswa</b> belum ada data IPK.`);
   el.innerHTML=`<h2>Ringkasan</h2>
@@ -962,7 +985,7 @@ VIEWS.mhs=el=>{
     $('#mCount').textContent=list.length+' mahasiswa';
     $('#mBody').innerHTML=list.map(x=>`<tr class="click" data-m="${e(x.m.id)}"><td><b>${e(x.m.nama)}</b> ${x.m.peran==='Pengurus EFL'?CREST.replace('<svg','<svg width="16" height="16" style="vertical-align:-3px"'):''}<div class="small mute">${e(x.d.nim||'NIM kosong')}</div></td><td class="small">${e(x.m.kampus||'')}<div class="mute">${e(x.m.jurusan||'')} · Gen ${e(x.m.angkatan)}</div></td>
       <td>${x.m.status==='Aktif'?'<span class="chip ok">Aktif</span>':`<span class="chip n">${e(x.m.status)}</span>`}${x.d.foto_status==='Menunggu verifikasi'?' <span class="chip wait">Foto</span>':''}</td>
-      <td>${x.m.status==='Aktif'&&x.d.wajib?levelChip(x.r.level)+`<div class="small mute">H ${x.r.hadir||0} · I ${x.r.izin||0} · A ${x.r.alfa||0}</div>`:'<span class="small mute">Tidak wajib</span>'}</td>
+      <td>${x.m.status==='Aktif'&&x.d.wajib?levelChip(x.r.level)+riwayatChips(x.r)+`<div class="small mute">H ${x.r.hadir||0} · I ${x.r.izin||0} · A ${x.r.alfa||0}${x.r.alfa_awal>x.r.alfa?' (tercatat '+x.r.alfa_awal+')':''}</div>`:'<span class="small mute">Tidak wajib</span>'}</td>
       <td>${ipkChip(x.d.ipk)}</td><td class="small">${x.acc?(x.acc.must_change_pw?'<span class="chip wait">Belum login</span>':'<span class="chip ok">Aktif</span>'):'<span class="chip n">Belum ada</span>'}</td></tr>`).join('')||'<tr><td colspan="6" class="empty">Tidak ada mahasiswa yang cocok dengan filter.</td></tr>';
     $$('[data-m]').forEach(r=>r.onclick=()=>mhsDrawer(r.dataset.m));
   };
@@ -976,9 +999,10 @@ function mhsDrawer(id){
   const f=(k,l,v,t='text')=>`<div><label for="f_${k}">${l}</label><input id="f_${k}" type="${t}" value="${e(v??'')}"></div>`;
   openDrawer(id?m.nama:'Tambah mahasiswa',`
     ${id?`<div class="row" style="gap:16px;align-items:flex-start">${m.foto_path?'<img class="photo" id="dFoto" alt="Pas foto" style="width:96px">':'<div class="photo" style="width:96px;display:grid;place-items:center;font-size:11px;color:var(--mute)">Tanpa foto</div>'}
-      <div style="flex:1"><div>${m.peran==='Pengurus EFL'?crestTag():''}</div><div class="small" style="margin-top:6px">Kehadiran: ${levelChip(r.level)} · H ${r.hadir||0} · I ${r.izin||0} · A ${r.alfa||0}</div>
+      <div style="flex:1"><div>${m.peran==='Pengurus EFL'?crestTag():''}</div><div class="small" style="margin-top:6px">Kehadiran: ${levelChip(r.level)}${riwayatChips(r)} · H ${r.hadir||0} · I ${r.izin||0} · A ${r.alfa||0}${r.alfa_awal>r.alfa?' (tercatat '+r.alfa_awal+')':''}</div>
       <div class="small mute">Foto: ${e(d.foto_status||'Belum')}</div>
       ${d.foto_status==='Menunggu verifikasi'?'<div class="row" style="margin-top:8px"><button class="btn sm" id="fOk">Verifikasi foto</button><button class="btnbad sm" id="fNo">Tolak foto</button></div>':''}</div></div>`:''}
+    ${id&&S.isStaff&&alfaSesi(id).length?`<div class="card" style="margin:12px 0"><h4 style="margin:0 0 6px">Alfa yang tercatat</h4><p class="small mute" style="margin-top:0">Klik Tinjau jika kampus sudah mengonfirmasi alasan. Alfa tetap tercatat sebagai riwayat.</p>${alfaSesi(id).map(sx=>{const t=D.tinj[id+'|'+sx.id];return `<div class="row" style="justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--line)"><div class="small"><b>${e(sx.materi)}</b><div class="mute">${tglFmt(sx.tanggal)}${t?' · '+e(TINJAU_LBL[t.status]||t.status):''}${t&&t.kategori?' · '+e(t.kategori):''}${t&&t.konfirmasi_kampus?'<br>'+e(t.konfirmasi_kampus):''}</div></div><button class="btn3 sm" data-tj="${e(sx.id)}">Tinjau</button></div>`;}).join('')}</div>`:''}
     <div class="row2">${f('nama','Nama',m.nama)}${f('nim','NIM',d.nim)}</div>
     <div class="row2">${f('kampus','Kampus',m.kampus)}${f('jurusan','Jurusan',m.jurusan)}</div>
     <div class="row2">${f('angkatan','Angkatan (Gen)',m.angkatan,'number')}${f('tahun_sk','Tahun SK',d.tahun_sk,'number')}</div>
@@ -1019,6 +1043,7 @@ function mhsDrawer(id){
   if($('#aNew')) $('#aNew').onclick=async()=>{const p=pw(); try{ await q(sb.rpc('admin_create_student_account',{p_mhs:id,p_password:p})); if(m.peran==='Pengurus EFL'){await reload(); const a=S.data.prof.find(x=>x.mahasiswa_id===id); if(a) await sb.from('user_roles').insert({user_id:a.id,role:'pengurus',granted_by:S.uid});} showPw(d.nim.toLowerCase(),p); await reload(); }catch(err){ $('#aMsg').innerHTML=`<div class="msg err">${e(errText(err))}</div>`; }};
   if($('#aReset')) $('#aReset').onclick=async ev=>{ if(!confirmInline(ev.target,'Klik lagi untuk reset')) return; const p=pw(); try{ await q(sb.rpc('admin_reset_password',{p_user:acc.id,p_password:p})); showPw(acc.username,p);}catch(err){ $('#aMsg').innerHTML=`<div class="msg err">${e(errText(err))}</div>`; }};
   const fotoSet=async(v,extra)=>{try{await q(sb.from('mahasiswa_detail').update({foto_status:v,updated_by:S.uid}).eq('mahasiswa_id',id)); if(extra) await q(sb.from('mahasiswa').update(extra).eq('id',id)); logAct('foto_'+v,id); toast('Status foto: '+v); await reload(); mhsDrawer(id);}catch(err){toast(errText(err));}};
+  $$('[data-tj]').forEach(b=>b.onclick=()=>tinjauAlfa(id,b.dataset.tj));
   if($('#fOk')) $('#fOk').onclick=()=>fotoSet('Terverifikasi');
   if($('#fNo')) $('#fNo').onclick=()=>fotoSet('Ditolak',{foto_path:null});
 }
