@@ -81,7 +81,7 @@ function startEv(e,sp){
     case 'skip': say(e.p,'⛓️ Tertahan'); break;
     case 'pick': { const it=C.items.find(i=>i.id===e.id); removeItem(e.id); poof(e.tile,IT[e.type].col,14); floatText(e.tile,IT[e.type].n,IT[e.type].col,1.5); SFX.pick(); if(e.inv) invSet(e.inv); if(e.type!=='nuke'||true) feed(IT[e.type].ic+' '+nm+' mendapat '+IT[e.type].n); break; }
     case 'boost': slide(e.p,e.from,e.to,D(e.d),e.type==='jet'?2.4:e.type==='shoes'?1.2:.9); SFX.boost(); say(e.p,IT[e.type].ic+' +'+(e.to-e.from)); { const a=tileW(e.from); burst(a.x,a.y,.3,[IT[e.type].col,'#fff'],18,2); } break;
-    case 'random': SFX.pick(); floatText(C.pl[e.p]?C.pl[e.p].pos:1,'🎁 10 item!','#ff9ae0',1.8); flash('#ff9ae0',.35); feed('🎁 '+nm+' membuka Kotak Acak: 10 item baru'); break;
+    case 'random': SFX.pick(); floatText(C.pl[e.p]?C.pl[e.p].pos:1,'🎁 14 item!','#ff9ae0',1.8); flash('#ff9ae0',.35); feed('🎁 '+nm+' membuka Kotak Acak: 14 item baru'); break;
     case 'trapset': { C.traps.push({id:e.id,tile:e.tile,owner:e.p,type:e.type}); poof(e.tile,e.type==='mine'?'#e8a13a':'#b48cff',10); SFX.trap(); say(e.p,(e.type==='mine'?'💣':'⛓️')+' Jebakan dipasang'); feed((e.type==='mine'?'💣':'⛓️')+' '+nm+' memasang '+(e.type==='mine'?'ranjau':'kandang kaki')); if(e.inv) invSet(e.inv); break; }
     case 'trap': { removeTrap(e.id); const w=tileW(e.tile); if(e.type==='mine'){ burst(w.x,w.y,.3,['#ff8a3a','#ffd84a','#fff'],34,4); wave(w.x,w.y,'#ff8a3a',.7,3); shake(.7); SFX.boom(); hurtTo(e.p,e.from,e.to,D(700)); say(e.p,'💥 -5'); feed('💣 '+nm+' menginjak ranjau '+pn(e.owner)+' (-5)'); }
       else { burst(w.x,w.y,.4,['#b48cff','#fff'],22,2.5); SFX.trap(); say(e.p,'⛓️ Terkunci 1 giliran'); feed('⛓️ '+nm+' terjebak kandang '+pn(e.owner)); } break; }

@@ -12,7 +12,7 @@ const ITEMS={
   shoes:{n:'Sepatu Lari',ic:'👟',kind:'instant',w:12,col:'#7fe07a',boost:10,d:'Melaju 10 petak.'},
   jet:{n:'Jetpack',ic:'🔥',kind:'instant',w:3,col:'#ffd84a',boost:15,d:'Melaju 15 petak.'},
   spring:{n:'Pegas',ic:'🌀',kind:'instant',w:14,col:'#5fe0c0',boost:3,d:'Melaju 3 petak.'},
-  random:{n:'Kotak Acak',ic:'🎁',kind:'instant',w:6,col:'#ff9ae0',d:'Memunculkan 10 item di papan.'},
+  random:{n:'Kotak Acak',ic:'🎁',kind:'instant',w:6,col:'#ff9ae0',d:'Memunculkan 14 item di papan.'},
   nuke:{n:'Nuklir',ic:'☢️',kind:'instant',w:0,col:'#ADEA04',d:'Semua lawan kembali ke petak 1.'}
 };
 const WT=Object.keys(ITEMS).filter(k=>ITEMS[k].w>0);
@@ -77,7 +77,7 @@ class Room{
     this.emit({t:'snap',snap:this.snap(now)});
     this.emit({t:'phase',n:this.phaseN,ms:this.deadline-now,total:this.ms(this.cfg.throwMs)});
   }
-  itemCap(){ return Math.max(10,Math.min(20,this.active().length)); }
+  itemCap(){ return Math.max(14,Math.min(28,Math.round(this.active().length*1.4))); }
   win(){ const a=this.active(); let lo=100,hi=1; for(const p of a){ lo=Math.min(lo,p.pos); hi=Math.max(hi,p.pos); }
     if(!a.length){ lo=1; hi=1; } let wl=Math.max(2,lo), wh=Math.min(98,hi+30); if(wh<wl+8) wh=Math.min(98,wl+20); return [wl,wh]; }
   freeTiles(){ const [wl,wh]=this.win(), occ=new Set(this.items.map(i=>i.tile)), bad=new Set([...Object.keys(this.ladM),...Object.keys(this.snkM)].map(Number)); bad.add(100); bad.add(1);
@@ -165,7 +165,7 @@ class Room{
       else {
         push({k:'pick',p:pl.pid,tile:it.tile,id:it.id,type:it.type},600);
         if(def.boost){ const from=pl.pos, to=Math.min(100,pl.pos+def.boost); pl.pos=to; push({k:'boost',p:pl.pid,type:it.type,from,to},1100); if(depth<3) return this.settle(pl,depth+1,push,ch,ctx); }
-        else if(it.type==='random'){ const tiles=[], news=[]; for(let i=0;i<10;i++){ const t2=[ 'rocket1','rocket3','sniper','mine','cage','shoes','jet','spring','grab'][0]; const type=this.pickRand(); const n=this.spawn(this.lastNow,type); if(n) news.push(n); }
+        else if(it.type==='random'){ const tiles=[], news=[]; for(let i=0;i<14;i++){ const t2=[ 'rocket1','rocket3','sniper','mine','cage','shoes','jet','spring','grab'][0]; const type=this.pickRand(); const n=this.spawn(this.lastNow,type); if(n) news.push(n); }
           push({k:'random',p:pl.pid,items:news.map(n=>({id:n.id,tile:n.tile,type:n.type,ttl:Math.max(0,n.exp-this.lastNow)}))},1100); }
         else if(it.type==='nuke'){ ch.at=Math.max(ch.at,ctx.end); const hits=[]; for(const o of this.active()){ if(o.pid===pl.pid) continue; hits.push({t:o.pid,from:o.pos,to:1}); o.pos=1; }
           push({k:'nuke',p:pl.pid,hits},2500); ctx.barrier=ch.at; }
