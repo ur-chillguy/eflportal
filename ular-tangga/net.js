@@ -53,6 +53,9 @@ class Net{
   send(o){ if(this.bc) this.bc.postMessage(o); else if(this.ch&&this.ok) this.ch.send({type:'broadcast',event:'m',payload:o}); }
   close(){ try{ if(this.bc) this.bc.close(); if(this.ch) this.sb.removeChannel(this.ch); }catch(e){} }
 }
+/* transport kosong untuk mode solo (tanpa jaringan) */
+class NullNet{ constructor(code){ this.code=code; this.h=()=>{}; this.st=()=>{}; this.ok=true; } open(){ setTimeout(()=>this.st('ok'),0); } send(){} close(){} }
+const BOT_NAMES=['Bima','Sari','Joko','Dewi','Raka','Nina','Tono','Lala','Dodi','Maya'];
 /* ---------- host ---------- */
 class Host{
   constructor(cfg,net,local){
@@ -77,9 +80,28 @@ class Host{
       case 'leave': r.leave(m.pid); this.out({t:'snap',snap:r.snap(now)}); break;
     }
   }
+  addBots(k){
+    const r=this.room, now=Date.now(), names=BOT_NAMES.slice().sort(()=>Math.random()-.5);
+    for(let i=0;i<k;i++){ const pid='bot'+(i+1), p=r.hello({pid,name:'Bot '+names[i%names.length],av:randAv(),acc:false},now); p.bot=true; }
+  }
+  botTick(now){
+    const r=this.room; if(!this.cfg.solo) return;
+    for(const p of r.list()){ if(!p.bot) continue; r.touch(p.pid,now);
+      if(r.paused||r.stage!=='throw') continue;
+      if(p._ph!==r.phaseN){ p._ph=r.phaseN; p._at=now+r.ms(700+Math.random()*3000); p._u=0; }
+      if(!p.alive||p.spec||p.fin||p.skip>0||p.rolled||now<p._at) continue;
+      if(!p._u&&p.inv.length&&Math.random()<.65){ p._u=1; this.botUse(p,now); }
+      r.roll(p.pid,now); }
+  }
+  botUse(p,now){
+    const r=this.room, others=r.active().filter(o=>o.pid!==p.pid); if(!others.length) return;
+    for(let slot=0;slot<p.inv.length;slot++){ const t=p.inv[slot]; let prm={};
+      if(t==='grab'){ const lead=others.slice().sort((a,b)=>b.pos-a.pos)[0]; if(lead.pos<p.pos+8) continue; prm={target:lead.pid,mode:'self'}; }
+      const x=r.use(p.pid,slot,prm,now); if(x&&x.ok) return; }
+  }
   start(){ this.tmr=setInterval(()=>this.tick(),100); this.tick(); }
   tick(){
-    const r=this.room, now=Date.now(); r.tick(now);
+    const r=this.room, now=Date.now(); this.botTick(now); r.tick(now);
     if(now-this.last>2500){ this.last=now; this.out({t:'snap',snap:r.snap(now),hb:1}); this.save(); }
   }
   save(){ try{ const o=JSON.parse(JSON.stringify(this.room,(k,v)=>k==='emit'||k==='R'?undefined:v)); lss('ut-host',JSON.stringify({code:this.cfg.code,t:Date.now(),room:o,cfg:this.cfg})); }catch(e){} }

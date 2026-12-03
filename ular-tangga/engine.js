@@ -211,7 +211,7 @@ class Room{
   }
   snap(now){
     const pc=this.cur||{};
-    return {stage:this.stage,round:this.round,rounds:this.plan.length||0,quota:pc.quota||0,final:!!pc.final,rn:pc.n||0,code:this.cfg.code,speed:this.cfg.speed,needTix:!!this.cfg.needTix,mode:this.cfg.mode,type:this.cfg.type,winners:this.cfg.winners,
+    return {stage:this.stage,round:this.round,rounds:this.plan.length||0,quota:pc.quota||0,final:!!pc.final,rn:pc.n||0,code:this.cfg.code,speed:this.cfg.speed,needTix:!!this.cfg.needTix,solo:!!this.cfg.solo,mode:this.cfg.mode,type:this.cfg.type,winners:this.cfg.winners,
       board:this.board,items:this.itemList(now),traps:this.traps.map(t=>({id:t.id,tile:t.tile,owner:t.owner,type:t.type})),
       players:this.list().map(p=>({pid:p.pid,name:p.name,av:p.av,col:p.col,pos:p.pos,alive:p.alive,spec:p.spec,fin:p.fin,rank:p.rank,skip:p.skip,inv:p.inv,conn:p.conn,acc:p.acc,tix:p.tix,rolled:!!p.rolled})),
       ms:this.deadline?Math.max(0,this.deadline-now):0,paused:this.paused,nukeIn:Math.max(0,(this.nextNuke||0)-(now-(this.roundStart||now))),elapsed:Math.max(0,now-(this.roundStart||now)),plan:this.plan,podium:this.podium};

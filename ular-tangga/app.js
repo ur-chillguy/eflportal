@@ -30,7 +30,7 @@ function getName(){ let n=$('#nm').value.trim().slice(0,14); if(!n) n='Pemain'+M
 $('#bCreate').onclick=()=>{ auInit(); show('#mCreate'); };
 $('#cCancel').onclick=()=>show('#mCreate',false);
 $('#cGo').onclick=()=>{ auInit(); const f=n=>{ const e=document.querySelector('input[name='+n+']:checked'); return e&&e.value; }; show('#mCreate',false); openHost({mode:f('mode'),type:f('type'),winners:+f('w')}); };
-function newNet(code){ const n=new Net(code); n.st=s=>{ const c=$('#conn'); if(s==='ok'){ c.style.display='none'; } else { c.textContent=s==='err'?'Koneksi realtime gagal. Cek internet / pengaturan Realtime Supabase.':'Koneksi terputus…'; c.style.display='block'; } }; return n; }
+function newNet(code,solo){ const n=solo?new NullNet(code):new Net(code); n.st=s=>{ const c=$('#conn'); if(s==='ok'){ c.style.display='none'; } else { c.textContent=s==='err'?'Koneksi realtime gagal. Cek internet / pengaturan Realtime Supabase.':'Koneksi terputus…'; c.style.display='block'; } }; return n; }
 function openHost(o){
   const name=getName(); const code=codeGen();
   const cfg={code,mode:o.mode,type:o.type,winners:Math.max(1,Math.min(5,o.winners||1)),needTix:o.type==='final',speed:FAST?.3:1,capMs:FAST?60000:240000};
@@ -39,7 +39,7 @@ function openHost(o){
   A.net.open(); afterHostOpen(name);
 }
 function resumeHost(sv){
-  const name=getName(); A.cfg=sv.cfg; A.role='host'; A.code=sv.code; A.net=newNet(sv.code); A.host=Host.resume(sv,A.net,onMsg); A.net.h=m=>{ A.host.onNet(m); if(m.t==='react') onMsg(m); };
+  const name=getName(); A.cfg=sv.cfg; A.role='host'; A.code=sv.code; A.net=newNet(sv.code,!!sv.cfg.solo); A.host=Host.resume(sv,A.net,onMsg); A.net.h=m=>{ A.host.onNet(m); if(m.t==='react') onMsg(m); };
   A.net.open(); afterHostOpen(name,true);
 }
 function afterHostOpen(name,resumed){
@@ -47,6 +47,17 @@ function afterHostOpen(name,resumed){
   if(r.cfg.mode==='phone'&&!resumed){ r.hello({pid:ID.pid,name,av:myAv,acc:ID.acc,tix:lsg('ut-tix','')},now); }
   h.start(); applySnap(r.snap(now),true); A.inSnap=true; enterRoom();
   if(resumed) setTimeout(()=>{ toast('Game dijeda. Tekan "Lanjut" kalau semua pemain sudah kembali.',4000); onMsg({t:'pause',on:true}); },300);
+}
+$('#bSolo').onclick=()=>{ auInit(); show('#mSolo'); };
+$('#sCancel').onclick=()=>show('#mSolo',false);
+$('#sGo').onclick=()=>{ auInit(); const e=document.querySelector('input[name=nb]:checked'); show('#mSolo',false); openSolo(+(e&&e.value||3)); };
+function openSolo(nb){
+  const name=getName(); const code=codeGen();
+  const cfg={code,mode:'phone',type:'room',winners:1,needTix:false,solo:true,speed:FAST?.3:1,capMs:FAST?60000:240000};
+  A.cfg=cfg; A.role='host'; A.code=code; A.net=newNet(code,true);
+  A.host=new Host(cfg,A.net,onMsg); A.net.h=()=>{}; A.net.open(); afterHostOpen(name);
+  A.host.addBots(nb); applySnap(A.host.room.snap(Date.now()),true);
+  A.host.room.start(Date.now());
 }
 $('#bJoin').onclick=()=>{ auInit(); doJoin(); };
 function doJoin(){
@@ -196,7 +207,7 @@ HK.over=m=>{
   updateScreens(); show('#rend',false); const s=m.snap, pl=pid=>s.players.find(p=>p.pid===pid)||{name:'?',av:null,col:0};
   const w=m.winners, im=w.includes(ID.pid), final=s.type==='final'; const medal=['🥇','🥈','🥉'];
   const pod=w.slice(0,3).map((pid,i)=>'<div style="order:'+(i===0?2:i===1?1:3)+';height:'+(i===0?150:i===1?120:100)+'px">'+medal[i]+'<br><canvas width="64" height="64" data-pid="'+pid+'"></canvas><br>'+esc(pl(pid).name)+'</div>').join('');
-  let tix=''; if(im&&!final){ const t=tixMake(s.code,pl(ID.pid).name); lss('ut-tix',t); tix='<div class="hint" style="margin-top:14px">🏆 Kamu juara room ini! Tiket Grand Final-mu (sudah tersimpan di perangkat ini):</div><div class="tix">'+t+'</div><button class="btn sec sm" id="cpTix">Salin tiket</button>'; }
+  let tix=''; if(im&&!final&&!s.solo){ const t=tixMake(s.code,pl(ID.pid).name); lss('ut-tix',t); tix='<div class="hint" style="margin-top:14px">🏆 Kamu juara room ini! Tiket Grand Final-mu (sudah tersimpan di perangkat ini):</div><div class="tix">'+t+'</div><button class="btn sec sm" id="cpTix">Salin tiket</button>'; }
   const others=w.length>3?'<div style="margin:8px 0">'+w.slice(3).map(p=>'<span class="pill ok">'+esc(pl(p).name)+'</span>').join('')+'</div>':'';
   $('#over .in').innerHTML='<div class="sub" style="color:var(--lime);letter-spacing:.2em;font-weight:700">'+(final?'GRAND FINAL':'ROOM '+esc(s.code))+'</div><div class="logo">'+(final?'Sang <b>Juara</b>':w.length>1?'Para <b>Juara</b>':'Sang <b>Juara</b>')+'</div><div class="pod">'+pod+'</div>'+others+(im?'<div class="serif" style="font-size:30px;color:var(--lime)">Selamat, '+esc(pl(ID.pid).name)+'! 🎉</div>':'')+tix+'<div class="row" style="margin-top:22px"><button class="btn" id="bAgain">Kembali ke beranda</button></div>';
   $$('#over canvas[data-pid]').forEach(c=>drawFace(c,pl(c.dataset.pid).av)); const ct=$('#cpTix'); if(ct) ct.onclick=()=>{ navigator.clipboard&&navigator.clipboard.writeText(lsg('ut-tix','')); toast('Tiket disalin'); };

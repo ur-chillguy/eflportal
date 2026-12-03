@@ -169,6 +169,7 @@ body.ctrl #feed{display:none}
   <div style="height:12px"></div>
   <input class="fi" id="nm" maxlength="14" placeholder="Nama panggilanmu" autocomplete="off">
   <div class="row"><button class="btn" id="bCreate">Buat room</button></div>
+  <div class="row"><button class="btn sec" id="bSolo">🤖 Main solo lawan bot</button></div>
   <div class="sep"></div>
   <input class="fi codein" id="cd" maxlength="4" placeholder="KODE" autocomplete="off">
   <div class="row"><button class="btn sec" id="bJoin">Gabung room</button></div>
@@ -179,6 +180,14 @@ body.ctrl #feed{display:none}
   <div class="row" id="resumeRow" style="display:none"><button class="btn sec sm" id="bResume"></button></div>
   <div class="hint">Login di eflportal.cloud lebih dulu supaya avatar EFL World-mu dipakai di sini. Tanpa login, avatar dibuat acak.</div>
 </div></section>
+
+<div class="modal" id="mSolo"><div class="box glass">
+  <h3>Main solo lawan bot</h3>
+  <div class="fl">Jumlah bot lawan</div>
+  <div class="num"><label><input type="radio" name="nb" value="3" checked><span>3</span></label><label><input type="radio" name="nb" value="5"><span>5</span></label><label><input type="radio" name="nb" value="7"><span>7</span></label></div>
+  <div class="hint">Satu juara. Tanpa internet/room, langsung main di HP ini. Solo tidak memberi tiket Grand Final.</div>
+  <div class="row" style="margin-top:16px"><button class="btn sec" id="sCancel">Batal</button><button class="btn" id="sGo">Mulai</button></div>
+</div></div>
 
 <div class="modal" id="mCreate"><div class="box glass">
   <h3>Buat room</h3>
