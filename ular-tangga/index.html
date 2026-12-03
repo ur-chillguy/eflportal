@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#07161F">
+<link rel="icon" href="data:,">
+<title>Ular Tangga Arena · EFL</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#07161F;--navy2:#0B255D;--lime:#ADEA04;--blue:#093AFF;--ink:#e8f0ff;--mut:#8fa6c4;--card:rgba(10,24,44,.82);--bd:rgba(173,234,4,.25);--safe:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#050d18;color:var(--ink);font-family:Poppins,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;touch-action:manipulation}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block}
+body.ctrl #cv{display:none}
+.serif{font-family:'DM Serif Display',serif}
+button{font:inherit;color:inherit;cursor:pointer;border:0}
+.btn{background:var(--lime);color:var(--navy);font-weight:700;border-radius:14px;padding:12px 20px;font-size:15px;box-shadow:0 6px 0 #6f9a02;transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #6f9a02}
+.btn.sec{background:#12335f;color:var(--ink);box-shadow:0 6px 0 #091e3a}
+.btn.sec:active{box-shadow:0 2px 0 #091e3a}
+.btn.sm{padding:8px 14px;font-size:13px;border-radius:11px;box-shadow:0 4px 0 #6f9a02}.btn.sec.sm{box-shadow:0 4px 0 #091e3a}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.scr{position:fixed;inset:0;display:none;z-index:20;overflow:auto;-webkit-overflow-scrolling:touch}
+.scr.on{display:block}
+.glass{background:var(--card);border:1px solid var(--bd);border-radius:20px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+/* home */
+#home{background:radial-gradient(120% 90% at 50% 0%,#12396e 0%,#0b1f3a 45%,#050d18 100%)}
+#home .in{max-width:460px;margin:0 auto;padding:max(22px,env(safe-area-inset-top)) 20px 40px;text-align:center}
+.logo{font-family:'DM Serif Display',serif;font-size:42px;line-height:1;margin:14px 0 4px}
+.logo b{color:var(--lime);font-weight:400}
+.sub{color:var(--mut);font-size:13px;margin:0 0 18px}
+.avbox{width:132px;height:132px;margin:6px auto 8px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#1b4f94,#0c2447);border:3px solid var(--lime);display:grid;place-items:center;overflow:hidden;box-shadow:0 0 40px rgba(173,234,4,.25)}
+.avbox canvas{width:150px;height:150px;image-rendering:pixelated;margin-top:8px}
+.who{font-size:12px;color:var(--mut);margin-bottom:10px;min-height:18px}
+.who b{color:var(--lime)}
+input.fi{width:100%;background:#0a1d38;border:2px solid #1d4580;border-radius:14px;padding:13px 15px;color:var(--ink);font:600 16px Poppins,sans-serif;outline:0;text-align:center}
+input.fi:focus{border-color:var(--lime)}
+.row{display:flex;gap:10px;margin-top:12px}.row>*{flex:1}
+.codein{letter-spacing:.35em;text-transform:uppercase;font-size:22px!important}
+.hint{font-size:11.5px;color:var(--mut);margin-top:10px;line-height:1.5}
+.sep{height:1px;background:rgba(255,255,255,.1);margin:20px 0}
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(3,8,16,.78);z-index:40;display:none;align-items:center;justify-content:center;padding:16px}
+.modal.on{display:flex}
+.modal .box{width:min(440px,100%);max-height:92dvh;overflow:auto;padding:20px}
+.modal h3{margin:0 0 12px;font-family:'DM Serif Display',serif;font-size:26px;font-weight:400}
+.opt{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0 14px}
+.opt label{display:block;border:2px solid #1d4580;border-radius:14px;padding:11px;cursor:pointer;font-size:12.5px;line-height:1.35;background:#0a1d38}
+.opt label b{display:block;font-size:14px;margin-bottom:2px}
+.opt input{display:none}.opt input:checked+span{color:var(--lime)}
+.opt label:has(input:checked){border-color:var(--lime);background:#0f2a4e}
+.fl{font-size:12px;color:var(--mut);margin:10px 0 2px;font-weight:600}
+.num{display:flex;gap:6px}.num label{flex:1}.num span{display:block;text-align:center;padding:9px 0;border:2px solid #1d4580;border-radius:10px;background:#0a1d38;font-weight:700;cursor:pointer}
+.num input{display:none}.num label:has(input:checked) span{border-color:var(--lime);background:#0f2a4e;color:var(--lime)}
+/* lobby */
+#lobby{background:radial-gradient(120% 90% at 50% 0%,#12396e 0%,#0b1f3a 45%,#050d18 100%)}
+#lobby .in{max-width:1100px;margin:0 auto;padding:max(18px,env(safe-area-inset-top)) 18px 40px;display:grid;gap:18px;grid-template-columns:1fr}
+@media(min-width:860px){#lobby .in{grid-template-columns:340px 1fr;align-items:start}}
+.codebig{font:400 74px/1 'DM Serif Display',serif;letter-spacing:.12em;color:var(--lime);text-align:center;margin:6px 0}
+#qr{display:block;margin:0 auto;border-radius:14px;background:#fff;padding:10px;width:230px;height:230px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+.pc{position:relative;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:8px 4px 8px;text-align:center;font-size:12px;font-weight:600}
+.pc canvas{width:68px;height:68px;image-rendering:pixelated;display:block;margin:0 auto}
+.pc .dot{position:absolute;left:8px;top:8px;width:10px;height:10px;border-radius:50%}
+.pc.me{border-color:var(--lime);background:rgba(173,234,4,.1)}
+.pc .x{position:absolute;right:4px;top:4px;width:22px;height:22px;border-radius:50%;background:#3a1020;color:#ff8aa0;font-size:12px;line-height:1}
+.pc .tag{display:block;font-size:10px;color:var(--mut);font-weight:500}
+/* hud */
+#hud{position:fixed;inset:0;pointer-events:none;z-index:10;display:none}
+#hud.on{display:block}
+#hud>*{pointer-events:auto}
+#top{position:absolute;left:0;right:0;top:0;padding:max(8px,env(safe-area-inset-top)) 10px 0;display:flex;gap:8px;align-items:flex-start;pointer-events:none}
+#top>*{pointer-events:auto}
+.chip{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:7px 12px;font-size:12px;font-weight:600;backdrop-filter:blur(6px)}
+.chip b{color:var(--lime)}
+#tmw{flex:1;min-width:90px}
+#tmbar{height:10px;border-radius:6px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:5px}
+#tmbar i{display:block;height:100%;width:0;background:var(--lime);transition:width .1s linear}
+#tmbar.low i{background:#ff5a5f}
+#tmtx{font-size:11px;color:var(--mut);display:flex;justify-content:space-between}
+#rank{position:absolute;right:8px;top:max(64px,calc(env(safe-area-inset-top) + 56px));width:176px;padding:8px;font-size:11.5px}
+#rank .r{display:flex;align-items:center;gap:6px;padding:3px 4px;border-radius:8px}
+#rank .r.me{background:rgba(173,234,4,.14)}
+#rank .r i{width:8px;height:8px;border-radius:50%;flex:none}
+#rank .r b{flex:1;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#rank .r span{color:var(--lime);font-weight:700}
+#rank .r.out{opacity:.4}
+#feed{position:absolute;left:8px;bottom:max(10px,var(--safe));width:min(330px,60vw);display:flex;flex-direction:column;gap:4px;pointer-events:none}
+#feed div{background:rgba(7,22,31,.8);border-left:3px solid var(--lime);padding:5px 9px;border-radius:8px;font-size:11.5px;animation:fi .3s}
+@keyframes fi{from{opacity:0;transform:translateX(-14px)}}
+#inv{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--invb,200px));display:none;gap:10px}
+#inv.on{display:flex}
+.slot{width:78px;height:78px;border-radius:18px;background:var(--card);border:2px solid var(--bd);font-size:30px;position:relative;display:grid;place-items:center;padding:0}
+.slot small{position:absolute;bottom:3px;left:0;right:0;font-size:9px;color:var(--mut);font-weight:600}
+.slot.f{border-color:var(--lime);box-shadow:0 0 18px rgba(173,234,4,.35);animation:pulse 1.2s infinite}
+.slot.e{opacity:.35}
+@keyframes pulse{50%{transform:scale(1.06)}}
+#diceZone{position:absolute;left:0;right:0;bottom:0;height:var(--invb,200px);display:none;touch-action:none;user-select:none;-webkit-user-select:none}
+#diceZone.on{display:block}
+#diceZone .tray{position:absolute;inset:8px 10px max(10px,var(--safe)) 10px;border:2px dashed rgba(173,234,4,.45);border-radius:26px;background:linear-gradient(180deg,rgba(10,30,60,.6),rgba(5,14,28,.85));display:flex;align-items:center;justify-content:center;gap:26px;perspective:700px}
+#diceZone .lab{position:absolute;left:0;right:0;top:12px;text-align:center;font-size:12.5px;font-weight:700;color:var(--lime);pointer-events:none;text-shadow:0 1px 6px #000}
+#diceZone .tot{position:absolute;left:0;right:0;bottom:12px;text-align:center;font:400 26px 'DM Serif Display',serif;color:#fff;pointer-events:none}
+.cube{width:70px;height:70px;position:relative;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.2,.8,.2,1)}
+.cube.sh{transition:transform .06s linear}
+.cube .f{position:absolute;inset:0;background:#fff;border-radius:12px;border:1px solid #cfd6e4;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:9px;backface-visibility:hidden;box-shadow:inset 0 0 12px rgba(0,0,0,.12)}
+.cube .f i{width:11px;height:11px;border-radius:50%;background:#111;place-self:center;opacity:0}
+.cube .f i.o{opacity:1}
+.cube .f:nth-child(1){transform:translateZ(35px)}
+.cube .f:nth-child(2){transform:rotateX(90deg) translateZ(35px)}
+.cube .f:nth-child(3){transform:rotateY(90deg) translateZ(35px)}
+.cube .f:nth-child(4){transform:rotateY(-90deg) translateZ(35px)}
+.cube .f:nth-child(5){transform:rotateX(-90deg) translateZ(35px)}
+.cube .f:nth-child(6){transform:rotateY(180deg) translateZ(35px)}
+.cube .f:nth-child(1) i:nth-child(5),.cube .f:nth-child(6) i{}
+#ban{position:absolute;left:0;right:0;top:34%;text-align:center;pointer-events:none;display:none}
+#ban span{display:inline-block;background:linear-gradient(90deg,transparent,rgba(7,22,31,.92) 12%,rgba(7,22,31,.92) 88%,transparent);padding:16px 60px;font:400 clamp(26px,6vw,54px) 'DM Serif Display',serif;color:var(--lime);animation:ban .5s cubic-bezier(.2,1.4,.3,1)}
+#ban.warn span{color:#ffd84a;text-shadow:0 0 24px #ADEA04}
+@keyframes ban{from{opacity:0;transform:scale(.6)}}
+#ctl{position:absolute;left:0;right:0;top:max(70px,calc(env(safe-area-inset-top) + 62px));bottom:var(--invb,200px);display:none;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:0 20px}
+body.ctrl #ctl{display:flex}
+#ctl .big{font:400 clamp(90px,34vw,200px)/1 'DM Serif Display',serif;color:var(--lime);text-shadow:0 0 40px rgba(173,234,4,.35)}
+#ctl .tx{font-size:14px;color:var(--mut)}
+#ctl .st{font-size:17px;font-weight:700}
+#ctl canvas{width:120px;height:120px;image-rendering:pixelated}
+#react{position:absolute;right:8px;bottom:max(8px,var(--safe));display:none;gap:6px}
+#react.on{display:flex}
+#react button{width:44px;height:44px;border-radius:50%;background:var(--card);border:1px solid var(--bd);font-size:22px;padding:0}
+.fly{position:fixed;bottom:60px;font-size:34px;pointer-events:none;z-index:50;animation:fly 2.6s ease-out forwards}
+@keyframes fly{to{transform:translateY(-62vh) rotate(18deg);opacity:0}}
+#hc{position:absolute;right:8px;bottom:max(60px,calc(var(--safe) + 52px));display:none;flex-direction:column;gap:6px}
+#hc.on{display:flex}
+#toast{position:fixed;left:50%;top:max(70px,calc(env(safe-area-inset-top) + 60px));transform:translateX(-50%);background:#17335c;border:1px solid var(--lime);padding:9px 16px;border-radius:12px;font-size:13px;font-weight:600;z-index:80;display:none;max-width:90vw;text-align:center}
+#pause{position:fixed;inset:0;z-index:35;background:rgba(3,8,16,.7);display:none;align-items:center;justify-content:center;font:400 44px 'DM Serif Display',serif}
+#pause.on{display:flex}
+#rend{position:fixed;inset:0;z-index:30;background:rgba(3,8,16,.82);display:none;align-items:center;justify-content:center;padding:16px;text-align:center}
+#rend.on{display:flex}
+#rend .box{width:min(620px,100%);padding:22px;max-height:92dvh;overflow:auto}
+#rend h2{margin:0 0 4px;font:400 34px 'DM Serif Display',serif;color:var(--lime)}
+.pill{display:inline-block;margin:3px;padding:5px 11px;border-radius:20px;font-size:12px;font-weight:600}
+.pill.ok{background:rgba(173,234,4,.18);border:1px solid var(--lime)}
+.pill.no{background:rgba(255,90,95,.15);border:1px solid #ff5a5f;color:#ffb0b3;text-decoration:line-through}
+#over{background:radial-gradient(120% 90% at 50% 0%,#6a5a10 0%,#0b1f3a 40%,#050d18 100%);z-index:60}
+#over .in{max-width:540px;margin:0 auto;padding:max(30px,env(safe-area-inset-top)) 20px 40px;text-align:center}
+.pod{display:flex;align-items:flex-end;justify-content:center;gap:10px;margin:18px 0}
+.pod>div{background:rgba(255,255,255,.08);border-radius:14px 14px 0 0;padding:10px 6px;width:30%;font-size:12px;font-weight:600}
+.pod canvas{width:76px;height:76px;image-rendering:pixelated}
+.tix{font:600 20px 'Poppins',monospace;letter-spacing:.08em;background:#fff;color:#07161F;border-radius:12px;padding:12px;margin:10px 0;border:3px dashed var(--navy2);user-select:all}
+#conn{position:fixed;left:50%;bottom:6px;transform:translateX(-50%);font-size:11px;background:#3a1020;color:#ff8aa0;padding:5px 12px;border-radius:12px;z-index:90;display:none}
+@media(max-width:700px){#rank{width:128px;font-size:10.5px;top:max(104px,calc(env(safe-area-inset-top) + 96px))}#top{flex-wrap:wrap}.codebig{font-size:58px}}
+body.ctrl #rank{top:max(64px,calc(env(safe-area-inset-top) + 58px));right:8px;left:auto;bottom:auto;width:128px;max-height:150px;overflow:hidden;font-size:10px}
+body.ctrl #feed{display:none}
+#feed{bottom:calc(var(--invb,0px) + 10px)}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+
+<!-- home -->
+<section id="home" class="scr on"><div class="in">
+  <div class="sub" style="letter-spacing:.2em;font-weight:700;color:var(--lime)">EFL · BEASISWA ARUTMIN</div>
+  <div class="logo">Ular Tangga <b>Arena</b></div>
+  <p class="sub">Sampai 20 pemain per room · item, jebakan & nuklir</p>
+  <div class="avbox"><canvas id="pv" width="64" height="64"></canvas></div>
+  <div class="who" id="who">Menyiapkan avatar…</div>
+  <button class="btn sec sm" id="shuf" style="display:none">🎲 Acak ulang avatar</button>
+  <div style="height:12px"></div>
+  <input class="fi" id="nm" maxlength="14" placeholder="Nama panggilanmu" autocomplete="off">
+  <div class="row"><button class="btn" id="bCreate">Buat room</button></div>
+  <div class="sep"></div>
+  <input class="fi codein" id="cd" maxlength="4" placeholder="KODE" autocomplete="off">
+  <div class="row"><button class="btn sec" id="bJoin">Gabung room</button></div>
+  <div class="hint" id="hmsg"></div>
+  <div class="sep"></div>
+  <div class="hint" style="margin-top:0">Punya tiket juara untuk Grand Final?</div>
+  <input class="fi" id="tx" placeholder="Tempel tiket (ABCD-NAMA-12345)" style="margin-top:8px;font-size:13px">
+  <div class="row" id="resumeRow" style="display:none"><button class="btn sec sm" id="bResume"></button></div>
+  <div class="hint">Login di eflportal.cloud lebih dulu supaya avatar EFL World-mu dipakai di sini. Tanpa login, avatar dibuat acak.</div>
+</div></section>
+
+<div class="modal" id="mCreate"><div class="box glass">
+  <h3>Buat room</h3>
+  <div class="fl">Tampilan</div>
+  <div class="opt">
+    <label><input type="radio" name="mode" value="big" checked><span><b>🖥️ Layar besar</b>Papan di layar/proyektor. HP pemain jadi pengontrol dadu.</span></label>
+    <label><input type="radio" name="mode" value="phone"><span><b>📱 Semua di HP</b>Tiap pemain melihat papan di HP-nya. Kamu ikut bermain.</span></label>
+  </div>
+  <div class="fl">Jenis room</div>
+  <div class="opt">
+    <label><input type="radio" name="type" value="room" checked><span><b>Room biasa</b>Juara mendapat tiket Grand Final.</span></label>
+    <label><input type="radio" name="type" value="final"><span><b>🏆 Grand Final</b>Hanya pemegang tiket juara.</span></label>
+  </div>
+  <div class="fl">Jumlah juara di ronde akhir</div>
+  <div class="num" id="wn"><label><input type="radio" name="w" value="1" checked><span>1</span></label><label><input type="radio" name="w" value="2"><span>2</span></label><label><input type="radio" name="w" value="3"><span>3</span></label><label><input type="radio" name="w" value="4"><span>4</span></label><label><input type="radio" name="w" value="5"><span>5</span></label></div>
+  <div class="hint">Perangkat pembuat room adalah "tuan rumah": biarkan layarnya tetap menyala sampai game selesai.</div>
+  <div class="row" style="margin-top:16px"><button class="btn sec" id="cCancel">Batal</button><button class="btn" id="cGo">Buat</button></div>
+</div></div>
+
+<!-- lobby -->
+<section id="lobby" class="scr"><div class="in">
+  <div class="glass" style="padding:18px">
+    <div class="sub" style="text-align:center;margin:0">Kode room · <span id="lmode"></span></div>
+    <div class="codebig" id="lcode">----</div>
+    <canvas id="qr" width="230" height="230"></canvas>
+    <div class="hint" style="text-align:center" id="lurl"></div>
+    <div class="row" id="lhost" style="display:none;flex-direction:column">
+      <button class="btn" id="bStart">Mulai game</button>
+      <div class="hint" id="lplan" style="text-align:center;margin:0"></div>
+    </div>
+    <div class="row"><button class="btn sec sm" id="bLeave">Keluar</button></div>
+  </div>
+  <div class="glass" style="padding:18px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><div class="serif" style="font-size:26px">Pemain <span id="lcount" style="color:var(--lime)">0</span>/20</div><div class="hint" style="margin:0" id="lwait">Menunggu pemain…</div></div>
+    <div class="pgrid" id="pgrid"></div>
+  </div>
+</div></section>
+
+<!-- hud -->
+<div id="hud">
+  <div id="top">
+    <div class="chip" id="tInfo"></div>
+    <div class="chip" id="tmw"><div id="tmtx"><span id="tmL">Lempar dadu</span><span id="tmR"></span></div><div id="tmbar"><i></i></div></div>
+  </div>
+  <div id="rank" class="glass"></div>
+  <div id="feed"></div>
+  <div id="ctl"><canvas id="cpv" width="64" height="64"></canvas><div class="tx" id="cName"></div><div class="big" id="cTile">1</div><div class="st" id="cSt"></div><div class="tx" id="cSub"></div></div>
+  <div id="inv"><button class="slot e" data-i="0"></button><button class="slot e" data-i="1"></button></div>
+  <div id="diceZone"><div class="tray"><div class="cube" id="d1"></div><div class="cube" id="d2"></div></div><div class="lab" id="dlab">Usap layar, lalu lepas jarimu!</div><div class="tot" id="dtot"></div></div>
+  <div id="react"><button>😂</button><button>🔥</button><button>👏</button><button>😱</button><button>❤️</button></div>
+  <div id="hc"><button class="btn sec sm" id="hPause">⏸ Jeda</button><button class="btn sec sm" id="hEnd">⏭ Akhiri ronde</button><button class="btn sec sm" id="hSnd">🔊</button></div>
+  <div id="ban"><span></span></div>
+</div>
+<div id="rend"><div class="box glass"></div></div>
+<div class="modal" id="mPick"><div class="box glass"><h3>Penarik 🧲</h3><div class="hint" style="margin:0 0 8px">Pilih lawan, lalu pilih arah tarikan.</div><div id="pickList"></div><div class="row"><button class="btn sec sm" id="pkX">Batal</button></div></div></div>
+<section id="over" class="scr"><div class="in"></div></section>
+<div id="pause">⏸ Game dijeda</div>
+<div id="toast"></div><div id="conn"></div>
+
+<script src="qr.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" onerror="window.__nosb=1"></script>
+<script src="avatar.js"></script>
+<script src="engine.js"></script>
+<script src="net.js"></script>
+<script src="view.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
