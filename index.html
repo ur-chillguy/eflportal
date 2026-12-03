@@ -615,7 +615,7 @@ function showChangePw(forced){
 /* ================= SHELL ================= */
 function tabsFor(){
   if(S.isStaff){ const t=[['ringkasan','Ringkasan'],['sesi','Sesi'],['mhs','Mahasiswa'],['site','Site'],['ipk','IPK'],['izin','Izin'],['evaluasi','Evaluasi'],['bahan','Bahan ajar'],['sertadm','Sertifikat'],['titlegame','Title & Game'],['alumniadm','Alumni'],['seleksi','Seleksi'],['naranta','Pengurus EFL']]; if(S.isSuper) t.push(['admin','Admin & Log']); return t; }
-  if(S.isPic) return [['picringkas','Ringkasan site'],['picmhs','Mahasiswa'],['ipk','IPK'],['naranta','Pengurus EFL']];
+  if(S.isPic) return [['picringkas','Ringkasan'],['picmhs','Mahasiswa'],['ipk','IPK'],['naranta','Pengurus EFL']];
   if(S.isAlumni) return [['alumni','Profil alumni'],['sertku','Sertifikat'],['kehadiran','Riwayat pembinaan'],['naranta','Pengurus EFL'],['profil','Data diri']];
   const t=[['beranda','Beranda'],['kehadiran','Kehadiran'],['izinku','Izin'],['evalku','Evaluasi'],['sertku','Sertifikat'],['naranta','Pengurus EFL'],['profil','Profil']];
   if(S.isPengurus) t.push(['panitia','Panitia']); return t;
@@ -625,7 +625,7 @@ async function openApp(){
   await loadData();
   NAR.load(true).then(()=>{ try{renderTabs();}catch(_){} }).catch(()=>{});
   const tabs=tabsFor(); if(!S.tab||!tabs.find(t=>t[0]===S.tab)) S.tab=tabs[0][0];
-  const roleLbl=S.isSuper?'GM':S.isStaff?'Arutmin':S.isPic?'PIC '+((S.picSites||[]).join(', ')||'-'):S.isPengurus?'Pengurus EFL':S.isAlumni?'Alumni':'Mahasiswa';
+  const roleLbl=S.isSuper?'GM':S.isStaff?'Arutmin':S.isPic?'PIC '+(picScope()||'-'):S.isPengurus?'Pengurus EFL':S.isAlumni?'Alumni':'Mahasiswa';
   $('#app').innerHTML=`<div class="top"><div class="in">
       <div class="brand">Portal EFL<small>Beasiswa Arutmin Effort & Vokasi</small></div><div class="sp"></div>
       <div class="who"><b>${e(S.prof.display_name)}</b><span>${roleLbl}</span></div>
@@ -670,7 +670,7 @@ async function loadData(){
   D.sesi=ss; D.bahan=bh; D.peng=Object.fromEntries(pg.map(x=>[x.kunci,x.nilai]));
   D.sert=await q(sb.from('sertifikat').select('*').order('issued_at',{ascending:false}));
   if(S.isStaff||S.isPic){
-    const [m,d,a,z,rk,ep,ec,pr,rl,ips,psr,tjn]=await Promise.all([
+    const [m,d,a,z,rk,ep,ec,pr,rl,ips,psr,tjn,pkr]=await Promise.all([
       q(sb.from('mahasiswa').select('*').order('nama')),
       q(sb.from('mahasiswa_detail').select('*')),
       q(sb.from('absen').select('id,sesi_id,mahasiswa_id,nama_input,nim_input,created_at,jarak_m,status_lokasi,selfie_path,legacy_selfie,sumber').limit(5000)),
@@ -682,8 +682,10 @@ async function loadData(){
       q(sb.from('user_roles').select('*')),
       q(sb.from('ipk_semester').select('mahasiswa_id,semester,ips').limit(3000)),
       q(sb.from('pic_site').select('user_id,site')),
-      q(sb.from('alfa_tinjauan').select('*'))]);
+      q(sb.from('alfa_tinjauan').select('*')),
+      q(sb.from('pic_kampus').select('user_id,kampus'))]);
     D.picSites={}; psr.forEach(x=>{ (D.picSites[x.user_id]=D.picSites[x.user_id]||[]).push(x.site); }); if(S.isPic) S.picSites=(D.picSites[S.uid]||[]).sort();
+    D.picKampus={}; pkr.forEach(x=>{ (D.picKampus[x.user_id]=D.picKampus[x.user_id]||[]).push(x.kampus); }); if(S.isPic) S.picKampus=(D.picKampus[S.uid]||[]).sort();
     D.tinj={}; tjn.forEach(x=>{ D.tinj[x.mahasiswa_id+'|'+x.sesi_id]=x; });
     D.ips={}; ips.forEach(x=>{ (D.ips[x.mahasiswa_id]=D.ips[x.mahasiswa_id]||{})[x.semester]=Number(x.ips); });
     D.mhs=m; D.det=Object.fromEntries(d.map(x=>[x.mahasiswa_id,x])); D.absen=a; D.izin=z;
@@ -1254,6 +1256,11 @@ VIEWS.ipk=el=>{
 
 /* ===== PIC SITE ===== */
 const SITES=['Asamasam','Kintap','Satui','Batulicin','Senakin','NPLCT'];
+const KAMPUS=[['Universitas Lambung Mangkurat','ULM'],['Universitas Islam Negeri Antasari','UIN Antasari'],['Poltekkes Kemenkes Banjarmasin','Poltekkes Banjarmasin'],['Politeknik Negeri Tanah Laut','Politala']];
+const kampusShort=n=>(KAMPUS.find(k=>k[0]===n)||[n,n])[1];
+const kampusKey=n=>{ const t=String(n||'').trim(); return t.toUpperCase()==='ULM'?KAMPUS[0][0]:t; };
+const picScope=()=>[...(S.picSites||[]),...(S.picKampus||[]).map(kampusShort)].join(', ');
+const picNoun=()=>(S.picKampus||[]).length&&!(S.picSites||[]).length?'kampus':(S.picSites||[]).length&&!(S.picKampus||[]).length?'site':'cakupan';
 const waLink=hp=>{ const n=String(hp||'').replace(/\D/g,''); if(!n) return ''; const w=n.startsWith('0')?'62'+n.slice(1):n.startsWith('62')?n:'62'+n; return 'https://wa.me/'+w; };
 function picKondisi(x){
   const c=[]; if(x.m.status==='Aktif'&&x.d.wajib){ if(x.r.level==='Peringatan') c.push(['wait','Peringatan']); else if(x.r.level==='Siap ditindaklanjuti') c.push(['bad','Siap ditindaklanjuti']); }
@@ -1284,8 +1291,8 @@ async function picDetail(id){
   if(m.status==='Lulus'){ try{ const a=await q(sb.from('alumni').select('*').eq('mahasiswa_id',id).maybeSingle()); if(a&&$('#pdAlu')) $('#pdAlu').innerHTML=`<h4 style="margin:10px 0 6px">Jejak alumni</h4><div class="tblwrap"><table><tbody>${row('Tahun lulus',e(a.tahun_lulus))}${row('IPK akhir',e(ipkTxt(a.ipk_akhir)))}${row('Pekerjaan',e(a.pekerjaan))}${row('Instansi',e(a.instansi))}${row('Kota',e(a.kota))}${row('Bidang',e(a.bidang))}${row('Lanjut studi',e(a.lanjut_studi))}${row('LinkedIn',a.linkedin?`<a href="${e(a.linkedin)}" target="_blank" rel="noopener">${e(a.linkedin)}</a>`:'')}</tbody></table></div>`; }catch(_){} }
 }
 VIEWS.picringkas=el=>{
-  const D=S.data, rows=mhsRows(), sites=S.picSites||[];
-  if(!rows.length){ el.innerHTML=`<h2>Ringkasan site</h2><div class="card"><p style="margin:0">Belum ada mahasiswa yang ditandai untuk site ${e(sites.join(', ')||'-')}. Hubungi GM atau admin untuk mengisi site para mahasiswa.</p></div>`; return; }
+  const D=S.data, rows=mhsRows(), sites=S.picSites||[], kamp=S.picKampus||[], N=picNoun();
+  if(!rows.length){ el.innerHTML=`<h2>Ringkasan ${N}</h2><div class="card"><p style="margin:0">Belum ada mahasiswa yang tercatat untuk ${e(picScope()||'-')}. Hubungi GM atau admin jika menurutmu ini keliru.</p></div>`; return; }
   const act=rows.filter(x=>x.m.status==='Aktif'), alu=rows.filter(x=>x.m.status==='Lulus'), lain=rows.length-act.length-alu.length;
   const wj=act.filter(x=>x.d.wajib), per=wj.filter(x=>x.r.level==='Peringatan').length, siap=wj.filter(x=>x.r.level==='Siap ditindaklanjuti').length;
   const iz=(D.izin||[]).filter(z=>D.det[z.mahasiswa_id]), izOk=iz.filter(z=>z.status==='Disetujui').length, izWait=iz.filter(z=>z.status==='Menunggu').length, izTolak=iz.filter(z=>z.status==='Ditolak').length;
@@ -1293,20 +1300,21 @@ VIEWS.picringkas=el=>{
   const lastIps=act.map(x=>ipsSeries(D.ips[x.m.id])).filter(a=>a.length).map(a=>a[a.length-1][1]), avgIps=lastIps.length?lastIps.reduce((u,v)=>u+v,0)/lastIps.length:null;
   const perlu=rows.map(x=>({x,c:picKondisi(x)})).filter(o=>o.c.length);
   const bySite=sites.length>1?`<div class="tblwrap" style="margin-bottom:14px"><table><thead><tr><th>Site</th><th>Aktif</th><th>Alumni</th><th>Perlu perhatian</th></tr></thead><tbody>${sites.map(st=>{const g=rows.filter(x=>x.d.site===st); return `<tr><td><b>${e(st)}</b></td><td>${g.filter(x=>x.m.status==='Aktif').length}</td><td>${g.filter(x=>x.m.status==='Lulus').length}</td><td>${g.filter(x=>picKondisi(x).length).length}</td></tr>`;}).join('')}</tbody></table></div>`:'';
-  el.innerHTML=`<h2>Ringkasan site ${e(sites.join(', '))}</h2>
+  const byKamp=kamp.length>1?`<div class="tblwrap" style="margin-bottom:14px"><table><thead><tr><th>Kampus</th><th>Aktif</th><th>Alumni</th><th>Perlu perhatian</th></tr></thead><tbody>${kamp.map(k=>{const g=rows.filter(x=>kampusKey(x.m.kampus)===k); return `<tr><td><b>${e(kampusShort(k))}</b></td><td>${g.filter(x=>x.m.status==='Aktif').length}</td><td>${g.filter(x=>x.m.status==='Lulus').length}</td><td>${g.filter(x=>picKondisi(x).length).length}</td></tr>`;}).join('')}</tbody></table></div>`:'';
+  el.innerHTML=`<h2>Ringkasan ${e(picScope())}</h2>
    <div class="grid kpis">
     <div class="kpi"><div class="l">Mahasiswa aktif</div><div class="v">${act.length}</div><div class="s">${alu.length} alumni${lain?`, ${lain} status lain`:''}</div></div>
     <div class="kpi ${per+siap?'warn':'ok'}"><div class="l">Peringatan kehadiran</div><div class="v">${per+siap}</div><div class="s">${per} peringatan, ${siap} siap ditindaklanjuti</div></div>
     <div class="kpi"><div class="l">Izin</div><div class="v">${iz.length}</div><div class="s">${izOk} disetujui, ${izWait} menunggu, ${izTolak} ditolak</div></div>
-    <div class="kpi ${ik3?'warn':''}"><div class="l">IPK di bawah 3,00</div><div class="v">${ik3}</div><div class="s">rata-rata IPS terakhir site ini: ${avgIps==null?'-':avgIps.toFixed(2).replace('.',',')}</div></div>
-   </div>${bySite}
+    <div class="kpi ${ik3?'warn':''}"><div class="l">IPK di bawah 3,00</div><div class="v">${ik3}</div><div class="s">rata-rata IPS terakhir ${N==='cakupan'?'cakupanmu':N+' ini'}: ${avgIps==null?'-':avgIps.toFixed(2).replace('.',',')}</div></div>
+   </div>${bySite}${byKamp}
    <div class="card"><h3 style="margin:0 0 8px">Perlu perhatian</h3>${perlu.length?perlu.map(o=>`<div class="row" style="justify-content:space-between;padding:8px 0;border-top:1px solid var(--line)"><a href="#" data-pd="${e(o.x.m.id)}"><b>${e(o.x.m.nama)}</b></a><span>${o.c.map(c=>`<span class="chip ${c[0]}">${e(c[1])}</span>`).join(' ')}</span></div>`).join(''):'<p class="mute" style="margin:0">Tidak ada mahasiswa yang perlu perhatian khusus saat ini.</p>'}</div>
-   <p class="small mute">Daftar mahasiswa dan alumni mengikuti kolom site di data mahasiswa, jadi yang baru masuk otomatis muncul di sini.</p>`;
+   <p class="small mute">Daftar mahasiswa dan alumni mengikuti ${kamp.length&&sites.length?'site dan kampus':kamp.length?'kampus':'kolom site'} di data mahasiswa, jadi yang baru masuk otomatis muncul di sini.</p>`;
   $$('[data-pd]',el).forEach(a=>a.onclick=ev=>{ev.preventDefault();picDetail(a.dataset.pd);});
 };
 VIEWS.picmhs=el=>{
   const F=S.filters, rows=mhsRows().sort((a,b)=>a.m.nama.localeCompare(b.m.nama,'id'));
-  el.innerHTML=`<h2>Mahasiswa site ${e((S.picSites||[]).join(', '))}</h2>
+  el.innerHTML=`<h2>Mahasiswa ${e(picScope())}</h2>
    <div class="toolbar"><input id="pQ2" placeholder="Cari nama atau NIM" value="${e(F.pQ2||'')}">
     <select id="pS2"><option value="">Semua status</option><option ${F.pS2==='Aktif'?'selected':''}>Aktif</option><option ${F.pS2==='Lulus'?'selected':''}>Lulus</option></select>
     <select id="pK2"><option value="">Semua kondisi</option><option value="perhatian" ${F.pK2==='perhatian'?'selected':''}>Perlu perhatian</option><option value="izin" ${F.pK2==='izin'?'selected':''}>Pernah izin</option></select></div>
@@ -1628,7 +1636,12 @@ VIEWS.admin=async el=>{
    <div class="row" style="justify-content:space-between;margin-top:26px"><h2>PIC site</h2><button class="btn" id="bPic">Tambah PIC</button></div>
    <p class="mute small" style="margin-top:-4px;max-width:78ch">PIC memantau mahasiswa dan alumni dari site yang ditugaskan, hanya bisa melihat (tidak bisa mengubah). Data yang tampil mengikuti kolom site di tab Site.</p>
    <div class="tblwrap"><table><thead><tr><th>Nama</th><th>Username</th><th>Site</th><th>Status</th><th></th></tr></thead><tbody>
-   ${D.prof.filter(p=>D.roles.some(r=>r.user_id===p.id&&r.role==='pic')).map(p=>`<tr><td><b>${e(p.display_name)}</b></td><td>${e(p.username)}</td><td>${(D.picSites[p.id]||[]).sort().map(x=>`<span class="chip n">${e(x)}</span>`).join(' ')}</td><td class="small">${p.must_change_pw?'Belum ganti password awal':'Aktif'}</td><td style="text-align:right"><button class="btn3 sm" data-ps="${p.id}">Ubah site</button> <button class="btn3 sm" data-rp="${p.id}">Reset password</button> <button class="btnbad sm" data-rpic="${p.id}">Cabut</button></td></tr>`).join('')||'<tr><td colspan="5" class="empty">Belum ada PIC.</td></tr>'}
+   ${D.prof.filter(p=>(D.picSites[p.id]||[]).length&&D.roles.some(r=>r.user_id===p.id&&r.role==='pic')).map(p=>`<tr><td><b>${e(p.display_name)}</b></td><td>${e(p.username)}</td><td>${(D.picSites[p.id]||[]).sort().map(x=>`<span class="chip n">${e(x)}</span>`).join(' ')}</td><td class="small">${p.must_change_pw?'Belum ganti password awal':'Aktif'}</td><td style="text-align:right"><button class="btn3 sm" data-ps="${p.id}">Ubah site</button> <button class="btn3 sm" data-rp="${p.id}">Reset password</button> <button class="btnbad sm" data-rpic="${p.id}">Cabut</button></td></tr>`).join('')||'<tr><td colspan="5" class="empty">Belum ada PIC.</td></tr>'}
+   </tbody></table></div>
+   <div class="row" style="justify-content:space-between;margin-top:26px"><h2>PIC Universitas (Dosen)</h2><button class="btn" id="bPicK">Tambah PIC kampus</button></div>
+   <p class="mute small" style="margin-top:-4px;max-width:78ch">Dosen atau PIC kampus memantau mahasiswa dan alumni dari universitasnya, hanya bisa melihat (tidak bisa mengubah). Data yang tampil mengikuti kolom kampus di data mahasiswa.</p>
+   <div class="tblwrap"><table><thead><tr><th>Nama</th><th>Username</th><th>Kampus</th><th>Status</th><th></th></tr></thead><tbody>
+   ${D.prof.filter(p=>(D.picKampus[p.id]||[]).length&&D.roles.some(r=>r.user_id===p.id&&r.role==='pic')).map(p=>`<tr><td><b>${e(p.display_name)}</b></td><td>${e(p.username)}</td><td>${(D.picKampus[p.id]||[]).sort().map(x=>`<span class="chip n">${e(kampusShort(x))}</span>`).join(' ')}</td><td class="small">${p.must_change_pw?'Belum ganti password awal':'Aktif'}</td><td style="text-align:right"><button class="btn3 sm" data-pk="${p.id}">Ubah kampus</button> <button class="btn3 sm" data-rp="${p.id}">Reset password</button> <button class="btnbad sm" data-rpic="${p.id}">Cabut</button></td></tr>`).join('')||'<tr><td colspan="5" class="empty">Belum ada PIC kampus.</td></tr>'}
    </tbody></table></div>
    <h2 style="margin-top:26px">Log aktivitas</h2><div class="tblwrap"><table><thead><tr><th>Waktu</th><th>Oleh</th><th>Aksi</th><th>Target</th></tr></thead><tbody id="logBody"><tr><td colspan="4" class="empty">Memuat…</td></tr></tbody></table></div>`;
   $('#bStaff').onclick=()=>{
@@ -1664,6 +1677,26 @@ VIEWS.admin=async el=>{
     openDrawer('Ubah site PIC',`<label>Site yang dipantau</label>${siteBoxes(cur)}<button class="btn full" style="margin-top:14px" id="pSave2">Simpan</button><div id="pMsg3"></div>`);
     $('#pSave2').onclick=async()=>{ const st=pickSites(); if(!st.length) return $('#pMsg3').innerHTML='<div class="msg err">Pilih minimal satu site.</div>';
       try{ await q(sb.rpc('admin_set_pic_sites',{p_user:id,p_sites:st})); toast('Site PIC diperbarui'); closeLayer(); await reload(); }catch(err){ $('#pMsg3').innerHTML=`<div class="msg err">${e(errText(err))}</div>`; } }; });
+  const kampBoxes=sel=>KAMPUS.map(([v,s])=>`<label style="display:flex;gap:8px;align-items:center;margin:6px 0"><input type="checkbox" class="pcKamp" value="${e(v)}" ${sel.includes(v)?'checked':''}> ${e(v)}</label>`).join('');
+  const pickKamp=()=>$$('.pcKamp').filter(c=>c.checked).map(c=>c.value);
+  $('#bPicK').onclick=()=>{
+    openDrawer('Tambah PIC kampus',`<label for="kU">Username</label><input id="kU" autocapitalize="none" placeholder="huruf kecil tanpa spasi"><label for="kN">Nama lengkap</label><input id="kN">
+      <label>Kampus yang dipantau</label>${kampBoxes([])}
+      <div class="hint">PIC kampus hanya bisa melihat data mahasiswa dan alumni dari kampus yang dipilih.</div>
+      <button class="btn full" style="margin-top:14px" id="kSave">Buat akun PIC kampus</button><div id="kMsg"></div>`);
+    $('#kSave').onclick=async()=>{const u=$('#kU').value.trim().toLowerCase(), n=$('#kN').value.trim(), ks=pickKamp();
+      if(!/^[a-z0-9._-]{3,30}$/.test(u)) return $('#kMsg').innerHTML='<div class="msg err">Username 3–30 karakter: huruf kecil, angka, titik, strip.</div>';
+      if(!n) return $('#kMsg').innerHTML='<div class="msg err">Isi nama lengkap.</div>';
+      if(!ks.length) return $('#kMsg').innerHTML='<div class="msg err">Pilih minimal satu kampus.</div>';
+      const A='abcdefghjkmnpqrstuvwxyz23456789',p=[...crypto.getRandomValues(new Uint32Array(10))].map(x=>A[x%A.length]).join('');
+      try{ await q(sb.rpc('admin_create_pic_kampus',{p_username:u,p_display:n,p_password:p,p_kampus:ks}));
+        $('#kMsg').innerHTML=`<div class="msg ok">Akun PIC kampus dibuat. Username <b>${e(u)}</b>, password awal <b style="font-family:ui-monospace,monospace">${p}</b>. Wajib diganti saat login pertama.</div>`; $('#kSave').disabled=true; await loadData();
+      }catch(err){ $('#kMsg').innerHTML=`<div class="msg err">${e(errText(err))}</div>`; }};
+  };
+  $$('[data-pk]',el).forEach(b=>b.onclick=()=>{ const id=b.dataset.pk, cur=D.picKampus[id]||[];
+    openDrawer('Ubah kampus PIC',`<label>Kampus yang dipantau</label>${kampBoxes(cur)}<button class="btn full" style="margin-top:14px" id="kSave2">Simpan</button><div id="kMsg2"></div>`);
+    $('#kSave2').onclick=async()=>{ const ks=pickKamp(); if(!ks.length) return $('#kMsg2').innerHTML='<div class="msg err">Pilih minimal satu kampus.</div>';
+      try{ await q(sb.rpc('admin_set_pic_kampus',{p_user:id,p_kampus:ks})); toast('Kampus PIC diperbarui'); closeLayer(); await reload(); }catch(err){ $('#kMsg2').innerHTML=`<div class="msg err">${e(errText(err))}</div>`; } }; });
   $$('[data-rpic]',el).forEach(b=>b.onclick=async()=>{ if(!confirmInline(b,'Klik lagi untuk cabut')) return;
     try{ await q(sb.rpc('admin_revoke_pic',{p_user:b.dataset.rpic})); toast('Akses PIC dicabut'); await reload(); }catch(err){ toast(errText(err)); } });
   $$('[data-rp]',el).forEach(b=>b.onclick=async()=>{ if(!confirmInline(b,'Klik lagi')) return; const A='abcdefghjkmnpqrstuvwxyz23456789',p=[...crypto.getRandomValues(new Uint32Array(10))].map(x=>A[x%A.length]).join('');
@@ -3144,9 +3177,9 @@ async function loadTitles(){
 function tutSteps(){
   const t=isTouch();
   if(S.isPic) return [
-    ['Halo, '+S.prof.display_name.split(' ')[0],'Kamu PIC untuk site '+((S.picSites||[]).join(', ')||'-')+'. Di sini kamu memantau mahasiswa penerima beasiswa dan alumni yang berasal dari site tersebut. Mahasiswa baru dan alumni otomatis ikut begitu site-nya diisi panitia.'],
-    ['Ringkasan site','Angka penting site-mu: jumlah mahasiswa dan alumni, yang berstatus Peringatan atau siap ditindaklanjuti, izin, dan yang IPK atau IPS-nya perlu perhatian.'],
-    ['Mahasiswa','Daftar lengkap mahasiswa dan alumni di site-mu. Klik nama untuk melihat data diri, nomor HP, kehadiran, riwayat izin, dan IPS. Tombol WA membuka chat langsung.'],
+    ['Halo, '+S.prof.display_name.split(' ')[0],'Kamu PIC untuk '+(picNoun()==='kampus'?'kampus ':picNoun()==='site'?'site ':'')+(picScope()||'-')+'. Di sini kamu memantau mahasiswa penerima beasiswa dan alumni yang berasal dari '+(picNoun()==='kampus'?'kampus':'site')+' tersebut. Mahasiswa baru dan alumni otomatis ikut begitu datanya diisi panitia.'],
+    ['Ringkasan','Angka penting yang kamu pantau: jumlah mahasiswa dan alumni, yang berstatus Peringatan atau siap ditindaklanjuti, izin, dan yang IPK atau IPS-nya perlu perhatian.'],
+    ['Mahasiswa','Daftar lengkap mahasiswa dan alumni yang kamu pantau. Klik nama untuk melihat data diri, nomor HP, kehadiran, riwayat izin, dan IPS. Tombol WA membuka chat langsung.'],
     ['Menjaga data','Akunmu hanya bisa melihat, tidak bisa mengubah. Data ini bersifat pribadi, jadi pakai hanya untuk pendampingan dan jangan dibagikan di luar keperluan program.']];
   if(S.isStaff) return [
     ['Selamat datang, '+S.prof.display_name.split(' ')[0],'Ini dashboard admin Portal EFL. Semua data absen, izin, evaluasi, dan mahasiswa sekarang ada di satu tempat.'],
