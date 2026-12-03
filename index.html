@@ -613,9 +613,10 @@ function showChangePw(forced){
 }
 
 /* ================= SHELL ================= */
+function kampusOnly(){ return !!(S.isPic&&(S.picKampus||[]).length&&!(S.picSites||[]).length); }
 function tabsFor(){
   if(S.isStaff){ const t=[['ringkasan','Ringkasan'],['sesi','Sesi'],['mhs','Mahasiswa'],['site','Site'],['ipk','IPK'],['izin','Izin'],['evaluasi','Evaluasi'],['bahan','Bahan ajar'],['sertadm','Sertifikat'],['titlegame','Title & Game'],['alumniadm','Alumni'],['seleksi','Seleksi'],['naranta','Pengurus EFL']]; if(S.isSuper) t.push(['admin','Admin & Log']); return t; }
-  if(S.isPic) return [['picringkas','Ringkasan'],['picmhs','Mahasiswa'],['ipk','IPK'],['naranta','Pengurus EFL']];
+  if(S.isPic){ const t=[['picringkas','Ringkasan'],['picmhs','Mahasiswa'],['ipk','IPK']]; if(!kampusOnly()) t.push(['naranta','Pengurus EFL']); return t; }
   if(S.isAlumni) return [['alumni','Profil alumni'],['sertku','Sertifikat'],['kehadiran','Riwayat pembinaan'],['naranta','Pengurus EFL'],['profil','Data diri']];
   const t=[['beranda','Beranda'],['kehadiran','Kehadiran'],['izinku','Izin'],['evalku','Evaluasi'],['sertku','Sertifikat'],['naranta','Pengurus EFL'],['profil','Profil']];
   if(S.isPengurus) t.push(['panitia','Panitia']); return t;
@@ -1154,7 +1155,7 @@ const NAR={
      const bt=ev.target.closest&&ev.target.closest('.btnL,.btnG'); R.querySelectorAll('.btnL,.btnG').forEach(b=>{ if(b!==bt) b.style.translate=''; }); if(bt){ const r=bt.getBoundingClientRect(); bt.style.translate=(((ev.clientX-r.left)/r.width-.5)*10).toFixed(1)+'px '+(((ev.clientY-r.top)/r.height-.5)*8).toFixed(1)+'px'; } });
    on(R,'pointerleave',()=>{ if(last){ rst(last); last=null; } R.querySelectorAll('.btnL,.btnG').forEach(b=>{ b.style.translate=''; }); }); },
  /* ---------- notice kiri-bawah (sejajar Avatar) ---------- */
- notice(){ const show=!!(S.uid&&this.data&&S.tab!=='dunia'&&S.tab!=='naranta'&&document.getElementById('main')); let n=document.getElementById('narNote');
+ notice(){ const show=!!(S.uid&&!kampusOnly()&&this.data&&S.tab!=='dunia'&&S.tab!=='naranta'&&document.getElementById('main')); let n=document.getElementById('narNote');
    if(!show){ if(n) n.remove(); return; } if(n) return;
    let min=false; try{ min=sessionStorage.getItem('efl_nar_min')==='1'; }catch(_){}
    const d=this.data, un=this.unread(), pg=!!S.isPengurus;
@@ -2925,7 +2926,7 @@ const Dunia=(()=>{
 /* ---------- banner mengambang di portal ---------- */
 function updateBanner(){
   let b=$('#worldBanner');
-  if(!S.uid||S.tab==='dunia'||!$('#main')){ if(b) b.remove(); return; }
+  if(!S.uid||S.tab==='dunia'||!$('#main')||kampusOnly()){ if(b) b.remove(); return; }
   let collapsed=false; try{ collapsed=sessionStorage.getItem('efl_banner_min')==='1'; }catch(_){}
   if(!b){ b=document.createElement('div'); b.id='worldBanner'; document.body.appendChild(b); }
   const first=S.prof.display_name.split(' ')[0];
