@@ -131,5 +131,9 @@ const SFX={
   win(){ [523,659,784,1047,1319].forEach((f,i)=>tone(f,.25,'triangle',.12,1,i*.12)); },
   tick(){ tone(880,.05,'square',.05); },
   out(){ [400,300,200].forEach((f,i)=>tone(f,.2,'sawtooth',.09,1,i*.12)); },
+  siren(){ [880,660,880,660].forEach((f,i)=>tone(f,.18,'square',.06,1,i*.2)); },
+  quake(){ noise(1.4,.35,200); tone(45,1.3,'sine',.35,.6); },
+  wind(){ noise(1.6,.18,2500); },
+  tsunami(){ noise(2.2,.35,500); tone(70,2,'sine',.25,.5); },
   go(){ tone(660,.12,'square',.08); tone(880,.2,'square',.08,1,.12); }
 };

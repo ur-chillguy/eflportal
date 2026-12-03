@@ -15,19 +15,27 @@ const ITEMS={
   random:{n:'Kotak Acak',ic:'🎁',kind:'instant',w:6,col:'#ff9ae0',d:'Memunculkan 14 item di papan.'},
   nuke:{n:'Nuklir',ic:'☢️',kind:'instant',w:0,col:'#ADEA04',d:'Semua lawan kembali ke petak 1.'}
 };
+const HZ={
+  rock:{n:'Hujan Batu',ic:'🪨',every:30000,d:'Batu jatuh di 3–8 petak acak, yang tertimpa mundur 3 petak.'},
+  quake:{n:'Gempa Bumi',ic:'🌋',every:60000,d:'Semua pemain bergeser 1–2 petak ke kiri atau kanan.'},
+  wind:{n:'Angin Kencang',ic:'🌪️',every:90000,d:'Semua pemain terangkat naik 1 lantai.'},
+  tsunami:{n:'Tsunami',ic:'🌊',every:180000,d:'Semua pemain tersapu ke lantai dasar, di kolom yang sama.'}
+};
+const HZ_WARN=4500;
 const WT=Object.keys(ITEMS).filter(k=>ITEMS[k].w>0);
 const PAL=['#ff5a5f','#ffb400','#7fe07a','#4ad0ff','#b48cff','#ff7ac8','#00c2a8','#ff8a3a','#8aa2ff','#e0e04a','#ff4a7a','#5fe0c0','#c28cff','#ffa07a','#6ad06a','#46a0ff','#f06af0','#d0d0d0','#c2a060','#60e0e0'];
 function mulberry(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return((t^t>>>14)>>>0)/4294967296; }; }
 const rowOf=t=>Math.floor((t-1)/10);
+const crTile=(c,r)=>r*10+(r%2===0?c+1:10-c);
 function tileCR(t){ const r=rowOf(t), c0=(t-1)%10; return {c:r%2===0?c0:9-c0,r}; }
 function genBoard(seed){
   const R=mulberry(seed), used=new Set([1,100]), lad=[], snk=[], ri=(a,b)=>a+Math.floor(R()*(b-a+1));
   let tries=0;
   while(lad.length<7&&tries++<600){ const s=ri(2,88), dr=ri(1,4), e=Math.min(99,Math.max(s+7,s+dr*10+ri(-4,4)));
-    if(e<=s||used.has(s)||used.has(e)||rowOf(e)===rowOf(s)) continue; used.add(s); used.add(e); lad.push([s,e]); }
+    if(e<=s||used.has(s)||used.has(e)||rowOf(e)===rowOf(s)||Math.abs(tileCR(e).c-tileCR(s).c)>2) continue; used.add(s); used.add(e); lad.push([s,e]); }
   tries=0;
   while(snk.length<7&&tries++<600){ const h=ri(14,98), dr=ri(1,5), t=Math.min(h-7,Math.max(2,h-dr*10+ri(-4,4)));
-    if(t>=h||t<2||used.has(h)||used.has(t)||rowOf(h)===rowOf(t)) continue; used.add(h); used.add(t); snk.push([h,t]); }
+    if(t>=h||t<2||used.has(h)||used.has(t)||rowOf(h)===rowOf(t)||Math.abs(tileCR(h).c-tileCR(t).c)>2) continue; used.add(h); used.add(t); snk.push([h,t]); }
   return {lad,snk};
 }
 function plan(n,W){ const out=[]; W=Math.max(1,Math.min(5,W||1)); let c=n;
@@ -67,7 +75,7 @@ class Room{
     for(const p of this.list()){ if(p.alive&&!p.spec){ p.pos=1; p.fin=false; p.rank=0; p.skip=0; p.inv=[]; p.rolled=null; p.rollAt=0; } }
     const n=this.alive().length; pl.n=n; if(pl.final) pl.quota=Math.min(this.cfg.winners,n); else pl.quota=Math.ceil(n/2);
     this.items=[]; this.traps=[]; this.pend=[]; this.finishers=[]; this.finCount=0; this.roundOver=false; this.qual=[];
-    this.stage='ready'; this.readyUntil=now+this.ms(4200); this.roundStart=now+this.ms(4200); this.nextNuke=this.ms(120000);
+    this.stage='ready'; this.readyUntil=now+this.ms(4200); this.roundStart=now+this.ms(4200); this.nextNuke=this.ms(120000); this.hz={}; for(const k in HZ) this.hz[k]={at:this.ms(HZ[k].every),warned:false,tiles:null};
     this.emit({t:'round',snap:this.snap(now)});
   }
   startThrow(now){
@@ -96,11 +104,33 @@ class Room{
     for(const t of due){ if(this.items.filter(i=>i.type!=='nuke').length<this.itemCap()){ if(this.spawn(now)) ch=true; } }
     if(now-this.roundStart>=this.nextNuke){ this.nextNuke+=this.ms(120000); const it=this.spawn(now,'nuke',this.ms(20000+this.R()*10000)); if(it){ ch=true; this.emit({t:'ev',evs:[{k:'nukespawn',tile:it.tile,at:0,d:1500}],n:'nuke',sp:this.cfg.speed}); } }
     if(ch) this.emit({t:'items',items:this.itemList(now)});
+    this.hazards(now);
   }
   allRolled(now){ const need=this.active().filter(p=>p.skip===0&&p.conn&&now-p.seen<this.ms(12000)); return need.length>0&&need.every(p=>p.rolled); }
   doRoll(p,now){ p.rolled=[1+Math.floor(this.R()*6),1+Math.floor(this.R()*6)]; p.rollAt=now; return p.rolled; }
   roll(pid,now){ const p=this.players[pid]; if(this.stage!=='throw'||!p||!p.alive||p.spec||p.fin||p.skip>0||p.rolled) return; this.doRoll(p,now);
     this.emit({t:'rolled',pid,a:p.rolled[0],b:p.rolled[1]}); }
+  /* ---------- bencana ---------- */
+  hazards(now){
+    if(!this.hz) return; const el=now-this.roundStart, warn=[];
+    for(const k in HZ){ const h=this.hz[k]; if(!h.warned&&el>=h.at-this.ms(HZ_WARN)){ h.warned=true;
+      if(k==='rock'){ const [wl,wh]=this.win(), n=3+Math.floor(this.R()*6), set=new Set(); let g=0; while(set.size<n&&g++<200) set.add(wl+Math.floor(this.R()*(wh-wl+1))); h.tiles=[...set]; }
+      warn.push({k:'hzwarn',type:k,tiles:h.tiles||null,ms:Math.max(0,h.at-el)}); } }
+    if(warn.length){ warn.forEach((w,i)=>{ w.at=i*900; w.d=900; }); this.emit({t:'ev',evs:warn,n:'hzw',sp:this.cfg.speed}); }
+    if(this.stage!=='throw') return;
+    const evs=[]; let at=0;
+    for(const k of ['rock','quake','wind','tsunami']){ const h=this.hz[k]; if(el<h.at) continue;
+      const act=this.active(), hits=[];
+      if(k==='rock'){ for(const p of act) if(h.tiles.includes(p.pos)){ const from=p.pos; p.pos=Math.max(1,p.pos-3); hits.push({t:p.pid,from,to:p.pos}); } }
+      else for(const p of act){ const {c,r}=tileCR(p.pos); let nc=c, nr=r;
+        if(k==='quake'){ const s=1+Math.floor(this.R()*2); let dir=this.R()<.5?-1:1; if(c+dir*s<0||c+dir*s>9) dir=-dir; nc=Math.max(0,Math.min(9,c+dir*s)); }
+        else if(k==='wind'){ nr=Math.min(9,r+1); }
+        else if(k==='tsunami'){ nr=0; }
+        let to=crTile(nc,nr); if(to>=100) to=99; if(to!==p.pos){ hits.push({t:p.pid,from:p.pos,to}); p.pos=to; } }
+      evs.push({k:'hz',type:k,tiles:h.tiles||null,hits,at,d:k==='tsunami'?2600:k==='rock'?1800:1500}); at+=evs[evs.length-1].d;
+      h.at+=this.ms(HZ[k].every); h.warned=false; h.tiles=null; }
+    if(evs.length){ this.emit({t:'ev',evs,n:'hz',sp:this.cfg.speed}); this.emit({t:'snap',snap:this.snap(now)}); }
+  }
   /* ---------- item dipakai (saat fase lempar) ---------- */
   use(pid,slot,prm,now){
     const p=this.players[pid]; prm=prm||{}; if(this.stage!=='throw'||!p||!p.alive||p.spec||p.fin) return {ok:false,m:'Belum bisa dipakai sekarang.'};
@@ -135,7 +165,7 @@ class Room{
       const ch={at:Math.max(idx*130,ctx.barrier)}; idx++;
       const push=(e,d)=>{ e.at=ch.at; e.d=d; evs.push(e); ch.at+=d; ctx.end=Math.max(ctx.end,ch.at); };
       if(pl.skip>0){ pl.skip--; push({k:'skip',p:pl.pid},600); continue; }
-      if(!pl.rolled) this.doRoll(pl,now);
+      if(!pl.rolled){ push({k:'noroll',p:pl.pid},650); continue; }
       const [a,b]=pl.rolled; pl.rolled=null; pl.rollAt=0;
       push({k:'roll',p:pl.pid,a,b},600);
       const from=pl.pos, sp=stepPath(from,a+b); pl.pos=sp.to; pl.n++;
@@ -214,9 +244,9 @@ class Room{
     return {stage:this.stage,round:this.round,rounds:this.plan.length||0,quota:pc.quota||0,final:!!pc.final,rn:pc.n||0,code:this.cfg.code,speed:this.cfg.speed,needTix:!!this.cfg.needTix,solo:!!this.cfg.solo,mode:this.cfg.mode,type:this.cfg.type,winners:this.cfg.winners,
       board:this.board,items:this.itemList(now),traps:this.traps.map(t=>({id:t.id,tile:t.tile,owner:t.owner,type:t.type})),
       players:this.list().map(p=>({pid:p.pid,name:p.name,av:p.av,col:p.col,pos:p.pos,alive:p.alive,spec:p.spec,fin:p.fin,rank:p.rank,skip:p.skip,inv:p.inv,conn:p.conn,acc:p.acc,tix:p.tix,rolled:!!p.rolled})),
-      ms:this.deadline?Math.max(0,this.deadline-now):0,paused:this.paused,nukeIn:Math.max(0,(this.nextNuke||0)-(now-(this.roundStart||now))),elapsed:Math.max(0,now-(this.roundStart||now)),plan:this.plan,podium:this.podium};
+      ms:this.deadline?Math.max(0,this.deadline-now):0,paused:this.paused,hz:this.hz?Object.keys(HZ).map(k=>({k,in:Math.max(0,this.hz[k].at-(now-(this.roundStart||now)))})):[],nukeIn:Math.max(0,(this.nextNuke||0)-(now-(this.roundStart||now))),elapsed:Math.max(0,now-(this.roundStart||now)),plan:this.plan,podium:this.podium};
   }
 }
-g.UT=g.UT||{}; Object.assign(g.UT,{ITEMS,PAL,Room,genBoard,plan,stepPath,rowOf,tileCR,mulberry});
+g.UT=g.UT||{}; Object.assign(g.UT,{HZ,crTile,ITEMS,PAL,Room,genBoard,plan,stepPath,rowOf,tileCR,mulberry});
 if(typeof module!=='undefined') module.exports=g.UT;
 })(typeof window!=='undefined'?window:globalThis);

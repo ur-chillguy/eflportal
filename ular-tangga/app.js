@@ -150,7 +150,7 @@ function renderDiceZone(){
   const zone=$('#diceZone'), isThrowTime=isPlayer()&&s&&C.stage==='throw'&&p&&!p.fin;
   zone.classList.toggle('on',!!(isThrowTime&&(on||A.diceBusy||A.diceShow)));
   if(isThrowTime&&p.skip>0){ zone.classList.add('on'); $('#dlab').textContent='⛓️ Kamu tertahan giliran ini'; $('#dtot').textContent=''; }
-  else if(on&&!A.diceShow){ $('#dlab').textContent='Usap layar untuk mengocok, lepas jari untuk melempar!'; $('#dtot').textContent=''; setCube($('#d1'),1); setCube($('#d2'),1); }
+  else if(on&&!A.diceShow){ $('#dlab').textContent='Usap lalu lepas! Tidak mengocok = giliran dilewati'; $('#dtot').textContent=''; setCube($('#d1'),1); setCube($('#d2'),1); }
 }
 HK.phase=()=>{ A.diceBusy=false; A.diceShow=false; A.sw=null; if(isPlayer()) { SFX.go(); } renderDiceZone(); renderHud(); };
 HK.rolled=m=>{ if(m.pid===ID.pid) settleDice(m.a,m.b); };
@@ -173,10 +173,10 @@ function sendRoll(){ const m={t:'roll',pid:ID.pid}; if(A.role==='host') A.host.o
 HK.snap=s=>{ updateScreens(); };
 HK.snapLive=s=>{ if(s.stage==='lobby'||s.stage==='over') updateScreens(); };
 HK.round=s=>{ A.diceShow=false; A.diceBusy=false; const p=s.players.filter(x=>x.alive&&!x.spec).length; banner(s.final?'🏁 RONDE FINAL':'RONDE '+s.round+' / '+s.rounds,'',2200); feed(s.final?'🏁 Ronde final: '+p+' pemain, '+s.quota+' juara':'🔔 Ronde '+s.round+': '+p+' pemain, '+s.quota+' lolos'); updateScreens(); };
-HK.feed=t=>{ const f=$('#feed'); const d=document.createElement('div'); d.textContent=t; f.appendChild(d); while(f.children.length>4) f.removeChild(f.firstChild); setTimeout(()=>{ if(d.parentNode) d.remove(); },9000); };
+HK.feed=t=>{ const f=$('#feed'); const d=document.createElement('div'); d.textContent=t; f.appendChild(d); while(f.children.length>3) f.removeChild(f.firstChild); setTimeout(()=>{ if(d.parentNode) d.remove(); },6000); };
 function banner(txt,cls,ms){ const b=$('#ban'); b.className=cls||''; b.firstElementChild.textContent=txt; b.style.display='block'; const sp=b.firstElementChild; sp.style.animation='none'; void sp.offsetWidth; sp.style.animation=''; clearTimeout(banner.t); banner.t=setTimeout(()=>b.style.display='none',ms||2000); }
 HK.banner=banner; HK.toast=toast;
-HK.pause=on=>{ show('#pause',on); const b=$('#hPause'); if(b) b.textContent=on?'▶ Lanjut':'⏸ Jeda'; };
+HK.pause=on=>{ show('#pause',on); const b=$('#hPause'); if(b){ b.textContent=on?'▶':'⏸'; b.title=on?'Lanjut':'Jeda'; } };
 HK.inv=()=>{ renderInv(); };
 HK.finish=e=>{ updateScreens(); };
 HK.roundend=e=>{

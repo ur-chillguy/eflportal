@@ -87,8 +87,8 @@ input.fi:focus{border-color:var(--lime)}
 #rank .r b{flex:1;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #rank .r span{color:var(--lime);font-weight:700}
 #rank .r.out{opacity:.4}
-#feed{position:absolute;left:8px;bottom:max(10px,var(--safe));width:min(330px,60vw);display:flex;flex-direction:column;gap:4px;pointer-events:none}
-#feed div{background:rgba(7,22,31,.8);border-left:3px solid var(--lime);padding:5px 9px;border-radius:8px;font-size:11.5px;animation:fi .3s}
+#feed{position:absolute;left:8px;top:max(64px,calc(env(safe-area-inset-top) + 56px));width:min(320px,calc(100vw - 200px));display:flex;flex-direction:column;gap:3px;pointer-events:none}
+#feed div{background:rgba(7,22,31,.72);border-left:2px solid var(--lime);padding:3px 7px;border-radius:6px;font-size:10.5px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;animation:fi .3s}
 @keyframes fi{from{opacity:0;transform:translateX(-14px)}}
 #inv{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--invb,200px));display:none;gap:10px}
 #inv.on{display:flex}
@@ -130,7 +130,7 @@ body.ctrl #ctl{display:flex}
 #react button{width:44px;height:44px;border-radius:50%;background:var(--card);border:1px solid var(--bd);font-size:22px;padding:0}
 .fly{position:fixed;bottom:60px;font-size:34px;pointer-events:none;z-index:50;animation:fly 2.6s ease-out forwards}
 @keyframes fly{to{transform:translateY(-62vh) rotate(18deg);opacity:0}}
-#hc{position:absolute;right:8px;bottom:max(60px,calc(var(--safe) + 52px));display:none;flex-direction:column;gap:6px}
+#hc{display:none;gap:5px;flex:none}#hc .ib{width:34px;height:34px;border-radius:10px;border:1px solid rgba(173,234,4,.35);background:rgba(7,22,31,.85);color:#fff;font-size:15px;cursor:pointer;padding:0}
 #hc.on{display:flex}
 #toast{position:fixed;left:50%;top:max(70px,calc(env(safe-area-inset-top) + 60px));transform:translateX(-50%);background:#17335c;border:1px solid var(--lime);padding:9px 16px;border-radius:12px;font-size:13px;font-weight:600;z-index:80;display:none;max-width:90vw;text-align:center}
 #pause{position:fixed;inset:0;z-index:35;background:rgba(3,8,16,.7);display:none;align-items:center;justify-content:center;font:400 44px 'DM Serif Display',serif}
@@ -152,7 +152,7 @@ body.ctrl #ctl{display:flex}
 @media(max-width:700px){#rank{width:128px;font-size:10.5px;top:max(104px,calc(env(safe-area-inset-top) + 96px))}#top{flex-wrap:wrap}.codebig{font-size:58px}}
 body.ctrl #rank{top:max(64px,calc(env(safe-area-inset-top) + 58px));right:8px;left:auto;bottom:auto;width:128px;max-height:150px;overflow:hidden;font-size:10px}
 body.ctrl #feed{display:none}
-#feed{bottom:calc(var(--invb,0px) + 10px)}
+@media(max-width:700px){#feed{top:max(104px,calc(env(safe-area-inset-top) + 96px));width:calc(100vw - 152px)}#feed div{font-size:9.5px;padding:2px 6px}}
 </style>
 </head>
 <body>
@@ -231,6 +231,7 @@ body.ctrl #feed{display:none}
   <div id="top">
     <div class="chip" id="tInfo"></div>
     <div class="chip" id="tmw"><div id="tmtx"><span id="tmL">Lempar dadu</span><span id="tmR"></span></div><div id="tmbar"><i></i></div></div>
+    <div id="hc"><button class="ib" id="hPause" title="Jeda">⏸</button><button class="ib" id="hEnd" title="Akhiri ronde">⏭</button><button class="ib" id="hSnd" title="Suara">🔊</button></div>
   </div>
   <div id="rank" class="glass"></div>
   <div id="feed"></div>
@@ -238,7 +239,6 @@ body.ctrl #feed{display:none}
   <div id="inv"><button class="slot e" data-i="0"></button><button class="slot e" data-i="1"></button></div>
   <div id="diceZone"><div class="tray"><div class="cube" id="d1"></div><div class="cube" id="d2"></div></div><div class="lab" id="dlab">Usap layar, lalu lepas jarimu!</div><div class="tot" id="dtot"></div></div>
   <div id="react"><button>😂</button><button>🔥</button><button>👏</button><button>😱</button><button>❤️</button></div>
-  <div id="hc"><button class="btn sec sm" id="hPause">⏸ Jeda</button><button class="btn sec sm" id="hEnd">⏭ Akhiri ronde</button><button class="btn sec sm" id="hSnd">🔊</button></div>
   <div id="ban"><span></span></div>
 </div>
 <div id="rend"><div class="box glass"></div></div>
