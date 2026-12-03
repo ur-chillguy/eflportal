@@ -2,7 +2,7 @@
 'use strict';
 const HK={}; // kait ke UI (diisi app.js)
 const C={snap:null,pl:{},board:{lad:[],snk:[]},vis:{},items:[],traps:[],sched:[],parts:[],texts:[],waves:[],beams:[],shots:[],say:{},rolled:{},phase:null,sp:1,
-  stage:'lobby',shake:0,flash:0,flashCol:'#fff',tint:0,tintCol:'#f00',busyUntil:0,pendingSnap:null,round:-1,sheets:{},paused:false,over:null,lastMsg:0,mode:'big',view:'board',zoom:1,cx:0,cy:0,sirenT:0,fin:{},marks:[],rocks:[],sweep:null,gusts:[]};
+  stage:'lobby',shake:0,flash:0,flashCol:'#fff',tint:0,tintCol:'#f00',busyUntil:0,pendingSnap:null,round:-1,sheets:{},paused:false,over:null,lastMsg:0,mode:'big',view:'board',zoom:1,cx:0,cy:0,sirenT:0,fin:{},camFollow:true,uz:1,pan:{x:0,y:0},marks:[],rocks:[],sweep:null,gusts:[]};
 const nowMs=()=>performance.now();
 const busy=()=>nowMs()<C.busyUntil;
 const pn=pid=>(C.pl[pid]&&C.pl[pid].name)||'Pemain';
@@ -137,13 +137,15 @@ function quad(a,b,c,d){ ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y
 const SNK=['#3fc380','#e0405a','#f0a030','#4a90e2','#b06ae0','#18b8a8','#e86a2a'];
 function setCam(dt){
   const sn=C.snap; let zoom=1, tx=0, ty=0;
-  if(C.view==='follow'){ const me=C.vis[ID.pid]; zoom=1.9; if(me){ tx=me.x; ty=me.y; } }
+  const fol=C.view==='follow'&&C.camFollow;
+  if(fol){ const me=C.vis[ID.pid]; zoom=1.9; if(me){ tx=me.x; ty=me.y; } } else { tx=C.pan.x; ty=C.pan.y; }
+  zoom*=C.uz; C.pan.x=clamp(C.pan.x,-5.3,5.3); C.pan.y=clamp(C.pan.y,-5.3,5.3);
   const base=Math.min(V.W*.93/10.4,V.H*.9/(10*V.sin+.6)); const k=1-Math.exp(-dt*5);
   C.zoom+=(zoom-C.zoom)*k; V.S=base*C.zoom;
   const hw=V.W/(2*V.S), hh=V.H/(2*V.S*V.sin);
   const lim=(h,v)=>h>=5.3?0:clamp(v,-5.3+h,5.3-h);
   const gx=lim(hw,tx), gy=lim(hh,ty); C.cx+=(gx-C.cx)*k; C.cy+=(gy-C.cy)*k;
-  V.camx=C.cx; V.camy=C.cy; V.cx=V.W/2; V.cy=V.H*(C.view==='follow'?.4:.5);
+  V.camx=C.cx; V.camy=C.cy; V.cx=V.W/2; V.cy=V.H*(fol?.4:.5);
   if(C.shake>0){ V.cx+=(Math.random()-.5)*C.shake*14*V.dpr; V.cy+=(Math.random()-.5)*C.shake*14*V.dpr; }
 }
 function drawBoard(t){

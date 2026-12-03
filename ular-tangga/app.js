@@ -59,6 +59,18 @@ function openSolo(nb){
   A.host.addBots(nb); applySnap(A.host.room.snap(Date.now()),true);
   A.host.room.start(Date.now());
 }
+/* ---------- kamera ---------- */
+$('#cFol').onclick=()=>{ C.camFollow=!C.camFollow; if(C.camFollow) C.uz=1; else { C.pan.x=C.cx; C.pan.y=C.cy; } updateScreens(); };
+$('#cIn').onclick=()=>{ C.uz=Math.min(3,C.uz*1.3); };
+$('#cOut').onclick=()=>{ C.uz=Math.max(.75,C.uz/1.3); };
+(function(){ const cv=$('#cv'); let d=null;
+  cv.addEventListener('pointerdown',e=>{ d={x:e.clientX,y:e.clientY,px:C.pan.x,py:C.pan.y,m:false}; });
+  cv.addEventListener('pointermove',e=>{ if(!d) return; const dx=e.clientX-d.x, dy=e.clientY-d.y; if(!d.m&&Math.hypot(dx,dy)<8) return;
+    if(!d.m){ d.m=true; if(C.camFollow){ C.camFollow=false; d.px=C.pan.x=C.cx; d.py=C.pan.y=C.cy; updateScreens(); } }
+    const s=(V.S||40)/V.dpr; C.pan.x=d.px-dx/s; C.pan.y=d.py+dy/(s*V.sin); });
+  const up=()=>{ d=null; }; cv.addEventListener('pointerup',up); cv.addEventListener('pointercancel',up);
+  cv.addEventListener('wheel',e=>{ e.preventDefault(); C.uz=Math.max(.75,Math.min(3,C.uz*(e.deltaY<0?1.12:1/1.12))); },{passive:false});
+})();
 $('#bJoin').onclick=()=>{ auInit(); doJoin(); };
 function doJoin(){
   const code=$('#cd').value.trim().toUpperCase(); if(code.length!==4){ $('#hmsg').textContent='Kode room itu 4 huruf.'; return; }
@@ -87,6 +99,7 @@ function updateScreens(){
   const ctrl=s.mode==='big'&&A.role!=='host'&&player&&!over;
   document.body.classList.toggle('ctrl',ctrl);
   C.view=lob||over?'none':ctrl?'none':(s.mode==='phone'&&player&&!(p&&p.fin))?'follow':'board';
+  show('#cam',C.view!=='none'); $('#cFol').classList.toggle('act',C.view==='follow'&&C.camFollow);
   show('#hc',A.role==='host'&&!lob&&!over); $('#hSnd').textContent=AU.on?'🔊':'🔇';
   show('#react',!lob&&!over&&!player);
   const bottom=(player&&!lob)?(s.mode==='big'&&A.role!=='host'?210:190):0; document.documentElement.style.setProperty('--invb',(player?bottom:0)+'px');
