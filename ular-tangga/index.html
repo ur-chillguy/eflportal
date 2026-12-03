@@ -93,6 +93,7 @@ input.fi:focus{border-color:var(--lime)}
 #inv{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--invb,200px));display:none;gap:10px}
 #inv.on{display:flex}
 .slot{width:78px;height:78px;border-radius:18px;background:var(--card);border:2px solid var(--bd);font-size:30px;position:relative;display:grid;place-items:center;padding:0}
+.slot img{width:44px;height:44px;image-rendering:pixelated}
 .slot small{position:absolute;bottom:3px;left:0;right:0;font-size:9px;color:var(--mut);font-weight:600}
 .slot.f{border-color:var(--lime);box-shadow:0 0 18px rgba(173,234,4,.35);animation:pulse 1.2s infinite}
 .slot.e{opacity:.35}
@@ -241,6 +242,7 @@ body.ctrl #feed{display:none}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" onerror="window.__nosb=1"></script>
 <script src="avatar.js"></script>
 <script src="engine.js"></script>
+<script src="icons.js"></script>
 <script src="net.js"></script>
 <script src="view.js"></script>
 <script src="app.js"></script>

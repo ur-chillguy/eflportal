@@ -116,7 +116,7 @@ function renderHud(){
 }
 function renderInv(){
   const p=me(), on=isPlayer()&&C.snap&&C.snap.stage!=='lobby'&&!(p&&p.fin); show('#inv',on); if(!on) return;
-  $$('#inv .slot').forEach((b,i)=>{ const k=p.inv&&p.inv[i]; if(k){ const d=UT.ITEMS[k]; b.innerHTML=d.ic+'<small>'+d.n+'</small>'; b.className='slot f'; } else { b.innerHTML='<small>kosong</small>'; b.className='slot e'; } });
+  $$('#inv .slot').forEach((b,i)=>{ const k=p.inv&&p.inv[i]; if(k){ const d=UT.ITEMS[k]; b.innerHTML='<img src="'+icoURL(k)+'"><small>'+d.n+'</small>'; b.className='slot f'; } else { b.innerHTML='<small>kosong</small>'; b.className='slot e'; } });
 }
 $$('#inv .slot').forEach(b=>b.onclick=()=>{ const p=me(), i=+b.dataset.i, k=p&&p.inv&&p.inv[i]; if(!k) return; auInit(); if(!C.snap||C.stage!=='throw'||busy()){ toast('Senjata dipakai saat fase lempar dadu.'); return; }
   if(k==='grab'){ openPick(i); return; } sendUse(i,{}); });
