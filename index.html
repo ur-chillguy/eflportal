@@ -616,11 +616,11 @@ function showChangePw(forced){
 function LPJ_OK(){ const m=(typeof NAR!=='undefined'&&NAR.me)?NAR.me():null; return !!(m&&m.jabatan!=='Anggota'); }
 function kampusOnly(){ return !!(S.isPic&&(S.picKampus||[]).length&&!(S.picSites||[]).length); }
 function tabsFor(){
-  if(S.isStaff){ const t=[['ringkasan','Ringkasan'],['sesi','Sesi'],['mhs','Mahasiswa'],['site','Site'],['ipk','IPK'],['izin','Izin'],['evaluasi','Evaluasi'],['bahan','Bahan ajar'],['sertadm','Sertifikat'],['titlegame','Title & Game'],['alumniadm','Alumni'],['seleksi','Seleksi'],['naranta','Pengurus EFL'],['lpj','LPJ']]; if(S.isSuper) t.push(['admin','Admin & Log']); return t; }
+  if(S.isStaff){ const t=[['ringkasan','Ringkasan'],['sesi','Sesi'],['mhs','Mahasiswa'],['site','Site'],['ipk','IPK'],['izin','Izin'],['evaluasi','Evaluasi'],['bahan','Bahan ajar'],['naranta','Pengurus EFL']]; return t; }
   if(S.isPic){ const t=[['picringkas','Ringkasan'],['picmhs','Mahasiswa'],['ipk','IPK']]; if(!kampusOnly()) t.push(['naranta','Pengurus EFL']); return t; }
   if(S.isAlumni) return [['alumni','Profil alumni'],['sertku','Sertifikat'],['kehadiran','Riwayat pembinaan'],['naranta','Pengurus EFL'],['profil','Data diri']];
   const t=[['beranda','Beranda'],['kehadiran','Kehadiran'],['izinku','Izin'],['evalku','Evaluasi'],['sertku','Sertifikat'],['naranta','Pengurus EFL'],['profil','Profil']];
-  if(S.isPengurus) t.push(['panitia','Panitia']); if(S.isPengurus&&LPJ_OK()) t.push(['lpj','LPJ']); return t;
+  if(S.isPengurus) t.push(['panitia','Panitia']); return t;
 }
 async function openApp(){
   $('#app').innerHTML='<div class="loading">Memuat data…</div>';
@@ -643,7 +643,7 @@ async function openApp(){
   else { render(); showTutorial(); }
 }
 function renderTabs(){
-  const n={izin:(S.data.izin||[]).filter(z=>z.status==='Menunggu').length,naranta:S.tab==='naranta'?0:NAR.unread(),lpj:S.isStaff?(S.lpjN||0):0};
+  const n={izin:(S.data.izin||[]).filter(z=>z.status==='Menunggu').length,naranta:S.tab==='naranta'?0:NAR.unread()};
   $('#tabs').innerHTML=tabsFor().map(([k,l])=>`<button class="tab ${S.tab===k?'on':''}" data-t="${k}">${l}${n[k]?`<span class="n">${n[k]}</span>`:''}</button>`).join('');
   $$('#tabs .tab').forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;renderTabs();render();window.scrollTo(0,0);});
 }
@@ -651,11 +651,13 @@ function render(){ if(S.tab!=='dunia'){ Dunia.close(); S.lastTab=S.tab; } const 
 function go(t){S.tab=t;renderTabs();render();window.scrollTo(0,0);}
 function accountMenu(){
   openModal(`<h3>Akun</h3><p class="mute small" style="margin-top:0">${e(S.prof.display_name)} · ${e(S.prof.username)}</p>
+    ${S.isStaff?`<div class="small mute" style="margin:2px 0 6px">Menu admin</div><div class="row" style="flex-direction:column;gap:8px;margin-bottom:12px">${[['sertadm','Sertifikat'],['titlegame','Title & Game'],['alumniadm','Alumni'],['seleksi','Seleksi'],...(S.isSuper?[['admin','Admin & Log']]:[])].map(([k,l])=>`<button class="btn3 full" data-mg="${k}">${l}${k==='admin'&&0?'':''}</button>`).join('')}</div>`:''}
     <button class="btn2 full" id="mPw">Ganti password</button>
     <button class="btn3 full" style="margin-top:8px" id="mTut">Lihat tutorial lagi</button>
     <a class="btn3 full" style="margin-top:8px;display:block;text-align:center;text-decoration:none" href="kredit.html" target="_blank" rel="noopener">Kredit grafis dan musik</a>
     <button class="btnbad full" style="margin-top:8px" id="mOut">Keluar</button>
     <button class="btn3 full" style="margin-top:8px" id="mX">Tutup</button>`);
+  $$('#layer [data-mg]').forEach(b=>b.onclick=()=>{ closeLayer(); go(b.dataset.mg); });
   $('#mPw').onclick=()=>{closeLayer();showChangePw(false);};
   $('#mTut').onclick=()=>{closeLayer();showTutorial();};
   $('#mOut').onclick=()=>{closeLayer();logout();};
@@ -1051,7 +1053,7 @@ const NAR={
    const todo=this.canTodo();
    el.innerHTML=`<div class="nr" id="nrRoot">
     ${this.heroHtml(done,tot,todo)}${this.marqueeHtml()}
-    <div class="navw"><nav class="nav" aria-label="Bagian halaman"><a href="#" data-sc="nrKabar">Kabar</a><a href="#" data-sc="nrVisi">Visi &amp; misi</a><a href="#" data-sc="nrStruk">Struktur</a><a href="#" data-sc="nrPorto">Portofolio</a>${todo?'<a href="#" data-sc="nrTodo">To-do &amp; timeline</a>':''}<a href="#" data-sc="nrPemb">Pembinaan</a><a href="#" data-sc="nrId">Identitas</a></nav><i class="prog" aria-hidden="true"></i></div>
+    <div class="navw"><nav class="nav" aria-label="Bagian halaman"><a href="#" data-sc="nrKabar">Kabar</a><a href="#" data-sc="nrVisi">Visi &amp; misi</a><a href="#" data-sc="nrStruk">Struktur</a><a href="#" data-sc="nrPorto">Portofolio</a>${todo?'<a href="#" data-sc="nrTodo">To-do &amp; timeline</a>':''}${todo?'<a href="#" data-sc="nrLpj">LPJ</a>':''}<a href="#" data-sc="nrPemb">Pembinaan</a><a href="#" data-sc="nrId">Identitas</a></nav><i class="prog" aria-hidden="true"></i></div>
     <section class="sec" id="nrKabar"><h2>Kabar terbaru</h2><p class="sub">Info dari pengurus. Tampil juga di Beranda, Papan Pengumuman, dan Ringkasan admin.</p>${this.canPost()?'<button class="btnL" id="nrKb" style="margin-bottom:14px">Tulis kabar</button>':''}<div id="nrKbl">${this.kabarHtml(d.inf)}</div></section>
     <section class="sec" id="nrVisi"><h2>Visi &amp; misi</h2><div class="two" style="margin-top:12px"><div><p class="vis">Menjadi wadah pengembangan diri dan kepemimpinan bagi mahasiswa penerima Beasiswa Arutmin yang solid lintas kampus, memiliki rasa memiliki terhadap program beasiswa, dan berkontribusi nyata bagi keberlangsungan program Arutmin maupun masyarakat sekitar.</p></div>
       <ol class="misi"><li>Menyelenggarakan program pengembangan kompetensi organisasi, kepemimpinan, dan soft skill secara berkelanjutan.</li><li>Membangun budaya kekeluargaan dan solidaritas antarmahasiswa penerima beasiswa lintas universitas, prodi, dan daerah asal.</li><li>Menumbuhkan rasa memiliki dan tanggung jawab moral terhadap Program Beasiswa Arutmin, termasuk pasca lulus.</li><li>Menjadi mitra pelaksana kegiatan Arutmin sekaligus menginisiasi program kerja mandiri yang bermanfaat.</li><li>Menjaga jejaring dan komunikasi berkelanjutan antara alumni dan anggota aktif.</li></ol></div></section>
@@ -1059,6 +1061,7 @@ const NAR={
     <section class="sec" id="nrPorto"><h2>Portofolio kabinet</h2><p class="sub">Kegiatan yang sudah dikerjakan Pengurus EFL bersama Arutmin.</p>${this.portoHtml()}</section>
     
     ${todo?`<section class="sec" id="nrTodo"><h2>To-do &amp; timeline</h2><p class="sub">Khusus pengurus dan admin. Checklist kerja beserta tenggatnya, lalu linimasa setahun.</p><div id="nrTodoB">${this.todoHtml()}</div><div class="lvl" style="margin-top:26px">Linimasa 2027</div><div id="nrTlB">${this.timelineHtml()}</div></section>`:''}
+    ${todo?`<section class="sec" id="nrLpj"><h2>LPJ kegiatan</h2><p class="sub">Laporan pertanggungjawaban per kabinet dan per kegiatan. Khusus pengurus dan admin.</p><div id="nrLpjB"></div></section>`:''}
     <section class="sec" id="nrPemb"><h2>Silabus pembinaan</h2><p class="sub">Kurikulum pembinaan Arutmin per kategori kompetensi. Jadwal tiap sesi menyusul setelah dikonfirmasi Arutmin.</p><button class="btnG" id="nrSil">Lihat silabus</button></section>
     <section class="sec" id="nrId"><h2>Identitas Naranta</h2><p class="sub">Palet dan huruf resmi untuk semua materi EFL.</p>
       <div class="pal"><div style="background:#093AFF"><b>Electric Blue</b>#093AFF</div><div style="background:#ADEA04;color:#07161F"><b>Lime</b>#ADEA04</div><div style="background:#07161F"><b>Deep Navy</b>#07161F</div><div style="background:#0B255D"><b>Midnight Blue</b>#0B255D</div></div>
@@ -1070,7 +1073,7 @@ const NAR={
  bind(el){ const R=$('#nrRoot',el);
    $$('[data-sc]',R).forEach(a=>a.onclick=ev=>{ ev.preventDefault(); const t=R.querySelector('#'+a.dataset.sc); t&&t.scrollIntoView({behavior:'smooth',block:'start'}); });
    const kb=$('#nrKb',R); if(kb) kb.onclick=()=>this.kabarForm(null);
-   $('#nrSil',R).onclick=silabusModal; $$('[data-lb]',R).forEach(b=>b.onclick=()=>{ const [i,j]=b.dataset.lb.split(':').map(Number); this.lightbox(i,j); }); this.bindKabar(R); this.bindStruk(R); this.bindTodo(R); this.bindFaces(R); this.bindReel(R); },
+   $('#nrSil',R).onclick=silabusModal; $$('[data-lb]',R).forEach(b=>b.onclick=()=>{ const [i,j]=b.dataset.lb.split(':').map(Number); this.lightbox(i,j); }); { const lh=$('#nrLpjB',R); if(lh) LPJ.mount(lh); } this.bindKabar(R); this.bindStruk(R); this.bindTodo(R); this.bindFaces(R); this.bindReel(R); },
  bindKabar(R){ const d=this.data;
    $$('[data-ke]',R).forEach(b=>b.onclick=()=>this.kabarForm(d.inf.find(x=>x.id===b.dataset.ke)));
    $$('[data-kd]',R).forEach(b=>b.onclick=async()=>{ if(!confirmInline(b,'Ketuk lagi untuk menghapus')) return; try{ await q(sb.from('pengurus_info').delete().eq('id',b.dataset.kd)); toast('Kabar dihapus'); await this.refresh(); }catch(err){ toast(errText(err)); } }); },
@@ -1785,49 +1788,55 @@ const LPJ={ rows:[], riw:{}, me:null,
     const path=slug+'/'+sesi+'/'+Date.now()+'_'+f.name.replace(/[^\w.\-]+/g,'_').replace(/(\.pdf)?$/i,'.pdf');
     await q(sb.storage.from('lpj').upload(path,f,{contentType:'application/pdf'}));
     await q(sb.rpc('lpj_kirim',{p_sesi:sesi,p_path:path,p_nama:f.name,p_size:f.size}));
-    closeLayer(); toast('LPJ terunggah'); await LPJ.load(); render();
+    closeLayer(); toast('LPJ terunggah'); LPJ.redraw();
    }catch(err){ b.disabled=false; b.textContent='Unggah'; m.innerHTML=`<div class="msg err">${e(errText(err))}</div>`; } };
  },
  async review(x,aksi){
   if(aksi==='setujui'){ if(!confirm('Setujui LPJ '+x.divisi+' (v'+x.versi+')? Setelah disetujui, LPJ tidak bisa diubah lagi.')) return;
-   try{ await q(sb.rpc('lpj_review',{p_id:x.id,p_aksi:'setujui'})); toast('LPJ disetujui'); await LPJ.load(); render(); }catch(err){ toast(errText(err)); } return; }
+   try{ await q(sb.rpc('lpj_review',{p_id:x.id,p_aksi:'setujui'})); toast('LPJ disetujui'); LPJ.redraw(); }catch(err){ toast(errText(err)); } return; }
   openDrawer('Minta revisi LPJ',`<p class="mute small" style="margin-top:0">${e(x.divisi)} · v${x.versi}</p><label class="lbl" for="rvC">Catatan revisi</label><textarea id="rvC" class="fi" rows="5" placeholder="Tuliskan bagian yang perlu diperbaiki"></textarea><div id="rvM" style="margin-top:10px"></div><div class="foot"><button class="btn3" id="rvX">Batal</button><button class="btn" id="rvS">Kirim permintaan revisi</button></div>`);
   $('#rvX').onclick=closeLayer;
   $('#rvS').onclick=async()=>{ const c=$('#rvC').value.trim(); if(!c) return $('#rvM').innerHTML='<div class="msg err">Catatan revisi wajib diisi.</div>';
    const b=$('#rvS'); b.disabled=true;
-   try{ await q(sb.rpc('lpj_review',{p_id:x.id,p_aksi:'revisi',p_catatan:c})); closeLayer(); toast('Permintaan revisi terkirim'); await LPJ.load(); render(); }catch(err){ b.disabled=false; $('#rvM').innerHTML=`<div class="msg err">${e(errText(err))}</div>`; } };
+   try{ await q(sb.rpc('lpj_review',{p_id:x.id,p_aksi:'revisi',p_catatan:c})); closeLayer(); toast('Permintaan revisi terkirim'); LPJ.redraw(); }catch(err){ b.disabled=false; $('#rvM').innerHTML=`<div class="msg err">${e(errText(err))}</div>`; } };
  }
 };
-VIEWS.lpj=async el=>{
-  el.innerHTML='<div class="loading">Memuat LPJ…</div>';
-  try{ await LPJ.load(); }catch(err){ el.innerHTML=`<div class="msg err">${e(errText(err))}</div>`; return; }
-  const D=S.data, list=(D.sesi||[]).slice().sort((a,b)=>(b.tanggal||'').localeCompare(a.tanggal||''));
-  const mine=await LPJ.myDiv(), staff=!!S.isStaff;
-  const sid=S.filters.lSesi||(list[0]&&list[0].id); S.filters.lSesi=sid;
-  const s=sesiById(sid);
-  const pend=LPJ.rows.filter(x=>x.status==='Menunggu review').length;
-  const divs=staff||!mine||(NAR.me()&&NAR.me().divisi==='BPH')?LPJ_DIV:[mine];
-  el.innerHTML=`<h2>LPJ Pengurus</h2><p class="mute" style="max-width:70ch">${staff?'Review LPJ yang diunggah BPH dan Koordinator tiap divisi. Kamu bisa membuka PDF di sini, meminta revisi dengan catatan, lalu menyetujui setelah revisinya sesuai.':'Setelah kegiatan pembinaan, unggah LPJ divisimu dalam bentuk PDF (maksimal 10 MB). Admin akan mereview, dan kalau ada revisi, kamu bisa mengunggah ulang di sini.'}</p>
-   ${staff&&pend?`<div class="card" style="border-left:4px solid var(--warn,#c28a00)"><b>${pend} LPJ menunggu review</b></div>`:''}
-   <div class="toolbar"><select id="lS">${list.map(x=>`<option value="${e(x.id)}" ${x.id===sid?'selected':''}>${e(x.materi)} · ${tglFmt(x.tanggal)}</option>`).join('')}</select></div>
-   <div id="lBody"></div>`;
-  $('#lS').onchange=ev=>{ S.filters.lSesi=ev.target.value; render(); };
-  if(!s){ $('#lBody').innerHTML='<div class="empty">Belum ada sesi.</div>'; return; }
-  const body=divs.map(d=>{ const x=LPJ.rows.find(r=>r.sesi_id===sid&&r.divisi===d); const own=!staff&&d===mine;
-    const act=[]; if(x) act.push(`<button class="btn3 sm" data-lv="${e(x.id)}">Lihat PDF</button><button class="btn3 sm" data-lr="${e(x.id)}">Riwayat</button>`);
-    if(staff&&x&&x.status==='Menunggu review') act.push(`<button class="btn3 sm" data-lrev="${e(x.id)}">Minta revisi</button><button class="btn sm" data-lok="${e(x.id)}">Setujui</button>`);
-    if(own&&(!x||x.status!=='Disetujui')) act.push(`<button class="btn sm" data-lup="${e(d)}">${x?'Unggah revisi':'Unggah LPJ'}</button>`);
-    return `<div class="card"><div class="row" style="justify-content:space-between;gap:10px;flex-wrap:wrap"><div><b>${e(d)}</b>${own?' <span class="chip n">Divisimu</span>':''}<div class="small mute">${x?`${e(x.file_nama)} · v${x.versi} · ${e(x.diunggah_nama||'')} · ${LPJ.fmtT(x.updated_at)}`:'Belum ada LPJ yang diunggah.'}</div></div>${LPJ.chip(x?x.status:'')}</div>
-     ${x&&x.status==='Perlu revisi'&&x.catatan?`<div class="msg err" style="margin-top:8px"><b>Catatan revisi:</b> ${e(x.catatan)}</div>`:''}
-     ${act.length?`<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px">${act.join('')}</div>`:''}<div id="lh_${x?e(x.id):''}"></div></div>`; }).join('');
-  $('#lBody').innerHTML=body;
-  const get=id=>LPJ.rows.find(r=>r.id===id);
-  $$('#lBody [data-lv]').forEach(b=>b.onclick=()=>LPJ.lihat(get(b.dataset.lv)));
-  $$('#lBody [data-lrev]').forEach(b=>b.onclick=()=>LPJ.review(get(b.dataset.lrev),'revisi'));
-  $$('#lBody [data-lok]').forEach(b=>b.onclick=()=>LPJ.review(get(b.dataset.lok),'setujui'));
-  $$('#lBody [data-lup]').forEach(b=>b.onclick=()=>{ const x=LPJ.rows.find(r=>r.sesi_id===sid&&r.divisi===b.dataset.lup); LPJ.upload(sid,b.dataset.lup,x); });
-  $$('#lBody [data-lr]').forEach(b=>b.onclick=async()=>{ const box=$('#lh_'+b.dataset.lr); if(box.innerHTML){ box.innerHTML=''; return; } box.innerHTML='<div class="small mute">Memuat…</div>'; try{ box.innerHTML=LPJ.riwHtml(await LPJ.riwayat(b.dataset.lr)); }catch(err){ box.innerHTML=''; toast(errText(err)); } });
+LPJ.mount=async function(host){
+  this.host=host; host.innerHTML='<div class="loading">Memuat LPJ…</div>';
+  try{ await this.load(); }catch(err){ host.innerHTML=`<div class="msg err">${e(errText(err))}</div>`; return; }
+  const D=S.data, staff=!!S.isStaff, mine=await this.myDiv(), me=NAR.me&&NAR.me(), bph=!!(me&&me.divisi==='BPH');
+  if(!staff&&!mine){ host.innerHTML='<p class="small" style="color:#d3def0">LPJ hanya dapat diakses BPH dan Koordinator (Ketua Divisi) masing-masing divisi.</p>'; return; }
+  const kabs=[...new Set(['Naranta 2026–2027',...this.rows.map(x=>x.kabinet)])];
+  const kab=S.filters.lKab||kabs[0]; S.filters.lKab=kab;
+  const list=(D.sesi||[]).slice().sort((a,b)=>(b.tanggal||'').localeCompare(a.tanggal||''));
+  const sel=S.filters.lSesi||''; 
+  const shown=sel?list.filter(x=>x.id===sel):list;
+  const divs=staff||bph?LPJ_DIV:[mine];
+  const pend=this.rows.filter(x=>x.status==='Menunggu review').length;
+  const grp=s=>{ const rs=divs.map(d=>({d,x:this.rows.find(r=>r.sesi_id===s.id&&r.divisi===d&&r.kabinet===kab)}));
+    const ok=rs.filter(r=>r.x&&r.x.status==='Disetujui').length, wt=rs.filter(r=>r.x&&r.x.status==='Menunggu review').length, rv=rs.filter(r=>r.x&&r.x.status==='Perlu revisi').length;
+    const body=rs.map(({d,x})=>{ const own=!staff&&d===mine; const act=[];
+      if(x) act.push(`<button class="btn3 sm" data-lv="${e(x.id)}">Lihat PDF</button><button class="btn3 sm" data-lr="${e(x.id)}">Riwayat</button>`);
+      if(staff&&x&&x.status==='Menunggu review') act.push(`<button class="btn3 sm" data-lrev="${e(x.id)}">Minta revisi</button><button class="btn sm" data-lok="${e(x.id)}">Setujui</button>`);
+      if(own&&(!x||x.status!=='Disetujui')) act.push(`<button class="btn sm" data-lup="${e(s.id)}|${e(d)}">${x?'Unggah revisi':'Unggah LPJ'}</button>`);
+      return `<div class="card" style="color:#14202b"><div class="row" style="justify-content:space-between;gap:10px;flex-wrap:wrap"><div><b>${e(d)}</b>${own?' <span class="chip n">Divisimu</span>':''}<div class="small mute">${x?`${e(x.file_nama)} · v${x.versi} · ${e(x.diunggah_nama||'')} · ${this.fmtT(x.updated_at)}`:'Belum ada LPJ yang diunggah.'}</div></div>${this.chip(x?x.status:'')}</div>
+       ${x&&x.status==='Perlu revisi'&&x.catatan?`<div class="msg err" style="margin-top:8px"><b>Catatan revisi:</b> ${e(x.catatan)}</div>`:''}
+       ${act.length?`<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px">${act.join('')}</div>`:''}<div id="lh_${x?e(x.id):''}"></div></div>`; }).join('');
+    return `<details class="lpjg" ${s.id===(shown[0]||{}).id?'open':''} style="margin-bottom:10px"><summary style="cursor:pointer;color:#fff;padding:10px 0"><b>${e(s.materi)}</b> · ${tglFmt(s.tanggal)} <span style="opacity:.75;font-size:12.5px">· ${ok}/${rs.length} disetujui${wt?' · '+wt+' menunggu':''}${rv?' · '+rv+' revisi':''}</span></summary>${body}</details>`; };
+  host.innerHTML=`<p class="small" style="color:#d3def0;margin:0 0 10px;max-width:70ch">${staff?'Review LPJ BPH dan Koordinator tiap divisi: buka PDF, minta revisi dengan catatan, lalu setujui setelah revisinya sesuai.':'Setelah kegiatan, unggah LPJ divisimu dalam bentuk PDF (maks. 10 MB). Kalau diminta revisi, unggah ulang di sini.'}</p>
+   ${staff&&pend?`<div class="chip wait" style="margin-bottom:10px">${pend} LPJ menunggu review</div>`:''}
+   <div class="toolbar" style="margin-bottom:12px"><select id="lK" aria-label="Kabinet">${kabs.map(k=>`<option value="${e(k)}" ${k===kab?'selected':''}>Kabinet ${e(k)}</option>`).join('')}</select><select id="lS" aria-label="Kegiatan"><option value="">Semua kegiatan</option>${list.map(x=>`<option value="${e(x.id)}" ${x.id===sel?'selected':''}>${e(x.materi)} · ${tglFmt(x.tanggal)}</option>`).join('')}</select></div>
+   ${shown.length?shown.map(grp).join(''):'<div class="empty">Belum ada kegiatan.</div>'}`;
+  $('#lK',host).onchange=ev=>{ S.filters.lKab=ev.target.value; this.mount(host); };
+  $('#lS',host).onchange=ev=>{ S.filters.lSesi=ev.target.value; this.mount(host); };
+  const get=id=>this.rows.find(r=>r.id===id);
+  $$('[data-lv]',host).forEach(b=>b.onclick=()=>this.lihat(get(b.dataset.lv)));
+  $$('[data-lrev]',host).forEach(b=>b.onclick=()=>this.review(get(b.dataset.lrev),'revisi'));
+  $$('[data-lok]',host).forEach(b=>b.onclick=()=>this.review(get(b.dataset.lok),'setujui'));
+  $$('[data-lup]',host).forEach(b=>b.onclick=()=>{ const [sid,d]=b.dataset.lup.split('|'); this.upload(sid,d,this.rows.find(r=>r.sesi_id===sid&&r.divisi===d)); });
+  $$('[data-lr]',host).forEach(b=>b.onclick=async()=>{ const box=$('#lh_'+b.dataset.lr,host); if(box.innerHTML){ box.innerHTML=''; return; } box.innerHTML='<div class="small mute">Memuat…</div>'; try{ box.innerHTML=this.riwHtml(await this.riwayat(b.dataset.lr)); }catch(err){ box.innerHTML=''; toast(errText(err)); } });
 };
+LPJ.redraw=function(){ if(this.host&&document.body.contains(this.host)) this.mount(this.host); };
 
 /* ================= SERTIFIKAT ================= */
 const VERIF_BASE=location.origin+location.pathname;
