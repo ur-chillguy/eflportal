@@ -613,18 +613,20 @@ function showChangePw(forced){
 }
 
 /* ================= SHELL ================= */
+function LPJ_OK(){ const m=(typeof NAR!=='undefined'&&NAR.me)?NAR.me():null; return !!(m&&m.jabatan!=='Anggota'); }
 function kampusOnly(){ return !!(S.isPic&&(S.picKampus||[]).length&&!(S.picSites||[]).length); }
 function tabsFor(){
-  if(S.isStaff){ const t=[['ringkasan','Ringkasan'],['sesi','Sesi'],['mhs','Mahasiswa'],['site','Site'],['ipk','IPK'],['izin','Izin'],['evaluasi','Evaluasi'],['bahan','Bahan ajar'],['sertadm','Sertifikat'],['titlegame','Title & Game'],['alumniadm','Alumni'],['seleksi','Seleksi'],['naranta','Pengurus EFL']]; if(S.isSuper) t.push(['admin','Admin & Log']); return t; }
+  if(S.isStaff){ const t=[['ringkasan','Ringkasan'],['sesi','Sesi'],['mhs','Mahasiswa'],['site','Site'],['ipk','IPK'],['izin','Izin'],['evaluasi','Evaluasi'],['bahan','Bahan ajar'],['sertadm','Sertifikat'],['titlegame','Title & Game'],['alumniadm','Alumni'],['seleksi','Seleksi'],['naranta','Pengurus EFL'],['lpj','LPJ']]; if(S.isSuper) t.push(['admin','Admin & Log']); return t; }
   if(S.isPic){ const t=[['picringkas','Ringkasan'],['picmhs','Mahasiswa'],['ipk','IPK']]; if(!kampusOnly()) t.push(['naranta','Pengurus EFL']); return t; }
   if(S.isAlumni) return [['alumni','Profil alumni'],['sertku','Sertifikat'],['kehadiran','Riwayat pembinaan'],['naranta','Pengurus EFL'],['profil','Data diri']];
   const t=[['beranda','Beranda'],['kehadiran','Kehadiran'],['izinku','Izin'],['evalku','Evaluasi'],['sertku','Sertifikat'],['naranta','Pengurus EFL'],['profil','Profil']];
-  if(S.isPengurus) t.push(['panitia','Panitia']); return t;
+  if(S.isPengurus) t.push(['panitia','Panitia']); if(S.isPengurus&&LPJ_OK()) t.push(['lpj','LPJ']); return t;
 }
 async function openApp(){
   $('#app').innerHTML='<div class="loading">Memuat data…</div>';
   await loadData();
   NAR.load(true).then(()=>{ try{renderTabs();}catch(_){} }).catch(()=>{});
+  if(S.isStaff) LPJ.load().catch(()=>{});
   const tabs=tabsFor(); if(!S.tab||!tabs.find(t=>t[0]===S.tab)) S.tab=tabs[0][0];
   const roleLbl=S.isSuper?'GM':S.isStaff?'Arutmin':S.isPic?'PIC '+(picScope()||'-'):S.isPengurus?'Pengurus EFL':S.isAlumni?'Alumni':'Mahasiswa';
   $('#app').innerHTML=`<div class="top"><div class="in">
@@ -641,7 +643,7 @@ async function openApp(){
   else { render(); showTutorial(); }
 }
 function renderTabs(){
-  const n={izin:(S.data.izin||[]).filter(z=>z.status==='Menunggu').length,naranta:S.tab==='naranta'?0:NAR.unread()};
+  const n={izin:(S.data.izin||[]).filter(z=>z.status==='Menunggu').length,naranta:S.tab==='naranta'?0:NAR.unread(),lpj:S.isStaff?(S.lpjN||0):0};
   $('#tabs').innerHTML=tabsFor().map(([k,l])=>`<button class="tab ${S.tab===k?'on':''}" data-t="${k}">${l}${n[k]?`<span class="n">${n[k]}</span>`:''}</button>`).join('');
   $$('#tabs .tab').forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;renderTabs();render();window.scrollTo(0,0);});
 }
@@ -1751,6 +1753,81 @@ function bahanForm(){
     }catch(err){ b.disabled=false; b.textContent='Unggah'; m.innerHTML=`<div class="msg err">${e(errText(err))}</div>`; }
   };
 }
+
+
+/* ================= LPJ PENGURUS ================= */
+const LPJ_DIV=['BPH','Acara & Operasional','Humas & Media','Pembinaan Anggota'];
+const LPJ={ rows:[], riw:{}, me:null,
+ async load(){ const r=await q(sb.from('lpj').select('*').order('updated_at',{ascending:false})); this.rows=r||[]; S.lpjN=this.rows.filter(x=>x.status==='Menunggu review').length; try{renderTabs();}catch(_){} },
+ async myDiv(){ if(S.isStaff) return null; const m=NAR.me&&NAR.me(); return m&&m.jabatan!=='Anggota'?m.divisi:null; },
+ chip(s){ return s==='Disetujui'?'<span class="chip ok">Disetujui</span>':s==='Perlu revisi'?'<span class="chip bad">Perlu revisi</span>':s==='Menunggu review'?'<span class="chip wait">Menunggu review</span>':'<span class="chip n">Belum diunggah</span>'; },
+ fmtT(t){ const d=new Date(t); return d.toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'})+' '+d.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}); },
+ async lihat(x){
+  try{ const r=await sb.storage.from('lpj').createSignedUrl(x.file_path,900); if(r.error) throw r.error; const u=r.data.signedUrl;
+   const w=document.createElement('div'); w.id='lpjView'; w.style.cssText='position:fixed;inset:0;z-index:60;background:#14202b;display:flex;flex-direction:column';
+   w.innerHTML=`<div style="display:flex;gap:10px;align-items:center;padding:10px 14px;color:#fff"><b style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${e(x.divisi)} · ${e(x.file_nama)} (v${x.versi})</b><a class="btn3 sm" style="background:#fff" href="${e(u)}" target="_blank" rel="noopener">Buka di tab baru</a><button class="btn3 sm" id="lpjX" style="background:#fff">Tutup</button></div><iframe src="${e(u)}" title="LPJ" style="flex:1;border:0;background:#fff;width:100%"></iframe>`;
+   document.body.appendChild(w); $('#lpjX').onclick=()=>w.remove();
+  }catch(err){ toast('Gagal membuka LPJ: '+errText(err)); } },
+ async riwayat(id){ const r=await q(sb.from('lpj_riwayat').select('*').eq('lpj_id',id).order('created_at',{ascending:false})); this.riw[id]=r||[]; return this.riw[id]; },
+ riwHtml(list){ const L={unggah:'Unggah LPJ',unggah_ulang:'Unggah revisi',minta_revisi:'Diminta revisi',setujui:'Disetujui'};
+  return list.length?`<ul class="small" style="margin:6px 0 0;padding-left:18px">${list.map(h=>`<li><b>${L[h.aksi]||h.aksi}</b>${h.versi?' v'+h.versi:''} · ${e(h.oleh_nama||'')} · ${this.fmtT(h.created_at)}${h.catatan?`<div class="mute">"${e(h.catatan)}"</div>`:''}</li>`).join('')}</ul>`:'<div class="small mute">Belum ada riwayat.</div>'; },
+ upload(sesi,div,ex){
+  openDrawer(ex?'Unggah revisi LPJ':'Unggah LPJ',`<p class="mute small" style="margin-top:0">${e(div)} · ${e((sesiById(sesi)||{}).materi||'')}</p>
+   <label class="lbl" for="lpF">File PDF (maks. 10 MB)</label><input id="lpF" type="file" accept="application/pdf,.pdf" class="fi">
+   <div id="lpM" style="margin-top:10px"></div><div class="foot"><button class="btn3" id="lpC">Batal</button><button class="btn" id="lpS">Unggah</button></div>`);
+  $('#lpC').onclick=closeLayer;
+  $('#lpS').onclick=async()=>{ const m=$('#lpM'), f=$('#lpF').files[0];
+   if(!f) return m.innerHTML='<div class="msg err">Pilih file PDF dulu.</div>';
+   if(!(f.type==='application/pdf'||/\.pdf$/i.test(f.name))) return m.innerHTML='<div class="msg err">File harus berformat PDF.</div>';
+   if(f.size>10*1024*1024) return m.innerHTML='<div class="msg err">Ukuran file maksimal 10 MB.</div>';
+   const b=$('#lpS'); b.disabled=true; b.innerHTML='<span class="spin"></span> Mengunggah…';
+   try{ const slug=div.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+    const path=slug+'/'+sesi+'/'+Date.now()+'_'+f.name.replace(/[^\w.\-]+/g,'_').replace(/(\.pdf)?$/i,'.pdf');
+    await q(sb.storage.from('lpj').upload(path,f,{contentType:'application/pdf'}));
+    await q(sb.rpc('lpj_kirim',{p_sesi:sesi,p_path:path,p_nama:f.name,p_size:f.size}));
+    closeLayer(); toast('LPJ terunggah'); await LPJ.load(); render();
+   }catch(err){ b.disabled=false; b.textContent='Unggah'; m.innerHTML=`<div class="msg err">${e(errText(err))}</div>`; } };
+ },
+ async review(x,aksi){
+  if(aksi==='setujui'){ if(!confirm('Setujui LPJ '+x.divisi+' (v'+x.versi+')? Setelah disetujui, LPJ tidak bisa diubah lagi.')) return;
+   try{ await q(sb.rpc('lpj_review',{p_id:x.id,p_aksi:'setujui'})); toast('LPJ disetujui'); await LPJ.load(); render(); }catch(err){ toast(errText(err)); } return; }
+  openDrawer('Minta revisi LPJ',`<p class="mute small" style="margin-top:0">${e(x.divisi)} · v${x.versi}</p><label class="lbl" for="rvC">Catatan revisi</label><textarea id="rvC" class="fi" rows="5" placeholder="Tuliskan bagian yang perlu diperbaiki"></textarea><div id="rvM" style="margin-top:10px"></div><div class="foot"><button class="btn3" id="rvX">Batal</button><button class="btn" id="rvS">Kirim permintaan revisi</button></div>`);
+  $('#rvX').onclick=closeLayer;
+  $('#rvS').onclick=async()=>{ const c=$('#rvC').value.trim(); if(!c) return $('#rvM').innerHTML='<div class="msg err">Catatan revisi wajib diisi.</div>';
+   const b=$('#rvS'); b.disabled=true;
+   try{ await q(sb.rpc('lpj_review',{p_id:x.id,p_aksi:'revisi',p_catatan:c})); closeLayer(); toast('Permintaan revisi terkirim'); await LPJ.load(); render(); }catch(err){ b.disabled=false; $('#rvM').innerHTML=`<div class="msg err">${e(errText(err))}</div>`; } };
+ }
+};
+VIEWS.lpj=async el=>{
+  el.innerHTML='<div class="loading">Memuat LPJ…</div>';
+  try{ await LPJ.load(); }catch(err){ el.innerHTML=`<div class="msg err">${e(errText(err))}</div>`; return; }
+  const D=S.data, list=(D.sesi||[]).slice().sort((a,b)=>(b.tanggal||'').localeCompare(a.tanggal||''));
+  const mine=await LPJ.myDiv(), staff=!!S.isStaff;
+  const sid=S.filters.lSesi||(list[0]&&list[0].id); S.filters.lSesi=sid;
+  const s=sesiById(sid);
+  const pend=LPJ.rows.filter(x=>x.status==='Menunggu review').length;
+  const divs=staff||!mine||(NAR.me()&&NAR.me().divisi==='BPH')?LPJ_DIV:[mine];
+  el.innerHTML=`<h2>LPJ Pengurus</h2><p class="mute" style="max-width:70ch">${staff?'Review LPJ yang diunggah BPH dan Koordinator tiap divisi. Kamu bisa membuka PDF di sini, meminta revisi dengan catatan, lalu menyetujui setelah revisinya sesuai.':'Setelah kegiatan pembinaan, unggah LPJ divisimu dalam bentuk PDF (maksimal 10 MB). Admin akan mereview, dan kalau ada revisi, kamu bisa mengunggah ulang di sini.'}</p>
+   ${staff&&pend?`<div class="card" style="border-left:4px solid var(--warn,#c28a00)"><b>${pend} LPJ menunggu review</b></div>`:''}
+   <div class="toolbar"><select id="lS">${list.map(x=>`<option value="${e(x.id)}" ${x.id===sid?'selected':''}>${e(x.materi)} · ${tglFmt(x.tanggal)}</option>`).join('')}</select></div>
+   <div id="lBody"></div>`;
+  $('#lS').onchange=ev=>{ S.filters.lSesi=ev.target.value; render(); };
+  if(!s){ $('#lBody').innerHTML='<div class="empty">Belum ada sesi.</div>'; return; }
+  const body=divs.map(d=>{ const x=LPJ.rows.find(r=>r.sesi_id===sid&&r.divisi===d); const own=!staff&&d===mine;
+    const act=[]; if(x) act.push(`<button class="btn3 sm" data-lv="${e(x.id)}">Lihat PDF</button><button class="btn3 sm" data-lr="${e(x.id)}">Riwayat</button>`);
+    if(staff&&x&&x.status==='Menunggu review') act.push(`<button class="btn3 sm" data-lrev="${e(x.id)}">Minta revisi</button><button class="btn sm" data-lok="${e(x.id)}">Setujui</button>`);
+    if(own&&(!x||x.status!=='Disetujui')) act.push(`<button class="btn sm" data-lup="${e(d)}">${x?'Unggah revisi':'Unggah LPJ'}</button>`);
+    return `<div class="card"><div class="row" style="justify-content:space-between;gap:10px;flex-wrap:wrap"><div><b>${e(d)}</b>${own?' <span class="chip n">Divisimu</span>':''}<div class="small mute">${x?`${e(x.file_nama)} · v${x.versi} · ${e(x.diunggah_nama||'')} · ${LPJ.fmtT(x.updated_at)}`:'Belum ada LPJ yang diunggah.'}</div></div>${LPJ.chip(x?x.status:'')}</div>
+     ${x&&x.status==='Perlu revisi'&&x.catatan?`<div class="msg err" style="margin-top:8px"><b>Catatan revisi:</b> ${e(x.catatan)}</div>`:''}
+     ${act.length?`<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px">${act.join('')}</div>`:''}<div id="lh_${x?e(x.id):''}"></div></div>`; }).join('');
+  $('#lBody').innerHTML=body;
+  const get=id=>LPJ.rows.find(r=>r.id===id);
+  $$('#lBody [data-lv]').forEach(b=>b.onclick=()=>LPJ.lihat(get(b.dataset.lv)));
+  $$('#lBody [data-lrev]').forEach(b=>b.onclick=()=>LPJ.review(get(b.dataset.lrev),'revisi'));
+  $$('#lBody [data-lok]').forEach(b=>b.onclick=()=>LPJ.review(get(b.dataset.lok),'setujui'));
+  $$('#lBody [data-lup]').forEach(b=>b.onclick=()=>{ const x=LPJ.rows.find(r=>r.sesi_id===sid&&r.divisi===b.dataset.lup); LPJ.upload(sid,b.dataset.lup,x); });
+  $$('#lBody [data-lr]').forEach(b=>b.onclick=async()=>{ const box=$('#lh_'+b.dataset.lr); if(box.innerHTML){ box.innerHTML=''; return; } box.innerHTML='<div class="small mute">Memuat…</div>'; try{ box.innerHTML=LPJ.riwHtml(await LPJ.riwayat(b.dataset.lr)); }catch(err){ box.innerHTML=''; toast(errText(err)); } });
+};
 
 /* ================= SERTIFIKAT ================= */
 const VERIF_BASE=location.origin+location.pathname;
