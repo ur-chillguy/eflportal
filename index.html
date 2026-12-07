@@ -1374,7 +1374,8 @@ VIEWS.ringkasan=el=>{
   const D=S.data, rows=mhsRows(), wajib=rows.filter(x=>x.m.status==='Aktif'&&x.d.wajib);
   const nonArsip=D.sesi.filter(s=>!s.arsip&&(s.selesai||s.aktif));
   const last=nonArsip[0];
-  const hadirLast=last?wajib.filter(x=>D.absen.some(a=>a.sesi_id===last.id&&a.mahasiswa_id===x.m.id)).length:0;
+  const eligLast=last?wajib.filter(x=>!x.d.wajib_sejak||x.d.wajib_sejak<=last.tanggal):[];
+  const hadirLast=last?eligLast.filter(x=>D.absen.some(a=>a.sesi_id===last.id&&a.mahasiswa_id===x.m.id)).length:0;
   const izinWait=D.izin.filter(z=>z.status==='Menunggu');
   const risk=wajib.filter(x=>x.r.level&&x.r.level!=='Aman');
   const ipk3=wajib.filter(x=>x.d.ipk!=null&&x.d.ipk<3), ipk275=ipk3.filter(x=>x.d.ipk<2.75);
@@ -1397,7 +1398,7 @@ VIEWS.ringkasan=el=>{
   el.innerHTML=`<h2>Ringkasan</h2>
    <div class="grid kpis">
     <div class="kpi"><div class="l">Penerima aktif wajib</div><div class="v">${wajib.length}</div><div class="s">${rows.filter(x=>x.m.status==='Aktif').length} aktif dari ${rows.length} total data</div></div>
-    <div class="kpi ok"><div class="l">Hadir sesi terakhir</div><div class="v">${last?hadirLast:'-'}<span style="font-size:15px;color:var(--mute)"> / ${wajib.length}</span></div><div class="s">${last?e(last.materi.slice(0,40))+(last.materi.length>40?'…':''):'Belum ada sesi'}</div></div>
+    <div class="kpi ok"><div class="l">Hadir sesi terakhir</div><div class="v">${last?hadirLast:'-'}<span style="font-size:15px;color:var(--mute)"> / ${eligLast.length}</span></div><div class="s">${last?tglFmt(last.tanggal)+' · '+e(last.materi.slice(0,34))+(last.materi.length>34?'…':''):'Belum ada sesi'}</div></div>
     <div class="kpi ${izinWait.length?'warn':''}"><div class="l">Izin menunggu</div><div class="v">${izinWait.length}</div><div class="s">${D.izin.filter(z=>z.jenis==='terlambat').length} izin terlambat tercatat</div></div>
     <div class="kpi ${risk.length?'bad':''}"><div class="l">Berisiko</div><div class="v">${risk.length}</div><div class="s">Peringatan atau siap ditindaklanjuti</div></div>
     <div class="kpi ${ipk3.length?'warn':''}"><div class="l">IPK &lt; 3,00</div><div class="v">${ipk3.length}</div><div class="s">${ipk275.length} di bawah 2,75</div></div>
