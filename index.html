@@ -709,12 +709,13 @@ async function loadData(){
     D.me=m; D.myDet=d||{}; D.myAbsen=a; D.myIzin=z; D.myRekap=rk.find(x=>x.mahasiswa_id===mid)||{}; D.myEvp=ep;
     if(m&&m.foto_path){ const u=await sb.storage.from('pas-foto').createSignedUrl(m.foto_path,3600); D.myFoto=u.data&&u.data.signedUrl; }
     if(S.isPengurus){
-      const [all,aa,zz,ec]=await Promise.all([
+      const [all,aa,zz,ec,wp]=await Promise.all([
         q(sb.from('mahasiswa').select('id,nama,angkatan,kampus,jurusan,status,peran').order('nama')),
         q(sb.from('absen').select('id,sesi_id,mahasiswa_id,created_at').limit(5000)),
         q(sb.from('izin').select('*').order('created_at',{ascending:false})),
-        q(sb.from('evaluasi_panitia').select('sesi_id,created_at').eq('user_id',S.uid))]);
-      D.mhs=all; D.absen=aa; D.izin=zz; D.myEvc=ec; D.rekap=Object.fromEntries(rk.map(x=>[x.mahasiswa_id,x]));
+        q(sb.from('evaluasi_panitia').select('sesi_id,created_at').eq('user_id',S.uid)),
+        q(sb.rpc('wajib_peserta'))]);
+      D.wp=Object.fromEntries((wp||[]).map(x=>[x.mahasiswa_id,x])); D.mhs=all; D.absen=aa; D.izin=zz; D.myEvc=ec; D.rekap=Object.fromEntries(rk.map(x=>[x.mahasiswa_id,x]));
     }
   }
 }
@@ -1191,7 +1192,7 @@ VIEWS.panitia=el=>{
   const D=S.data, list=D.sesi.filter(s=>!s.arsip);
   const sid=S.filters.pSesi||(list[0]&&list[0].id); S.filters.pSesi=sid;
   const s=sesiById(sid);
-  const aktif=D.mhs.filter(m=>m.status==='Aktif');
+  const aktif=D.mhs.filter(m=>{ if(m.status!=='Aktif') return false; const w=(D.wp||{})[m.id]; return !(s&&w&&(w.wajib===false||(w.wajib_sejak&&w.wajib_sejak>s.tanggal))&&!D.absen.some(x=>x.sesi_id===sid&&x.mahasiswa_id===m.id)); });
   const rows=aktif.map(m=>{const a=D.absen.find(x=>x.sesi_id===sid&&x.mahasiswa_id===m.id), z=D.izin.find(x=>x.sesi_id===sid&&x.mahasiswa_id===m.id&&x.status!=='Ditolak');
     return {m,a,z,st:a?'Hadir':z?(z.jenis==='terlambat'?'Izin terlambat':'Izin'):'Belum hadir'};});
   const cnt=k=>rows.filter(r=>r.st===k).length;
@@ -1458,7 +1459,7 @@ function sesiForm(s){
 }
 function sesiDetail(sid){
   const D=S.data, s=sesiById(sid), st=sesiState(s);
-  const wajib=mhsRows().filter(x=>x.m.status==='Aktif'&&x.d.wajib);
+  const wajib=mhsRows().filter(x=>x.m.status==='Aktif'&&x.d.wajib&&!(s&&x.d.wajib_sejak&&x.d.wajib_sejak>s.tanggal));
   const rows=wajib.map(x=>{const a=D.absen.find(y=>y.sesi_id===sid&&y.mahasiswa_id===x.m.id), z=D.izin.find(y=>y.sesi_id===sid&&y.mahasiswa_id===x.m.id&&y.status!=='Ditolak');return {...x,a,z};});
   const others=D.absen.filter(a=>a.sesi_id===sid&&!wajib.some(w=>w.m.id===a.mahasiswa_id));
   const h=rows.filter(r=>r.a).length, iz=rows.filter(r=>!r.a&&r.z).length;
