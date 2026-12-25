@@ -9,3 +9,6 @@ window.HAUL_API = "https://script.google.com/macros/s/AKfycbxYEnUfdpLew4qPBxlvYV
 // 2) Nama sesi/acara. Ganti untuk acara baru supaya papan skor mulai dari nol
 //    (skor acara lama tetap tersimpan di Google Sheet).
 window.HAUL_SESI = "ramean-1";
+
+// 3) Jumlah bibit untuk membuka ending "serah terima lahan" (selain 100.000 poin).
+window.HAUL_BIBIT_SERAH = 3000;

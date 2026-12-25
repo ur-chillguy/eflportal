@@ -108,7 +108,7 @@ h1{font-family:var(--font-display);font-weight:900;font-size:clamp(36px,min(4.4v
       <div class="stat"><span>Kali main</span><b id="sPlays">0</b></div>
     </div>
     <div class="ticker" id="ticker" hidden></div>
-    <p class="rules">Skor = jarak (1 poin per meter) + 10 per bibit + 100 tiap masuk zona baru. Makin jauh, makin kencang. Skor sama? Yang waktunya lebih singkat menang.</p>
+    <p class="rules">Skor = jarak (1 poin per meter) + 10 per bibit + 100 tiap masuk zona baru. Zona baru tiap 5.000 poin, tamat di 100.000. Sama-sama tamat? Yang tercepat menang.</p>
   </aside>
   <main class="main">
     <div class="head"><div><h1>Papan Skor</h1><div class="date" id="today"></div></div><span class="status" id="status">Memuat…</span></div>
@@ -145,7 +145,7 @@ function makeRow(e, i){
   const cls = i === 0 ? "r1" : i === 1 ? "r2" : i === 2 ? "r3" : i < 5 ? "r4" : "r6";
   li.className = "row " + cls;
   if(prev && prev[e.key] !== e.score) li.classList.add("fresh");
-  const status = '';
+  const status = e.done ? (e.done === 2 ? '🌳 Serah terima lahan · ' : '🏠 Pulang selamat · ') : '';
   li.innerHTML = '<span class="rk">' + (i + 1) + '</span><div class="who"><div class="nm"></div><div class="meta">' + status + fmt(e.m) + ' m · ' + fmt(e.bibit) + ' bibit · ' + fmtDate(e.at) + '</div></div><span class="sc">' + fmt(e.score) + '</span>';
   li.querySelector(".nm").textContent = e.name;
   return li;
