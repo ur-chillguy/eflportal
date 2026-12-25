@@ -705,7 +705,7 @@ function blendLook(k){ LK.fog.lerp(T.fog, k); shown(LK.fog, scene.fog.color); sk
 
 /* ---------- spawn ---------- */
 /* rintangan yang bergerak ditaruh lebih jauh supaya sampai tepat di barisnya, jadi selalu ada jalan lolos */
-function addOb(type, d, lane){ const sp = OB[type], m = take(type); const o = {type, m, d: d + (sp.vel ? Math.max(0, d - S.dist) * sp.vel / S.speed : 0), x: sp.full ? null : LANE[lane], sp, dead:false, vx:sp.vx ? sp.vx * (lane === 0 ? 1 : lane === 2 ? -1 : (Math.random() < .5 ? 1 : -1)) : 0}; m.position.x = sp.full ? 0 : LANE[lane]; if(o.vx < 0) m.rotation.y = Math.PI; obs.push(o); return o; }
+function addOb(type, d, lane){ const sp = OB[type], m = take(type); const o = {type, m, d: d + (sp.vel ? Math.max(0, d - S.dist) * sp.vel / S.speed : 0), x: sp.full ? null : LANE[lane], sp, dead:false, vx:sp.vx ? sp.vx * (lane === 0 ? 1 : lane === 2 ? -1 : (Math.random() < .5 ? 1 : -1)) : 0}; if(sp.vel && !m.userData.spin) m.rotation.y = Math.PI; /* kendaraan yang datang menghadap pemain */ m.position.x = sp.full ? 0 : LANE[lane]; if(o.vx < 0) m.rotation.y = Math.PI; obs.push(o); return o; }
 function addPick(type, d, lane, y){ const m = take(type); m.position.set(LANE[lane], y, 0); picks.push({type, m, d, x:LANE[lane], y}); }
 function rowGap(lv, sp){ return sp * (1.02 - .24 * lv + Math.random() * (.6 - .36 * lv)); }
 function spawnRow(d){
