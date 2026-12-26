@@ -299,24 +299,27 @@ const ZONES = [
   Object.assign({name:"Pit Tambang", msg:"Kumpulkan APD lengkap dulu", sky:[0xd9843f, 0xf6cf9a], fog:0xefc48c, ground:0x86694f, hill:0x6d5340, amp:1.7, road:0xa88a68, deco:"batu", low:["gundukan", "lubang", "barikade"], high:["palang"], full:["tanggul"], tall:["truk"], roll:["ban"], props:["bench", "bench", "rock", "excavator", "bench"]}, SORE, {si:1.55, hi:.85, night:0}),
   Object.assign({name:"Jalan Hauling", msg:"Dump truck punya titik buta. Jaga jarak", sky:[0x4a9fe0, 0xd6ecf7], fog:0xd0e4ec, ground:0xa5815a, hill:0x8a6a48, amp:1, road:0xb99a72, deco:"batu", low:["barikade", "gundukan", "lubang"], high:["palang"], full:["tanggul", "demo"], tall:["truk", "hd"], roll:["ban"], props:["berm", "sign", "lamp", "berm", "rock"]}, DAY),
   Object.assign({name:"Stockpile", msg:"Batubara dihancurkan, lalu diangkut conveyor", sky:[0x6f8799, 0xd5dde3], fog:0xc9d2d9, ground:0x514b46, hill:0x3d3935, amp:.8, road:0x8d857d, deco:"arang", low:["barikade", "gundukan", "drum"], high:["palang"], full:["conveyor", "conveyor", "tanggul"], tall:["truk", "hd", "dozer"], roll:["ban"], props:["coal", "coal", "stacker", "lamp"]}, DAY, {si:1.2, hi:1}),
+  Object.assign({name:"Pelabuhan Batubara", msg:"Awas ikan lompat, jangan ikut lompat!", laut:1, ikan:.3, sky:[0x2487d6, 0xc6ebf6], fog:0xc2e6ef, ground:0x2590ab, hill:0x4d8f88, amp:1, road:0xb4b2ab, asp:1, deco:"laut", low:["barikade", "drum", "gulungan"], high:["palang"], full:["tali", "conveyor", "tali"], tall:["kontainer", "truk", "forklift", "kontainer"], roll:["ban"], props:["tongkang", "kapal", "shiploader", "perahu", "pelampung", "tongkang", "perahu", "mercu"]}, DAY, {si:1.6, hi:.95}),
   Object.assign({name:"Kolam Pengendapan", msg:"Air tambang diolah dulu sebelum ke sungai", sky:[0x3fa9cf, 0xd4f0f2], fog:0xcdeaec, ground:0x948d62, hill:0x7c7a50, amp:.7, road:0xa69878, deco:"rumput", low:["lubang", "barikade", "drum", "gundukan"], high:["palang"], full:["pipa", "tanggul"], tall:["dozer", "hd"], roll:["batu"], props:["pond", "pond", "silo", "sign"]}, DAY),
   Object.assign({name:"Reklamasi Baru", msg:"Lahan ditata, ditebar tanah pucuk, ditanami", sky:[0x4db0e6, 0xe3f3e0], fog:0xdcefdc, ground:0x9a7a4c, hill:0x8a7a48, amp:.8, road:0xa98f68, deco:"tunas", low:["gundukan", "barikade", "lubang", "karung"], high:["palang", "dahan"], full:["demo", "tanggul", "pipa"], tall:["dozer", "truk"], roll:["batu"], props:["seedling", "seedling", "seedling", "sign", "seedling"]}, PAGI),
   Object.assign({name:"Reklamasi Muda", msg:"Beberapa tahun kemudian, pohon mulai tumbuh", sky:[0x45a6e8, 0xdff5e6], fog:0xd8f0dc, ground:0x86a04e, hill:0x6e9045, amp:.9, road:0xa1895f, deco:"rumput", low:["gundukan", "karung", "lubang", "barikade"], high:["dahan", "palang"], full:["batang", "tanggul", "pipa"], tall:["dozer"], roll:["batu"], props:["muda", "muda", "muda", "bush", "seedling", "sign"]}, DAY),
   Object.assign({name:"Hutan Reklamasi", msg:"Pohon sudah rindang, satwa mulai kembali", sky:[0x3e9fdc, 0xd6f2d2], fog:0xc3e4c0, ground:0x3f8a41, hill:0x2f7238, amp:1.1, road:0x8f7550, deco:"hutan", low:["gundukan", "lubang", "ayam"], high:["dahan", "dahan", "palang"], full:["batang", "batang", "tanggul"], tall:["pohonjatuh"], roll:["batu"], props:["tree", "tree", "tree", "bush", "tree"]}, DAY, {si:1.4})
 ];
 const DN = {mukim:["Desa Sejahtera", "Lahan pulih, desa ikut tumbuh"], sawah:["Sawah Desa", "Ekonomi warga tidak lagi bergantung pada tambang"], pasar:["Pasar UMKM", "Usaha warga binaan makin ramai"], sekolah:["Sekolah & Puskesmas", "Anak bisa sekolah, warga lebih sehat"]};
-[["siang", DAY, ""], ["sore", SORE, " (Sore)"], ["malam", MALAM, " (Malam)"]].forEach(w => ["mukim", "sawah", "pasar", "sekolah"].forEach(k => ZONES.push(Object.assign({name:DN[k][0] + w[2], msg:DN[k][1], roll:[]}, DESA, DS[k], SKY[w[0]], w[1]))));
+[["siang", DAY, ""], ["sore", SORE, " (Sore)"], ["malam", MALAM, " (Malam)"]].forEach(w => ["mukim", "sawah", "pasar", "sekolah"].forEach(k => (k === "sawah" && w[0] === "malam") || ZONES.push(Object.assign({name:DN[k][0] + w[2], msg:DN[k][1], roll:[]}, DESA, DS[k], SKY[w[0]], w[1]))));
 ZONES.push(Object.assign({name:"Jalan Pulang", msg:"Fajar menyingsing. Sedikit lagi!", roll:[]}, DESA, DS.mukim, SKY.pagi, PAGI));
 const ZN = ZONES.length;
 /* y0/y1 = rentang tinggi rintangan; vel = melaju ke arah pemain; vx = bergerak menyamping */
 const OB = {
   ban:{y0:0, y1:1.1, len:.9, vel:7, r:.65}, batu:{y0:0, y1:1.1, len:1.1, vel:9, r:.62},
   truk:{y0:0, y1:2.3, len:5.2}, hd:{y0:0, y1:2.3, len:5.2, vel:8}, dozer:{y0:0, y1:2.2, len:3.4}, pohonjatuh:{y0:0, y1:2.3, len:1.6},
+  ikan:{ikan:1, y0:1.95, y1:6, len:1.3}, kontainer:{y0:0, y1:2.4, len:4.4}, forklift:{y0:0, y1:2.2, len:2.8, vel:6}, gulungan:{y0:0, y1:.85, len:1.3},
   gerobak:{y0:0, y1:2.2, len:2}, pikap:{y0:0, y1:2, len:4, vel:9},
   gundukan:{y0:0, y1:.75, len:1.8}, lubang:{y0:-1, y1:.12, len:2.2}, barikade:{y0:0, y1:.9, len:.5}, drum:{y0:0, y1:1, len:.9}, karung:{y0:0, y1:.85, len:1.1}, pagar:{y0:0, y1:.95, len:.4},
   motor:{y0:0, y1:1.1, len:1.8, vel:11}, sapi:{y0:0, y1:1.1, len:.9, vx:.9}, ayam:{y0:0, y1:.5, len:.6, vx:1.6},
   palang:{y0:1.2, y1:2.05, len:.4}, dahan:{y0:1.2, y1:2.1, len:.8},
   tanggul:{full:1, y0:0, y1:.8, len:1.3}, pipa:{full:1, y0:0, y1:.8, len:.8}, batang:{full:1, y0:0, y1:.85, len:.9},
+  tali:{full:1, y0:0, y1:.75, len:.7},
   demo:{full:1, y0:1.25, y1:2.1, len:.4}, conveyor:{full:1, y0:1.2, y1:1.95, len:1.6}, jemuran:{full:1, y0:1.2, y1:2.1, len:.4}, spanduk:{full:1, y0:1.25, y1:2.2, len:.3}
 };
 const HI = t => OB[t].y0 >= 1;
@@ -325,6 +328,11 @@ const CAUSE = {
   batu:["Tertabrak batu", "Lereng tambang dan timbunan dipantau rutin. Batu lepas bisa menggelinding jauh, jadi jangan berdiri di kaki lereng."],
   truk:["Menabrak HD yang parkir", "Dump truck punya titik buta yang besar. Jaga jarak aman dan jangan melintas di dekat unit, walau sedang parkir."],
   hd:["Tertabrak HD", "HD bermuatan penuh butuh jarak panjang untuk berhenti. Di jalan hauling, unit besar selalu didahulukan."],
+  ikan:["Terseruduk ikan", "Ikannya lewat di atas kepala, jadi jangan ikut lompat. Di pelabuhan, kualitas air laut dipantau supaya ikan dan nelayan tetap aman."],
+  kontainer:["Menabrak kontainer", "Area bongkar muat penuh barang besar. Jalan hanya di jalur pejalan kaki yang sudah ditandai."],
+  forklift:["Tertabrak forklift", "Pandangan operator forklift sering tertutup muatan. Pastikan dia melihatmu sebelum melintas."],
+  gulungan:["Tersandung gulungan tali", "Tali tambat harus digulung dan disimpan rapi supaya tidak membuat orang tersandung di dermaga."],
+  tali:["Tersandung tali tambat", "Tali tambat kapal menahan beban sangat besar. Kalau putus bisa melecut, jadi jangan berdiri di dekatnya."],
   dozer:["Menabrak dozer", "Operator alat berat tidak selalu bisa melihat orang di sekitarnya. Pastikan kontak mata atau radio sebelum mendekat."],
   pohonjatuh:["Menabrak pohon tumbang", "Pohon tumbang di jalur hutan perlu dilaporkan dan dibersihkan supaya jalur tetap aman."],
   gerobak:["Menabrak gerobak", "Di jalan desa, pelan-pelan. Banyak warga yang berjualan dan beraktivitas di pinggir jalan."],
@@ -487,8 +495,23 @@ for(let i = 0; i < NT; i++){
   [-1, 1].forEach(s => { const e = new THREE.Mesh(new THREE.BoxGeometry(.34, .2, TL), sm); e.position.set(s * 3.95, .06, -TL / 2); e.receiveShadow = true; g.add(e); });
   g.userData = {gm, rm, sm, ground, d:0, path:g.children.slice(1)}; scene.add(g); tiles.push(g);
 }
+/* ---------- jembatan pelabuhan: air, tiang, pagar, conveyor muat ---------- */
+const AIR = -2.2, uT = {value:0};
+const waterGeo = (() => { const g = new THREE.PlaneGeometry(420, TL, 70, 8).toNonIndexed(); g.rotateX(-Math.PI / 2); const c = []; for(let i = 0; i < g.attributes.position.count; i += 3){ const v = .82 + Math.random() * .3; for(let k = 0; k < 3; k++) c.push(v, v, v); } g.setAttribute("color", new THREE.Float32BufferAttribute(c, 3)); return g; })();
+const waterMat = new THREE.MeshPhongMaterial({color:0xffffff, vertexColors:true, flatShading:true, shininess:70, specular:0x9fb8c0});
+waterMat.onBeforeCompile = s => { s.uniforms.uT = uT; const w = (2 * Math.PI / TL).toFixed(6); s.vertexShader = "uniform float uT;\n" + s.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\ntransformed.y += sin(position.x * .33 + uT * 1.2) * .16 + sin(position.z * " + w + " * 4. + uT * 1.5 + position.x * .21) * .17 + sin(position.x * .9 - position.z * " + w + " * 7. - uT) * .07;"); };
+const bridgeGeo = (() => { const g = new THREE.Group(), K = 0x8d918f, Y = 0xf5c02a;
+  B(g, 10.6, .5, TL, 0x9b9a92, 0, -.29, -TL / 2); [-1, 1].forEach(s => { B(g, 1.2, .06, TL, 0xc9c5b8, s * 4.65, 0, -TL / 2); B(g, .1, .1, TL, 0xf4f4ee, s * 5.15, .78, -TL / 2); B(g, .07, .07, TL, 0xf4f4ee, s * 5.15, .42, -TL / 2);
+    for(let i = 0; i < 16; i++) B(g, .1, .84, .1, i % 4 ? 0xf4f4ee : 0xe0432f, s * 5.15, .38, -1.25 - i * 2.5); for(let i = 0; i < 4; i++){ Cy(g, .42, .46, 4.6, 10, K, s * 3.9, -2.7, -5 - i * 10); Cy(g, .47, .47, .5, 10, 0x4f6b52, s * 3.9, -2.1, -5 - i * 10); B(g, .5, .34, .5, 0x23272c, s * 4.75, .18, -5 - i * 10); Cy(g, .2, .13, .22, 8, Y, s * 4.75, .44, -5 - i * 10); } });
+  for(let i = 0; i < 4; i++) B(g, 11, .5, .9, 0x7f8382, 0, -.7, -5 - i * 10);
+  /* conveyor muat di sisi kanan */ B(g, 1.5, .12, TL, 0x2a2d31, 7.3, .02, -TL / 2); B(g, 1.7, .5, TL, 0x3b7fb0, 7.3, .3, -TL / 2); B(g, 1.3, .16, TL, 0x5b9cc8, 7.3, .6, -TL / 2); for(let i = 0; i < 8; i++){ B(g, 1.76, .56, .12, 0x2c6390, 7.3, .3, -2.5 - i * 5); } for(let i = 0; i < 4; i++){ [6.8, 7.8].forEach(x => Cy(g, .16, .18, 4, 8, K, x, -2, -10 - i * 10 + 5)); }
+  for(let i = 0; i < 2; i++){ const z = -10 - i * 20; Cy(g, .07, .1, 4.8, 8, 0x59636b, -5.3, 2.3, z); B(g, 1.1, .08, .1, 0x59636b, -4.8, 4.7, z); B(g, .5, .08, .22, G(0xfff2b8), -4.4, 4.63, z); }
+  bake(g); return g.children.map(m => [m.geometry, m.material]); })();
+/* dinding pantai: menutup tepi tanah di ujung jembatan */
+const shoreGeo = (() => { const P = [], Q = [], n = 80, h = x => { const f = Math.max(0, Math.abs(x) - 21); return f * .2 * (1 + .55 * Math.sin(x * .19) + .35 * Math.sin(x * .41)) + (Math.abs(x) > 24 ? Math.sin(x * 1.3) * .7 : 0); }; for(let i = 0; i < n; i++){ const a = -120 + i * 3, b = a + 3; P.push(a, 0, 0, b, 0, 0, b, h(b), 0, a, 0, 0, b, h(b), 0, a, h(a), 0); Q.push(a, -4, 1.4, b, -4, 1.4, b, 0, 0, a, -4, 1.4, b, 0, 0, a, 0, 0); } return [P, Q].map(p => { const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(p, 3)); g.computeVertexNormals(); return g; }); })();
+tiles.forEach(t => { const u = t.userData, sm = new THREE.MeshPhongMaterial({color:0xffffff, flatShading:true, shininess:0, side:THREE.DoubleSide}); u.laut = new THREE.Group(); const w = new THREE.Mesh(waterGeo, waterMat); w.position.set(0, AIR, -TL / 2); u.laut.add(w); bridgeGeo.forEach(q => { const m = new THREE.Mesh(q[0], q[1]); m.castShadow = m.receiveShadow = q[1] === VMAT; u.laut.add(m); }); u.shoreM = sm; u.shore = new THREE.Group(); shoreGeo.forEach(q => u.shore.add(new THREE.Mesh(q, sm))); u.laut.visible = u.shore.visible = false; t.add(u.laut, u.shore); });
 function zoneIdx(d){ const a = S ? S.zs : null; if(!a) return 0; let z = a[0].i; for(let i = 0; i < a.length; i++) if(d >= a[i].d) z = a[i].i; return z; }
-function paintTile(t){ const u = t.userData; u.path.forEach(m => m.visible = !(S.fin && u.d >= S.fin.at)); const Z = ZONES[zoneIdx(u.d + 1)]; u.gm.color.copy(lin(Z.ground)); u.ground.scale.y = Z.amp; u.rm.map = roadTex[Z.asp ? 1 : 0]; u.rm.color.copy(lin(Z.road)); u.sm.color.copy(lin(Z.asp ? 0xe8e4da : Z.road)).multiplyScalar(Z.asp ? .9 : .7); }
+function paintTile(t){ const u = t.userData; u.path.forEach(m => m.visible = !(S.fin && u.d >= S.fin.at)); const Z = ZONES[zoneIdx(u.d + 1)]; const sea = !!Z.laut; u.laut.visible = sea; u.ground.visible = !sea; if(sea) waterMat.color.copy(lin(Z.ground)); u.shore.visible = !sea && !!ZONES[zoneIdx(u.d - 1)].laut; u.shore.children[0].scale.y = Z.amp; u.shoreM.color.copy(lin(Z.ground)).multiplyScalar(.8); u.gm.color.copy(lin(Z.ground)); u.ground.scale.y = Z.amp; u.rm.map = roadTex[Z.asp ? 1 : 0]; u.rm.color.copy(lin(Z.road)); u.sm.color.copy(lin(Z.asp ? 0xe8e4da : Z.road)).multiplyScalar(Z.asp ? .9 : .7); }
 /* ---------- orang (warga, keluarga, tamu) ---------- */
 function orang(p, x, z, o){
   o = o || {}; const g = new THREE.Group(); const s = o.kid ? .66 : 1, sk = o.skin || pick([0xc98f62, 0xd9a273, 0xa9744c]), sh = o.shirt || pick([0x3b82c4, 0xd1495b, 0x4caf6e, 0xe0a030, 0x8a5bb8, 0xf2efe6]), pa = o.pants || pick([0x2b3344, 0x4a3b30, 0x23262b]);
@@ -557,7 +580,26 @@ const BUILD = {
   taman(){ const g = new THREE.Group(); for(let i = 0; i < 6; i++) B(g, .1, .9, .1, 0xffffff, -1.6, .45, -2.5 + i); B(g, .08, .1, 5.4, 0xffffff, -1.6, .7, 0); B(g, .08, .1, 5.4, 0xffffff, -1.6, .35, 0); for(let i = 0; i < 9; i++){ const x = rnd(-.9, 1.4), z = rnd(-2.4, 2.4); Bl(g, .34, 0x4aa545, x, .25, z); for(let j = 0; j < 3; j++) Ico(g, .1, pick([0xff6f91, 0xffd23e, 0xffffff, 0xc77dff]), x + rnd(-.25, .25), .55, z + rnd(-.25, .25)); } g.userData.off = 6.6; return g; },
   lampu(){ const g = new THREE.Group(); Cy(g, .07, .1, 4.6, 8, 0x3a4048, 0, 2.3, 0); B(g, 1.2, .08, .08, 0x3a4048, -.5, 4.6, 0); B(g, .5, .1, .26, 0x3a4048, -1, 4.55, 0); B(g, .42, .06, .2, G(0xfff0b8), -1, 4.48, 0); B(g, .9, .05, .6, 0x1c3557, .1, 4.95, 0).rotation.z = .4; g.userData.off = 5.1; return g; },
   warga(){ const g = new THREE.Group(); const n = 1 + Math.floor(Math.random() * 3); for(let i = 0; i < n; i++){ const f = Math.random() < .5; orang(g, rnd(-.2, .4), (i - n / 2) * 1, {ry:Math.PI / 2 + rnd(-.4, .4), wave:i === 0, hijab:f ? pick([0x2f9e8f, 0xd16ba5, 0x5a6fd0, 0xf2efe6]) : 0, rok:f, kid:i === 2, peci:!f && Math.random() < .3}); } g.userData.off = 5.4; return g; },
+  /* pelabuhan: y dihitung dari permukaan air */
+  tongkang(){ const g = new THREE.Group(), R = 0x9c3f2e; B(g, 9, 2.4, 30, R, 0, .5, 4); B(g, 9.1, .5, 30.1, 0x2a2d31, 0, -.3, 4); B(g, 7.4, 1.6, 1.6, R, 0, .7, -11.6); [-1, 1].forEach(s => B(g, .3, .9, 27, 0xc65a42, s * 4.3, 2.1, 4)); [-9.4, 17.4].forEach(z => B(g, 8.9, .9, .3, 0xc65a42, 0, 2.1, z)); for(let i = 0; i < 4; i++){ Cy(g, .5, 4.2, 2.9, 10, i % 2 ? 0x26231f : 0x302c29, 0, 3.0, -5.6 + i * 6.4).rotation.y = i; for(let k = 0; k < 5; k++) Bl(g, rnd(.25, .5), 0x3d3834, rnd(-3.4, 3.4), 2.1, -7 + i * 6.4 + rnd(-2, 2)); } for(let i = 0; i < 6; i++) Cy(g, .45, .45, .3, 10, 0x17181a, -4.62, .9, -7 + i * 4.6).rotation.z = 1.57;
+    /* kapal tunda */ const t = new THREE.Group(); t.position.z = -19.5; g.add(t); B(t, 3.6, 1.5, 7, 0x1f5f9e, 0, .5, 0); B(t, 2.6, 1.4, 1.6, 0x1f5f9e, 0, .6, -4); B(t, 3.8, .3, 7.1, 0xf4f4ee, 0, 1.3, 0); B(t, 2.5, 1.6, 2.8, 0xf7f5ee, 0, 2.2, -.8); B(t, 1.9, 1.2, 1.8, 0xf7f5ee, 0, 3.6, -1); B(t, 1.96, .5, 1.86, 0x2e5f7d, 0, 3.75, -1); B(t, 2.2, .16, 2.1, 0xe0432f, 0, 4.3, -1); Cy(t, .4, .45, 1.8, 10, 0xe0432f, 0, 3.3, 1.4); Cy(t, .42, .42, .4, 10, 0x1b1b1b, 0, 4.2, 1.4); [-1, 1].forEach(s => [-2, 0, 2].forEach(z => Cy(t, .38, .38, .26, 10, 0x17181a, s * 1.9, .8, z).rotation.z = 1.57)); B(g, .08, .08, 5, 0xe9ddc0, 0, 1.7, -13.8);
+    Object.assign(g.userData, {off:14.6, len:46, y:AIR, apung:.12}); return g; },
+  kapal(){ const g = new THREE.Group(), H = pick([0x24384f, 0x1f4d46, 0x5a2430]); B(g, 12, 5, 40, H, 0, 2.6, 2); B(g, 12.1, 1.3, 40.1, 0xb23a2c, 0, .2, 2); B(g, 9, 4.8, 3, H, 0, 2.7, -19.4); B(g, 5, 4.4, 2.6, H, 0, 2.9, -22); B(g, 12.2, .3, 40.2, 0xe9e6da, 0, 5.2, 2);
+    for(let i = 0; i < 4; i++){ const z = -13 + i * 7.4; B(g, 8, 1, 5.4, 0xc65a42, 0, 5.8, z); if(i % 2) Cy(g, .6, 3.4, 1.7, 9, 0x26231f, 0, 7, z); else B(g, 8.2, .3, 5.6, 0xd97a5c, 0, 6.4, z); } for(let i = 0; i < 3; i++){ const z = -9.3 + i * 7.4; Cy(g, .4, .5, 6, 10, 0xf5c02a, 0, 8.2, z); const b = B(g, .4, .4, 7, 0xf5c02a, 0, 11.2, z - 2.6); b.rotation.x = .35; B(g, 1.4, 1.2, 1.4, 0xf4f4ee, 0, 9.6, z); }
+    B(g, 10.6, 6.4, 4.6, 0xf7f5ee, 0, 8.4, 18.4); for(let k = 0; k < 3; k++) B(g, 10.7, .5, 4.7, 0x2e5f7d, 0, 7.1 + k * 1.7, 18.4); B(g, 12.6, 1.5, 3, 0xf7f5ee, 0, 12, 18); B(g, 12.7, .6, 3.1, 0x2e5f7d, 0, 12.2, 18); Cy(g, 1, 1.1, 3.4, 12, 0xe0432f, 0, 13.2, 20.6); Cy(g, 1.02, 1.02, .8, 12, 0x1b1b1b, 0, 14.6, 20.6); const n = B(g, .1, 1.6, 12, textMat("MV BORNEO HARAPAN", "#" + new THREE.Color(H).getHexString(), "#ffffff"), -6.05, 3.6, -5); n.userData.keep = 1;
+    Object.assign(g.userData, {off:21.5, len:52, y:AIR, apung:.05}); return g; },
+  shiploader(){ const g = new THREE.Group(), Y = 0xf5b323; B(g, 7, .6, 8, 0x9b9a92, 1, 1.9, 0); [-2, 4].forEach(x => [-3, 3].forEach(z => Cy(g, .4, .44, 4.4, 10, 0x8d918f, x, -.2, z))); [-1.4, 3].forEach(x => [-2.4, 2.4].forEach(z => B(g, .4, 7, .4, Y, x, 5.6, z))); B(g, 5.4, .5, 5.6, Y, .8, 9, 0); B(g, 2.4, 1.8, 2.4, 0xf7f5ee, .8, 10.2, 0); B(g, 2.46, .7, 2.46, 0x2e5f7d, .8, 10.4, 0); const T = new THREE.Group(); T.position.set(4, 9.8, 0); T.rotation.z = .1; g.add(T); [-.6, .6].forEach(z => { B(T, 13, .2, .2, Y, 3.6, .9, z); B(T, 13, .2, .2, Y, 3.6, 0, z); for(let i = 0; i < 9; i++) B(T, .14, 1.3, .14, Y, -2 + i * 1.45, .45, z).rotation.z = i % 2 ? .8 : -.8; }); B(T, 13, .1, .9, 0x1f1f1f, 3.6, .1, 0); Cy(g, .6, .45, 3.4, 10, 0x59636b, 13.4, 8.8, 0); for(let i = 0; i < 6; i++) Bl(g, rnd(.2, .35), 0x26231f, 13.4 + rnd(-.3, .3), 6.6 - i * .7, rnd(-.3, .3)); Object.assign(g.userData, {off:11.6, len:12, y:AIR}); return g; },
+  perahu(){ const g = new THREE.Group(), c = pick([0x2a9d8f, 0xe0432f, 0x3b82c4, 0xf2a33a]); B(g, 1.9, .8, 4.6, c, 0, .35, 0); B(g, 1.4, .76, 1, c, 0, .45, -2.7); B(g, .7, .7, .7, c, 0, .6, -3.4); B(g, 2, .16, 4.7, 0xf4f4ee, 0, .8, 0); B(g, 1.3, .1, 3.6, 0x9a6b40, 0, .86, .2); B(g, 1.7, .1, 2, 0xe9ddc0, 0, 2.5, .9); [-.7, .7].forEach(x => [0, 1.8].forEach(z => B(g, .08, 1.7, .08, 0x9a6b40, x, 1.7, z))); const o = orang(g, 0, -1, {caping:1, wave:1, ry:Math.PI / 2}); o.position.y = .8; Object.assign(g.userData, {off:rnd(11, 14), len:9, y:AIR, apung:.2}); return g; },
+  pelampung(){ const g = new THREE.Group(), c = pick([0xe0432f, 0x2f9e58]); Cy(g, .9, .9, .5, 12, c, 0, .2, 0); Cy(g, .2, .6, 1.8, 8, c, 0, 1.3, 0); Cy(g, .3, .34, .3, 8, 0xffffff, 0, 1.5, 0); Ico(g, .24, G(0xffe27a), 0, 2.4, 0); Object.assign(g.userData, {off:rnd(9.6, 11), len:5, y:AIR, apung:.24}); return g; },
+  mercu(){ const g = new THREE.Group(); for(let i = 0; i < 9; i++){ const a = i * .7; Bl(g, rnd(1.6, 2.6), pick([0x8f8a80, 0x7c776e, 0xa19b8f]), Math.cos(a) * 3, .1, Math.sin(a) * 3); } Bl(g, 3.4, 0x8f8a80, 0, .4, 0, .6); for(let i = 0; i < 5; i++) Cy(g, 1.5 - i * .17, 1.67 - i * .17, 2, 14, i % 2 ? 0xe0432f : 0xffffff, 0, 3 + i * 2, 0); Cy(g, 1.2, 1.2, .24, 14, 0x33363a, 0, 12.1, 0); Cy(g, .6, .6, 1.2, 10, G(0xffe9a0), 0, 12.8, 0); Cy(g, .05, .95, .9, 10, 0xe0432f, 0, 13.8, 0); Object.assign(g.userData, {off:24, len:12, y:AIR}); return g; },
   /* ----- rintangan ----- */
+  ikan(){ const g = new THREE.Group(), C = pick([[0x2b3f6e, 0xffc93c], [0xd9405c, 0xffb199], [0xe8692c, 0xffd07a]]), W = 0xf6f8f4; /* menghadap +x */
+    B(g, 1.5, .72, .5, C[0], 0, .06, 0); B(g, 1.4, .34, .46, W, .02, -.3, 0); B(g, .6, .56, .42, C[0], .92, .02, 0); B(g, .56, .26, .4, W, .9, -.24, 0); B(g, .3, .3, .32, C[1], 1.26, -.04, 0); B(g, .12, .08, .34, 0xb3402f, 1.36, -.16, 0); B(g, .7, .46, .34, C[0], -.98, .02, 0); B(g, .4, .28, .22, C[1], -1.42, .02, 0); const a = B(g, .3, .8, .1, C[1], -1.72, .32, 0), b = B(g, .3, .8, .1, C[1], -1.72, -.28, 0); a.rotation.z = .6; b.rotation.z = -.6; const d = B(g, .8, .42, .1, C[1], -.1, .56, 0); d.rotation.z = -.25; B(g, .3, .2, .08, C[1], -.85, .34, 0);
+    [-1, 1].forEach(s => { const f = B(g, .5, .08, .42, C[1], .25, -.18, s * .4); f.rotation.x = s * .5; f.rotation.y = s * .5; Ico(g, .13, 0xffffff, .98, .12, s * .2); Ico(g, .08, 0x111418, 1.02, .13, s * .27); for(let i = 0; i < 3; i++) B(g, .06, .4, .02, C[1], .45 - i * .34, .08, s * .26); }); g.scale.setScalar(1.15); const w = new THREE.Group(); w.add(g); return w; },
+  kontainer(){ const g = new THREE.Group(), c = pick([0xd1432f, 0x2a6fc4, 0x2f9e58, 0xe08a1e]); B(g, 1.94, 2.2, 4.3, c, 0, 1.24, 0); const q = new THREE.Color(c).multiplyScalar(.78).getHex(); for(let i = 0; i < 9; i++) [-1, 1].forEach(s => B(g, .06, 1.9, .16, q, s * .98, 1.24, -1.9 + i * .47)); [-1, 1].forEach(s => { B(g, .1, 2.1, .1, 0xf4f4ee, s * .3, 1.24, 2.17); B(g, .3, .1, .08, 0xf4f4ee, s * .3, 1.2, 2.2); B(g, .1, 2.3, .1, q, s * .95, 1.2, 2.14); }); B(g, 1.96, .12, .1, q, 0, 2.34, 2.14); B(g, 1.96, .14, 4.32, 0x23272c, 0, .1, 0); B(g, 1.9, .24, .05, HAZ, 0, .34, 2.2); return g; },
+  forklift(){ const g = new THREE.Group(), Y = 0xff8a1e, K = 0x23272c; /* garpu di -z */ B(g, 1.3, .7, 1.7, Y, 0, .7, .3); B(g, 1.3, .6, .5, K, 0, .8, 1.1); [-.55, .55].forEach(x => [-.3, .9].forEach(z => B(g, .1, 1.3, .1, K, x, 1.6, z))); B(g, 1.4, .1, 1.5, Y, 0, 2.26, .3); [-.4, .4].forEach(x => { B(g, .12, 2.1, .12, K, x, 1.15, -.7); B(g, .14, .07, 1.1, 0x9aa0a6, x, .24, -1.25); }); B(g, 1.1, .9, .85, 0xb98a56, 0, .74, -1.25); B(g, 1.14, .1, .87, 0x8a6240, 0, .74, -1.25); [[-.62, -.35], [.62, -.35], [-.62, .9], [.62, .9]].forEach(a => { Cy(g, .3, .3, .24, 14, 0x17181a, a[0], .3, a[1]).rotation.z = 1.57; Cy(g, .15, .15, .28, 10, 0xd0d4d8, a[0], .3, a[1]).rotation.z = 1.57; }); const o = orang(g, 0, .45, {helm:0xffffff, rompi:1}); o.scale.setScalar(.72); o.position.y = .8; Ico(g, .12, G(0xffc02e), 0, 2.4, .3); [-.45, .45].forEach(x => B(g, .2, .14, .06, G(0xfff3c0), x, 1.95, -.36)); return g; },
+  gulungan(){ const g = new THREE.Group(); for(let k = 0; k < 4; k++){ const m = add(g, GEO["to" + k] || (GEO["to" + k] = new THREE.TorusGeometry(.66 - k * .07, .12, 6, 16)), k % 2 ? 0xffb13c : 0xf08a1c, 0, .13 + k * .19, 0); m.rotation.x = Math.PI / 2; } Cy(g, .2, .26, .8, 10, 0x23272c, 0, .4, 0); Cy(g, .3, .3, .12, 10, 0xe0432f, 0, .84, 0); const e = B(g, .16, .12, .9, 0xffb13c, .6, .08, .6); e.rotation.y = .5; return g; },
+  tali(){ const g = new THREE.Group(); [-4.3, 4.3].forEach(x => { Cy(g, .3, .36, .9, 10, 0x23272c, x, .45, 0); Cy(g, .42, .36, .16, 10, 0xe0432f, x, .92, 0); }); for(let i = 0; i < 17; i++){ const x = -4 + i * .5, y = .42 + Math.pow(x / 4, 2) * .24; const m = Cy(g, .15, .15, .54, 8, i % 2 ? 0xffb13c : 0xfff0c8, x, y, 0); m.rotation.z = Math.PI / 2 + Math.atan(x * .03) ; } [-2.3, 0, 2.3].forEach(x => { B(g, .34, .3, .04, 0xe0432f, x, .24, .05); B(g, .34, .1, .05, 0xffffff, x, .24, .05); }); return g; },
   ban(){ const g = new THREE.Group(); const s = new THREE.Group(); s.position.y = .65; g.add(s);
     const z = Math.PI / 2; Cy(s, .6, .6, .56, 20, 0x1b1b1c, 0, 0, 0).rotation.z = z; for(let i = 0; i < 16; i++){ const a = i * Math.PI / 8; [-1, 1].forEach(q => { const b = B(s, .26, .1, .13, 0x2a2b2d, q * .14, Math.cos(a) * .62, Math.sin(a) * .62); b.rotation.x = a; b.rotation.y = q * .3; }); } Cy(s, .36, .36, .6, 14, 0xf5b323, 0, 0, 0).rotation.z = z; Cy(s, .2, .2, .64, 10, 0x8a6a14, 0, 0, 0).rotation.z = z; for(let i = 0; i < 6; i++) B(s, .66, .06, .06, 0x3a3d42, 0, Math.cos(i * 1.047) * .28, Math.sin(i * 1.047) * .28);
     g.userData.spin = s; return g; },
@@ -607,16 +649,17 @@ const NOAO = {bibit:1, helm:1, rompi:1, sepatu:1, magnet:1, dj:1, ban:1, batu:1}
 const pool = {};
 function take(type){ const a = pool[type]; let o = a && a.length ? a.splice(Math.floor(Math.random() * a.length), 1)[0] : null; if(!o){ o = BUILD[type](); const u = o.userData; if(!u.spin) flatten(o); bake(o, !NOAO[type]); o.userData = u; u.type = type; } o.rotation.set(0, 0, 0); o.position.set(0, 0, 0); o.scale.set(1, 1, 1); o.visible = true; scene.add(o); return o; }
 function give(o){ scene.remove(o); (pool[o.userData.type] || (pool[o.userData.type] = [])).push(o); }
-function gate(i){ const g = new THREE.Group(); [-4.7, 4.7].forEach(x => { B(g, .55, 6.4, .55, i > 6 ? 0xd9b95f : 0xf5b323, x, 3.2, 0); B(g, .9, .5, .9, 0x33363a, x, .25, 0); B(g, .58, .5, .58, HAZ, x, 1.4, 0); Ico(g, .16, G(0xffb020), x, 6.55, 0); }); B(g, 10, 1.7, .3, i > 6 ? 0x17473a : 0x1b1410, 0, 5.6, 0);
-  const s = B(g, 9.2, 1.35, .1, textMat(ZONES[i].name.toUpperCase(), i > 6 ? "#17473a" : "#1b1410", "#ffd36b", 1, (i * ZONE_PTS).toLocaleString("id-ID") + " POIN"), 0, 5.6, .2); s.castShadow = false; B(g, 10, .2, .34, HAZ2, 0, 4.65, 0); return bake(g); }
+function gate(i){ const g = new THREE.Group(); [-4.7, 4.7].forEach(x => { B(g, .55, 6.4, .55, i > 7 ? 0xd9b95f : 0xf5b323, x, 3.2, 0); B(g, .9, .5, .9, 0x33363a, x, .25, 0); B(g, .58, .5, .58, HAZ, x, 1.4, 0); Ico(g, .16, G(0xffb020), x, 6.55, 0); }); B(g, 10, 1.7, .3, i > 7 ? 0x17473a : 0x1b1410, 0, 5.6, 0);
+  const s = B(g, 9.2, 1.35, .1, textMat(ZONES[i].name.toUpperCase(), i > 7 ? "#17473a" : "#1b1410", "#ffd36b", 1, (i * ZONE_PTS).toLocaleString("id-ID") + " POIN"), 0, 5.6, .2); s.castShadow = false; B(g, 10, .2, .34, HAZ2, 0, 4.65, 0); return bake(g); }
 /* hiasan tanah: kerikil, rumput, bunga di kiri kanan jalan, satu mesh per 10 meter */
-function buildDeco(kind){ const g = new THREE.Group(); const n = {batu:14, arang:16, rumput:30, tunas:18, hutan:36, desa:34}[kind];
+function buildDeco(kind){ const g = new THREE.Group(); const n = {batu:14, arang:16, rumput:30, tunas:18, hutan:36, desa:34, laut:9}[kind];
+  if(kind === "laut"){ for(let i = 0; i < n; i++) B(g, rnd(.8, 2.4), .05, .12, 0xe8f8fa, (Math.random() < .5 ? -1 : 1) * rnd(9, 34), AIR + .3, rnd(-5, 5)); bake(g); g.children.forEach(m => m.castShadow = false); return g; }
   for(let i = 0; i < n; i++){ const s = Math.random() < .5 ? -1 : 1, x = s * rnd(4.5, i % 3 ? 8 : 14), z = rnd(-5, 5), q = Math.random();
     if(kind === "batu" || (kind !== "arang" && q < .12)) Bl(g, rnd(.08, .3), pick([0x9c8872, 0x84725e, 0xb09a80]), x, .05, z);
     else if(kind === "arang") Bl(g, rnd(.08, .28), pick([0x26231f, 0x3a3532]), x, .05, z);
     else { const c = kind === "hutan" ? pick([0x3f9a45, 0x2f8f3f, 0x57ab45]) : pick([0x7cc04a, 0x8fce58, 0x5fae3c]); for(let k = 0; k < 3; k++){ const b = Cy(g, 0, .06, rnd(.3, .6), 3, c, x + rnd(-.12, .12), .2, z + rnd(-.12, .12)); b.rotation.set(rnd(-.3, .3), rnd(0, 3), rnd(-.3, .3)); } if(q > .72 && kind !== "tunas") Ico(g, .08, pick([0xff7a9a, 0xffd23e, 0xffffff, 0xc77dff]), x, .48, z); if(kind === "hutan" && q > .6) Bl(g, rnd(.3, .6), c, x + s, .2, z); } }
   bake(g); g.children.forEach(m => m.castShadow = false); return g; }
-["batu", "arang", "rumput", "tunas", "hutan", "desa"].forEach(k => BUILD["deco_" + k] = () => buildDeco(k));
+["batu", "arang", "rumput", "tunas", "hutan", "desa", "laut"].forEach(k => BUILD["deco_" + k] = () => buildDeco(k));
 /* ---------- karakter ---------- */
 function buildPlayer(c){
   const g = new THREE.Group(), U = UNIFORMS[c.baju], skin = SKINS[c.kulit].c, pant = PANTS[c.celana].c, fem = c.gender === 1;
@@ -654,8 +697,8 @@ const PN = 220, PP = new Float32Array(PN * 3), PC = new Float32Array(PN * 3), PV
 const pGeo = new THREE.BufferGeometry(); pGeo.setAttribute("position", new THREE.BufferAttribute(PP, 3)); pGeo.setAttribute("color", new THREE.BufferAttribute(PC, 3));
 const pts = new THREE.Points(pGeo, new THREE.PointsMaterial({size:.22, map:glowTex(), vertexColors:true, transparent:true, depthWrite:false, opacity:.9})); pts.frustumCulled = false; scene.add(pts);
 let pI = 0;
-function puff(n, x, y, z, c, sp, up, life, g, roll){ for(let k = 0; k < n; k++){ const i = pI = (pI + 1) % PN, v = PV[i], q = lin(Array.isArray(c) ? pick(c) : c); PP[i * 3] = x + rnd(-.15, .15); PP[i * 3 + 1] = y; PP[i * 3 + 2] = z + rnd(-.15, .15); PC[i * 3] = q.r; PC[i * 3 + 1] = q.g; PC[i * 3 + 2] = q.b; v.l = life * rnd(.6, 1.1); v.x = rnd(-sp, sp); v.y = up * rnd(.4, 1); v.z = rnd(-sp, sp); v.g = g; v.r = roll ? 1 : 0; } }
-function stepParts(dt, sp){ for(let i = 0; i < PN; i++){ const v = PV[i]; if(v.l <= 0) continue; v.l -= dt; if(v.l <= 0){ PP[i * 3 + 1] = -99; continue; } v.y -= v.g * dt; PP[i * 3] += v.x * dt; PP[i * 3 + 1] = Math.max(.03, PP[i * 3 + 1] + v.y * dt); PP[i * 3 + 2] += (v.z + (v.r ? sp : 0)) * dt; } pGeo.attributes.position.needsUpdate = true; pGeo.attributes.color.needsUpdate = true; }
+function puff(n, x, y, z, c, sp, up, life, g, roll){ for(let k = 0; k < n; k++){ const i = pI = (pI + 1) % PN, v = PV[i], q = lin(Array.isArray(c) ? pick(c) : c); PP[i * 3] = x + rnd(-.15, .15); PP[i * 3 + 1] = y; PP[i * 3 + 2] = z + rnd(-.15, .15); PC[i * 3] = q.r; PC[i * 3 + 1] = q.g; PC[i * 3 + 2] = q.b; v.l = life * rnd(.6, 1.1); v.x = rnd(-sp, sp); v.y = up * rnd(.4, 1); v.z = rnd(-sp, sp); v.g = g; v.r = roll ? 1 : 0; v.f = y < 0 ? y : .03; } }
+function stepParts(dt, sp){ for(let i = 0; i < PN; i++){ const v = PV[i]; if(v.l <= 0) continue; v.l -= dt; if(v.l <= 0){ PP[i * 3 + 1] = -99; continue; } v.y -= v.g * dt; PP[i * 3] += v.x * dt; PP[i * 3 + 1] = Math.max(v.f, PP[i * 3 + 1] + v.y * dt); PP[i * 3 + 2] += (v.z + (v.r ? sp : 0)) * dt; } pGeo.attributes.position.needsUpdate = true; pGeo.attributes.color.needsUpdate = true; }
 
 /* ---------- panggung ending ---------- */
 let fam = [];
@@ -692,7 +735,7 @@ const APD = ["helm", "rompi", "sepatu"];
 function newGame(){
   clearWorld();
   const z0 = Math.min(ZN - 1, Math.floor(startAt / ZONE_PTS));
-  S = {t:0, dist:0, speed:13, bibit:startBibit, zb:0, base:startAt - startBibit * 10, test:startAt > 0, score:startAt, zone:z0, plan:z0, zs:[{i:z0, d:-1e9}], nextRow:38, nextProp:-20, nextDeco:-20, nextPow:110, apd:{}, pow:{magnet:0, dj:0, shield:0}, cause:null, fin:null, combo:0};
+  S = {t:0, dist:0, speed:13, bibit:startBibit, zb:0, base:startAt - startBibit * 10, test:startAt > 0, score:startAt, zone:z0, plan:z0, zs:[{i:z0, d:-1e9}], nextRow:38, nextProp:-20, nextDeco:-20, sisi:{}, nIkan:0, nextPow:110, apd:{}, pow:{magnet:0, dj:0, shield:0}, cause:null, fin:null, combo:0};
   if(startAt > 0) S.t = Math.min(300, startAt / 50);
   P = {lane:1, x:0, y:0, vy:0, slide:0, qs:false, dj:false, ph:0};
   tiles.forEach((t, i) => { t.userData.d = (i - 1) * TL; paintTile(t); });
@@ -713,6 +756,8 @@ function spawnRow(d){
   const lanes = [0, 1, 2].sort(() => Math.random() - .5);
   const act1 = () => pick(Z.low.concat(Z.high)), tall = () => pick(Z.tall);
   const one = () => { const q = Math.random(); if(Z.roll.length && q < .12 + lv * .2) return pick(Z.roll); if(q < .36 + lv * .12) return tall(); return act1(); };
+  /* ikan melompat di atas jembatan: yang di darat aman, yang ikut lompat kena. Diberi jeda dulu supaya lompatan sebelumnya sudah selesai */
+  if(Z.ikan && Math.random() < Z.ikan){ const e = S.speed * .8, dd = d + e, l = lanes[2]; addOb("ikan", dd, 1); if(Math.random() < .5) lanes.slice(0, 2).forEach(q => addOb(pick(Z.low.concat(Z.tall.filter(t => !OB[t].vel))), dd, q)); for(let i = -2; i <= 2; i++) addPick("bibit", dd + i * 2.2, l, .9); return e; }
   let free = [], ext = 0;
   const pFull = .12 + lv * .1, pTight = pFull + .1 + lv * .1, pThree = pTight + .12 + lv * .12, pCombo = pThree + (zi >= 3 ? .06 + lv * .1 : 0);
   if(d > 130 && r < pFull * warm) addOb(pick(Z.full), d, 0);
@@ -735,17 +780,17 @@ function spawnRow(d){
 function spawn(){
   if(!S.fin) while(S.nextRow < S.dist + 150){ const lv = zoneIdx(S.nextRow) / (ZN - 1), ext = spawnRow(S.nextRow); S.nextRow += ext + Math.max(13, rowGap(lv, S.speed)); }
   while(S.nextProp < S.dist + 172){ const d = S.nextProp, Z = ZONES[zoneIdx(Math.max(0, d))]; S.nextProp += rnd(8, 13); if(S.fin && d > S.fin.at - 14) continue;
-    [-1, 1].forEach(side => { if(Math.random() < .14) return; const type = pick(Z.props), m = take(type); const off = (m.userData.off || 8) + rnd(0, 2); m.position.x = side * off; m.rotation.y = side < 0 ? Math.PI : 0; if(type === "sign") m.rotation.y = 0; props.push({m, d: d + rnd(-1.5, 1.5)}); }); }
-  while(S.nextDeco < S.dist + 110){ const m = take("deco_" + ZONES[zoneIdx(Math.max(0, S.nextDeco))].deco); if(Math.random() < .5) m.rotation.y = Math.PI; props.push({m, d:S.nextDeco}); S.nextDeco += 10; }
+    [-1, 1].forEach(side => { if(Math.random() < .14 || d < (S.sisi[side] || -1e9)) return; const type = pick(Z.props), m = take(type), len = m.userData.len || 0; const off = (m.userData.off || 8) + rnd(0, 2); m.position.x = side * off; m.position.y = m.userData.y || 0; if(len) S.sisi[side] = d + len + 3; m.rotation.y = side < 0 ? Math.PI : 0; if(type === "sign") m.rotation.y = 0; props.push({m, d: len ? d + len / 2 : d + rnd(-1.5, 1.5), h:len / 2}); }); }
+  while(S.nextDeco < S.dist + 110){ const q0 = ZONES[zoneIdx(Math.max(0, S.nextDeco))], q1 = ZONES[zoneIdx(S.nextDeco - 5)]; if(q1.laut && !q0.laut){ S.nextDeco += 10; continue; } const m = take("deco_" + ZONES[zoneIdx(Math.max(0, S.nextDeco))].deco); if(Math.random() < .5) m.rotation.y = Math.PI; props.push({m, d:S.nextDeco}); S.nextDeco += 10; }
 }
 /* zona berikutnya dibuka begitu skor kelipatan 5.000 tercapai; gerbangnya muncul di depan */
 function plan(){
   const want = Math.min(ZN - 1, Math.floor(S.score / ZONE_PTS));
   if(S.fin || S.plan >= want) return;
-  S.plan++; const at = Math.ceil((Math.max(S.nextRow, S.dist + 172) + 2) / TL) * TL;
+  S.plan++; const at = Math.ceil((Math.max(S.nextRow, S.dist + 172, ZONES[S.plan].laut || ZONES[S.plan - 1].laut ? S.nextProp + 9 : 0, S.sisi[1] || 0, S.sisi[-1] || 0) + 2) / TL) * TL;
   S.zs.push({i:S.plan, d:at}); if(S.zs.length > 4) S.zs.shift();
   props.push({m:gate(S.plan), d:at, own:true}); scene.add(props[props.length - 1].m);
-  S.nextRow = at + 18; S.nextProp = Math.max(S.nextProp, at + 6); tiles.forEach(paintTile);
+  S.nextRow = at + 18; S.nextProp = Math.max(S.nextProp, at + (ZONES[S.plan - 1].laut ? 13 : 6)); tiles.forEach(paintTile);
 }
 /* ---------- input ---------- */
 function act(a){
@@ -885,13 +930,16 @@ function hud(){
 }
 
 /* ---------- logika ---------- */
+const IKAN_T = 1.25;
+/* lintasan ikan: tepat di atas pemain saat barisnya sampai */
+function posIkan(o, lewat){ const tau = Math.max(-1.3, Math.min(1.02, ((o.d - S.dist) / Math.max(8, S.speed) - lewat) / IKAN_T * (o.d - S.dist - lewat * 20 < 0 ? 2.6 : 1))), a = Math.abs(tau), k = 1 - Math.min(1, a) ** 2; return {x:P.x * k - o.dir * tau * 9.5, y:2.85 - 5 * a * a * a, r:Math.atan2(15 * tau * a, 9.5)}; }
 function speedAt(t, z){ return Math.min(13 + t * .11, 27 + z); }
 function step(dt){
   S.t += dt;
   if(S.fin){ stepFinish(dt); return; }
   S.speed = speedAt(S.t, S.zone); S.dist += S.speed * dt;
   P.x += (LANE[P.lane] - P.x) * Math.min(1, dt * (15 + S.speed * .12));
-  if(P.y > 0 || P.vy > 0){ P.vy -= GRAV * dt; P.y += P.vy * dt; if(P.y <= 0){ P.y = 0; P.vy = 0; P.dj = false; puff(5, P.x, .08, .1, ZONES[S.zone].road, 1.2, 1.2, .4, 3, 1); if(P.qs){ P.qs = false; P.slide = .72; sfx("slide"); } } }
+  if(P.y > 0 || P.vy > 0){ P.vy -= GRAV * dt; P.y += P.vy * dt; if(P.y <= 0){ P.y = 0; P.vy = 0; P.dj = false; puff(5, P.x, .08, .1, ZONES[S.zone].road, 1.2, 1.2, .4, 3, 1); sfx("darat"); if(P.qs){ P.qs = false; P.slide = .72; sfx("slide"); } } }
   if(P.slide > 0) P.slide -= dt;
   for(const k in S.pow) if(S.pow[k] > 0){ S.pow[k] -= dt; if(S.pow[k] <= 0){ S.pow[k] = 0; if(k === "shield") S.apd = {}; toast(POWN[k] + " habis"); sfx("down"); } }
   const z = zoneIdx(S.dist); if(z !== S.zone){ S.zone = z; S.zb += 100; setZoneLook(z); zoneToast(z); sfx("zone"); }
@@ -901,7 +949,9 @@ function step(dt){
     if(o.dead){ o.fy -= 30 * dt; o.m.position.y += o.fy * dt; o.m.position.x += o.fx * dt; o.d += (S.speed + 6) * dt; o.m.rotation.x += 7 * dt; o.m.rotation.z += 5 * dt; if(o.m.position.y < -6){ give(o.m); obs.splice(i, 1); } continue; }
     if(o.sp.vel){ o.d -= o.sp.vel * dt; if(o.m.userData.spin) o.m.userData.spin.rotation.x += (S.speed + o.sp.vel) / o.sp.r * dt * .6; }
     const dz = o.d - S.dist;
+    if(o.sp.ikan){ if(!o.go && dz < S.speed * IKAN_T){ o.go = 1; o.dir = Math.random() < .5 ? 1 : -1; const q = posIkan(o, 0); puff(16, q.x, AIR + .3, -dz, [0xffffff, 0xbfeaf5], 1.6, 6, .8, 9, 1); sfx("ikan"); if(S.nIkan < 2 && !$("zone").classList.contains("show") && ++S.nIkan) toast("🐟 Ikan lompat! Jangan ikut lompat"); } o.x = P.x; }
     if(o.vx && dz < 60){ o.x += o.vx * dt; if(Math.abs(o.x) > 2.9){ o.x = Math.sign(o.x) * 2.9; o.vx = -o.vx; o.m.rotation.y = o.vx < 0 ? Math.PI : 0; } o.m.position.x = o.x; }
+    const bz = o.bz || 0; if(!bz && dz < S.speed * (o.sp.vel ? 1.5 : .8) && dz > 0 && BUNYI[o.type] && !o.dead){ o.bz = 1; if(Math.random() < .75) sfx(BUNYI[o.type], o.x === null ? 0 : o.x / 4); }
     if(dz < -14){ give(o.m); obs.splice(i, 1); continue; }
     if(Math.abs(dz) < o.sp.len / 2 + .28 && (o.x === null || Math.abs(o.x - P.x) < 1.0) && pb < o.sp.y1 - .1 && pt > o.sp.y0 + .05){
       if(S.pow.shield > 0){ if(o.type === "lubang") continue; o.dead = true; o.fy = 9; o.fx = (o.x === null ? rnd(-3, 3) : (o.x - P.x) * 4 + rnd(-4, 4)); sfx("smash"); puff(16, P.x, 1, -.8, [0xffd36b, 0xffffff, 0xff8a3d], 4, 4, .6, 9, 0); }
@@ -919,7 +969,7 @@ function step(dt){
   if(S.score >= FINISH) startFinish(); else plan();
 }
 function tidy(){
-  for(let i = props.length - 1; i >= 0; i--) if(props[i].d < S.dist - 22){ drop(props[i]); props.splice(i, 1); }
+  for(let i = props.length - 1; i >= 0; i--) if(props[i].d + (props[i].h || 0) < S.dist - 22){ drop(props[i]); props.splice(i, 1); }
   tiles.forEach(t => { if(t.userData.d + TL < S.dist - 12){ t.userData.d += NT * TL; paintTile(t); } });
 }
 /* ---------- tamat ---------- */
@@ -957,7 +1007,7 @@ function collect(type){
   if(n === 3){ S.pow.shield = POW_T; toast("🛡️ APD lengkap! Kebal 30 detik"); sfx("shield"); }
   else { toast({helm:"⛑️ Helm", rompi:"🦺 Rompi", sepatu:"🥾 Sepatu safety"}[type] + " didapat (" + n + "/3)"); sfx("power"); }
 }
-function die(type){ S.cause = type; S.m = S.score - S.bibit * 10 - S.zb - S.base; mode = "dead"; deadT = 0; record(); musicOn(false); sfx("hit"); puff(18, P.x, .8, -.5, [0xffffff, 0xffb27a], 3, 3, .6, 6, 0); try{ navigator.vibrate && navigator.vibrate(120); }catch(e){} }
+function die(type){ S.cause = type; S.m = S.score - S.bibit * 10 - S.zb - S.base; mode = "dead"; deadT = 0; record(); musicOn(false); sfx(type === "ikan" ? "hitikan" : "hit"); puff(18, P.x, .8, -.5, [0xffffff, 0xffb27a], 3, 3, .6, 6, 0); try{ navigator.vibrate && navigator.vibrate(120); }catch(e){} }
 function showOver(){
   mode = "over"; const c = CAUSE[S.cause] || CAUSE.barikade, rec = !S.test && S.score > best;
   if(rec){ best = S.score; save("h3d-best", best); }
@@ -1060,6 +1110,9 @@ async function showBoard(){
 
 /* ---------- animasi & kamera ---------- */
 const camPos = new THREE.Vector3(0, 4, 7), camLook = new THREE.Vector3(0, 1.4, -8), tmpV = new THREE.Vector3(), tmpL = new THREE.Vector3();
+/* burung camar di pelabuhan */
+const gulls = [0, 1, 2, 3, 4, 5].map(i => { const g = new THREE.Group(); B(g, .22, .2, .7, 0xffffff, 0, 0, 0); B(g, .1, .08, .2, 0xffb020, 0, 0, -.44); const w = [-1, 1].map(s => { const q = new THREE.Group(); q.position.x = s * .1; B(q, .8, .05, .3, 0xf4f6f8, s * .4, 0, 0); B(q, .3, .05, .24, 0x4a4f55, s * .9, 0, .04); g.add(q); return q; }); bake(g); g.traverse(m => { m.castShadow = false; }); g.visible = false; scene.add(g); return {g, w, i}; });
+function camar(t){ const on = !!ZONES[S.zone].laut; gulls.forEach(q => { q.g.visible = on; if(!on) return; const a = t * .35 + q.i * 1.05; q.g.position.set(Math.sin(a) * (8 + q.i * 1.5), 6.5 + q.i * .6 + Math.sin(t + q.i) * .5, -26 - q.i * 5 + Math.cos(a) * 9); q.g.rotation.y = -a - Math.PI / 2; q.w.forEach((w, k) => { w.rotation.z = (k ? 1 : -1) * Math.sin(t * 7 + q.i * 2) * .5; }); }); }
 let dustT = 0, ambT = 0, shake = 0;
 function animate(dt){
   const m = PM, menu = mode === "home" || mode === "custom" || mode === "board", portrait = window.innerWidth < window.innerHeight;
@@ -1072,7 +1125,7 @@ function animate(dt){
     camPos.lerp(tmpV, .1);
   } else {
     const run = mode === "play" && S.speed > .1;
-    if(run) P.ph += dt * Math.min(21, S.speed * .72);
+    if(run){ const a = Math.floor(P.ph / Math.PI); P.ph += dt * Math.min(21, S.speed * .72); if(Math.floor(P.ph / Math.PI) !== a && P.y <= .02 && P.slide <= 0) sfx("langkah"); }
     const fin = S.fin, stop = fin && S.speed === 0, air = P.y > .02 && !fin, sl = P.slide > 0 && !air, s = Math.sin(P.ph);
     m.g.position.set(P.x, P.y, 0);
     let rx = 0, ry = (LANE[P.lane] - P.x) * -.18, hy = .86 + Math.abs(Math.cos(P.ph)) * .06, lean = .12; m.armL.rotation.z = m.armR.rotation.z = 0; m.head.rotation.x = .08;
@@ -1098,37 +1151,140 @@ function animate(dt){
   stepParts(dt, mode === "play" ? S.speed : 0);
   const D = S.dist, t = menuT;
   tiles.forEach(o => { o.position.z = -(o.userData.d - D); });
-  props.forEach(o => { o.m.position.z = -(o.d - D); });
-  obs.forEach(o => { o.m.position.z = -(o.d - D); if(o.vx && !o.dead) o.m.position.y = Math.abs(Math.sin(t * 9 + o.d)) * .05; });
+  props.forEach(o => { o.m.position.z = -(o.d - D); const u = o.m.userData; if(u && u.apung){ o.m.position.y = u.y + Math.sin(t * 1.1 + o.d) * u.apung; o.m.rotation.z = Math.sin(t * .9 + o.d) * u.apung * .12; } }); uT.value = t; camar(t);
+  obs.forEach(o => { o.m.position.z = -(o.d - D); if(o.sp.ikan && !o.dead){ o.m.visible = !!o.go; if(o.go){ const q = posIkan(o, mode === "dead" || mode === "over" ? deadT : 0); o.m.position.x = q.x; o.m.position.y = q.y; o.m.rotation.set(0, o.dir > 0 ? 0 : Math.PI, q.r + Math.sin(t * 22) * .05); } } if(o.vx && !o.dead) o.m.position.y = Math.abs(Math.sin(t * 9 + o.d)) * .05; });
   picks.forEach(o => { o.m.position.set(o.x, o.y + Math.sin(t * 4 + o.d) * .08, -(o.d - D)); const s = o.m.userData.spin; if(s) s.rotation.y = t * 3 + o.d; const h = o.m.userData.halo; if(h){ h.rotation.y = -t * 2; h.scale.setScalar(1 + Math.sin(t * 6) * .08); } });
 }
 
-/* ---------- audio ---------- */
-let AC = null, master = null, musicPlaying = false, nextNote = 0, stepN = 0;
-function audioInit(){ if(AC){ if(AC.state === "suspended") AC.resume().catch(() => {}); return; } try{ const A = window.AudioContext || window.webkitAudioContext; AC = new A(); master = AC.createGain(); master.gain.value = muted ? 0 : .5; master.connect(AC.destination); }catch(e){ AC = null; } }
-function tone(f, t0, dur, type, vol, f2){ if(!AC) return; const o = AC.createOscillator(), g = AC.createGain(); o.type = type || "square"; o.frequency.setValueAtTime(f, t0); if(f2) o.frequency.exponentialRampToValueAtTime(f2, t0 + dur); g.gain.setValueAtTime(vol || .12, t0); g.gain.exponentialRampToValueAtTime(.0008, t0 + dur); o.connect(g); g.connect(master); o.start(t0); o.stop(t0 + dur + .02); }
-function noise(t0, dur, vol, hp){ if(!AC) return; const n = Math.floor(AC.sampleRate * dur), buf = AC.createBuffer(1, n, AC.sampleRate), d = buf.getChannelData(0); for(let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n); const s = AC.createBufferSource(); s.buffer = buf; const g = AC.createGain(); g.gain.value = vol; const f = AC.createBiquadFilter(); f.type = hp ? "highpass" : "lowpass"; f.frequency.value = hp || 900; s.connect(f); f.connect(g); g.connect(master); s.start(t0); }
-function sfx(k){ if(!AC) return; const t = AC.currentTime;
-  if(k === "jump") tone(330, t, .16, "square", .09, 660);
-  else if(k === "jump2") { tone(520, t, .14, "square", .09, 1040); tone(780, t + .06, .12, "triangle", .08, 1300); }
-  else if(k === "slide") noise(t, .22, .16, 1800);
-  else if(k === "swish") noise(t, .07, .07, 3000);
-  else if(k === "coin"){ tone(988, t, .06, "square", .06); tone(1319, t + .05, .1, "square", .06); }
-  else if(k === "power"){ [523, 659, 784].forEach((f, i) => tone(f, t + i * .06, .12, "triangle", .12)); }
-  else if(k === "shield"){ [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, t + i * .07, .18, "square", .09)); }
-  else if(k === "down") tone(440, t, .25, "triangle", .1, 180);
-  else if(k === "zone"){ tone(660, t, .1, "triangle", .12); tone(880, t + .1, .2, "triangle", .12); }
-  else if(k === "smash"){ noise(t, .25, .3); tone(140, t, .2, "sawtooth", .12, 50); }
-  else if(k === "hit"){ noise(t, .4, .4); tone(180, t, .45, "sawtooth", .18, 40); }
-  else if(k === "win"){ [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => { tone(f, t + i * .14, .3, "triangle", .14); tone(f / 2, t + i * .14, .3, "sine", .1); }); }
-  else if(k === "tick") tone(700, t, .03, "square", .04);
-}
-const BASS = [110, 110, 165, 110, 131, 131, 196, 131, 98, 98, 147, 98, 123, 123, 185, 147];
-const LEAD = [440, 0, 523, 659, 0, 523, 440, 0, 392, 0, 494, 587, 0, 494, 659, 587];
-function musicOn(v){ musicPlaying = v && !!AC; if(musicPlaying){ nextNote = AC.currentTime + .05; } }
-function music(){ if(!musicPlaying || !AC) return; const spb = 60 / (118 + Math.min(40, (S ? S.speed - 13 : 0) * 2.2)) / 2;
-  while(nextNote < AC.currentTime + .12){ const i = stepN % 16; tone(BASS[i], nextNote, spb * .9, "triangle", .13); if(LEAD[i]) tone(LEAD[i], nextNote, spb * .8, "square", .035); if(i % 2 === 1) noise(nextNote, .04, .05, 6000); if(i % 4 === 0) tone(90, nextNote, .1, "sine", .2, 40); stepN++; nextNote += spb; } }
+/* ---------- audio: semua bunyi dibuat langsung oleh browser, tanpa berkas suara ---------- */
+let AC = null, master = null, OUT = null, busSfx = null, busMus = null, busAmb = null, NB = null, musicPlaying = false, nextNote = 0, stepN = 0, temaKini = null, ambKini = null, nextAmb = 0;
+function rakit(ctx, vol){
+  AC = ctx; master = ctx.createGain(); master.gain.value = vol; const c = ctx.createDynamicsCompressor(); c.threshold.value = -14; c.ratio.value = 5; c.attack.value = .004; c.release.value = .16; master.connect(c); const ak = ctx.createGain(); ak.gain.value = .75; c.connect(ak); ak.connect(ctx.destination);
+  const g = v => { const q = ctx.createGain(); q.gain.value = v; q.connect(master); return q; }; busSfx = g(2.6); busMus = g(2.1); busAmb = g(0); OUT = busSfx;
+  const n = ctx.sampleRate * 2; NB = ctx.createBuffer(1, n, ctx.sampleRate); const d = NB.getChannelData(0); for(let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; }
+function audioInit(){ if(AC){ if(AC.state === "suspended") AC.resume().catch(() => {}); return; } try{ rakit(new (window.AudioContext || window.webkitAudioContext)(), muted ? 0 : .5); }catch(e){ AC = null; } }
+function keluar(pan){ if(!pan || !AC.createStereoPanner) return OUT; const p = AC.createStereoPanner(); p.pan.value = Math.max(-1, Math.min(1, pan)); p.connect(OUT); return p; }
+function tone(f, t0, dur, type, vol, f2, o2){ if(!AC) return; o2 = o2 || {}; const o = AC.createOscillator(), g = AC.createGain(), v = vol || .12, at = o2.at || .003; o.type = type || "square"; o.frequency.setValueAtTime(f, t0); if(f2) o.frequency.exponentialRampToValueAtTime(f2, t0 + dur); if(o2.det) o.detune.value = o2.det;
+  g.gain.setValueAtTime(.0001, t0); g.gain.linearRampToValueAtTime(v, t0 + at); if(o2.sus) g.gain.setValueAtTime(v, t0 + Math.max(at, dur * o2.sus)); g.gain.exponentialRampToValueAtTime(.0008, t0 + dur); let q = o; if(o2.lp){ const l = AC.createBiquadFilter(); l.type = "lowpass"; l.frequency.value = o2.lp; o.connect(l); q = l; }
+  if(o2.vib){ const l = AC.createOscillator(), a = AC.createGain(); l.frequency.value = o2.vr || 5.5; a.gain.value = f * o2.vib; l.connect(a); a.connect(o.frequency); l.start(t0); l.stop(t0 + dur + .02); } q.connect(g); g.connect(keluar(o2.pan)); o.start(t0); o.stop(t0 + dur + .02); }
+function noise(t0, dur, vol, hp, o2){ if(!AC) return; o2 = o2 || {}; const s = AC.createBufferSource(); s.buffer = NB; s.loop = true; const g = AC.createGain(), f = AC.createBiquadFilter(); f.type = o2.bp ? "bandpass" : hp ? "highpass" : "lowpass"; f.frequency.setValueAtTime(o2.bp || hp || o2.lp || 900, t0); if(o2.to) f.frequency.exponentialRampToValueAtTime(o2.to, t0 + dur); f.Q.value = o2.q || .7;
+  g.gain.setValueAtTime(o2.at ? .0001 : vol, t0); if(o2.at) g.gain.linearRampToValueAtTime(vol, t0 + o2.at); g.gain.exponentialRampToValueAtTime(.0008, t0 + dur); s.connect(f); f.connect(g); g.connect(keluar(o2.pan)); s.start(t0, Math.random() * 1.5); s.stop(t0 + dur + .02); }
+const hz = m => 440 * Math.pow(2, (m - 69) / 12);
 
+/* ----- jenis lantai menentukan suara langkah, lompat, mendarat, dan meluncur ----- */
+const LANTAI = {batu:"tanah", arang:"kerikil", laut:"dek", rumput:"tanah", tunas:"tanah", hutan:"daun", desa:"aspal"};
+function langkah(t, k, v){ if(k === "dek"){ tone(150, t, .07, "triangle", .1 * v, 95); noise(t, .03, .05 * v, 0, {bp:1500, q:2}); } else if(k === "kerikil"){ noise(t, .06, .1 * v, 0, {bp:2600, q:.8}); noise(t + .02, .04, .07 * v, 4200); } else if(k === "daun"){ noise(t, .09, .07 * v, 3200, {at:.02}); tone(85, t, .05, "sine", .1 * v, 55); } else if(k === "aspal"){ noise(t, .035, .08 * v, 0, {bp:1100, q:1.2}); tone(110, t, .04, "sine", .09 * v, 70); } else { noise(t, .06, .12 * v, 0, {lp:600}); tone(80, t, .06, "sine", .11 * v, 45); } }
+const BUNYI = {hd:"klakson", truk:"mundur", dozer:"mundur", forklift:"bip", ban:"gelinding", batu:"gelinding", pikap:"tintin", motor:"motor", gerobak:"tingting", sapi:"sapi", ayam:"ayam", demo:"demo", conveyor:"rantai", pohonjatuh:"kretek", dahan:"kretek", pipa:"desis", kontainer:"dentang"};
+const SFX = {
+  jump(t, l){ tone(330, t, .16, "square", .08, 660); if(l === "dek") tone(196, t, .12, "triangle", .1, 130); else if(l === "daun") noise(t, .14, .06, 3000); else if(l === "kerikil") noise(t, .08, .1, 2400); },
+  jump2(t){ tone(520, t, .14, "square", .08, 1040); tone(780, t + .06, .12, "triangle", .08, 1300); },
+  darat(t, l){ langkah(t, l, 1.9); }, langkah(t, l){ langkah(t, l, .8); },
+  slide(t, l){ noise(t, .26, .15, 0, {bp:{dek:2400, kerikil:3200, daun:3800, aspal:2000, tanah:1300}[l], to:{dek:900, kerikil:1500, daun:2200, aspal:800, tanah:500}[l], q:.9}); },
+  swish(t){ noise(t, .07, .06, 3000); },
+  coin(t){ const T = temaKini || TEMA.pit, r = T.root + 48 + (T.sk[2] === 4 ? 4 : 3); tone(hz(r), t, .06, "square", .05); tone(hz(T.root + 55), t + .05, .1, "square", .05); },
+  power(t){ [523, 659, 784].forEach((f, i) => tone(f, t + i * .06, .12, "triangle", .12)); },
+  shield(t){ [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, t + i * .07, .18, "square", .08)); },
+  down(t){ tone(440, t, .25, "triangle", .1, 180); },
+  zone(t){ tone(660, t, .1, "triangle", .12); tone(880, t + .1, .2, "triangle", .12); const k = AMB[ZONES[S.zone].amb], s = k && k.masuk; if(s) BUNYIAMB[s](t + .25, 1.5, 0); },
+  smash(t, l){ noise(t, .25, .28); tone(140, t, .2, "sawtooth", .11, 50); if(l === "dek") tone(520, t, .3, "triangle", .06, 480); },
+  hit(t){ noise(t, .4, .36); tone(180, t, .45, "sawtooth", .16, 40); },
+  hitikan(t){ [0, .09, .17].forEach((q, i) => { noise(t + q, .08, .3 - i * .07, 0, {bp:900 - i * 150, q:1.4}); tone(300 - i * 60, t + q, .1, "sine", .2, 90); }); noise(t + .35, .7, .24, 0, {bp:1400, to:350, q:.6, at:.03}); tone(180, t, .4, "sawtooth", .1, 45); },
+  ikan(t){ noise(t, .5, .26, 0, {bp:900, to:2600, q:.6, at:.03}); tone(260, t, .16, "sine", .16, 760); tone(420, t + .1, .5, "sine", .06, 900, {vib:.05, vr:9}); },
+  tick(t){ tone(700, t, .03, "square", .04); },
+  win(t){ [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => { tone(f, t + i * .14, .3, "triangle", .14); tone(f / 2, t + i * .14, .3, "sine", .1); }); },
+  /* rintangan yang mendekat */
+  klakson(t, l, p){ [0, .3].forEach(q => [233, 294, 349].forEach(f => tone(f, t + q, q ? .45 : .2, "sawtooth", .045, 0, {lp:1300, sus:.8, pan:p, at:.02}))); },
+  mundur(t, l, p){ [0, .32, .64].forEach(q => tone(1150, t + q, .16, "square", .022, 0, {lp:2400, sus:.85, pan:p})); },
+  bip(t, l, p){ [0, .16, .32, .48].forEach(q => tone(1480, t + q, .08, "square", .025, 0, {lp:3000, sus:.8, pan:p})); },
+  tintin(t, l, p){ [0, .17].forEach(q => [440, 554].forEach(f => tone(f, t + q, .12, "square", .03, 0, {lp:2200, sus:.85, pan:p}))); },
+  motor(t, l, p){ tone(74, t, .9, "sawtooth", .08, 150, {lp:700, vib:.05, vr:28, pan:p, at:.1}); }, tingting(t, l, p){ [0, .13, .26].forEach(q => tone(1760, t + q, .16, "triangle", .05, 0, {pan:p})); },
+  gelinding(t, l, p){ for(let i = 0; i < 6; i++){ tone(95 - i * 3, t + i * .11, .1, "sine", .13, 50, {pan:p}); noise(t + i * .11, .07, .07, 0, {lp:500, pan:p}); } },
+  sapi(t, l, p){ tone(150, t, .75, "sawtooth", .08, 112, {lp:620, vib:.02, sus:.6, at:.1, pan:p}); }, ayam(t, l, p){ [0, .12, .24, .4].forEach((q, i) => tone(i === 3 ? 900 : 620, t + q, i === 3 ? .22 : .06, "sawtooth", .035, i === 3 ? 620 : 480, {lp:2600, pan:p})); },
+  demo(t){ for(let i = 0; i < 5; i++) tone(rnd(170, 300), t + rnd(0, .3), .5, "sawtooth", .025, rnd(150, 260), {lp:900, sus:.6, at:.08, pan:rnd(-.7, .7)}); }, rantai(t){ for(let i = 0; i < 6; i++) noise(t + i * .09, .04, .06, 0, {bp:i % 2 ? 2900 : 2100, q:6}); },
+  kretek(t, l, p){ [0, .06, .1, .19, .23].forEach(q => noise(t + q, .03, .12, 0, {bp:rnd(900, 1900), q:3, pan:p})); }, desis(t){ noise(t, .5, .05, 4500, {at:.08}); }, dentang(t, l, p){ [310, 517, 843].forEach((f, i) => tone(f, t, .5 - i * .1, "triangle", .04, 0, {pan:p})); }
+};
+const bunyiT = {};
+function sfx(k, pan){ if(!AC || !SFX[k]) return; const t = AC.currentTime; if(t - (bunyiT[k] || -9) < (Object.values(BUNYI).includes(k) ? .9 : .015)) return; bunyiT[k] = t; OUT = busSfx; SFX[k](t, LANTAI[ZONES[S ? S.zone : 0].deco] || "tanah", pan || 0); }
+
+/* ----- suasana: dengung/angin/ombak yang terus berjalan + bunyi acak khas tempatnya ----- */
+const BUNYIAMB = {
+  camar(t, v, p){ const n = 2 + Math.floor(Math.random() * 3); for(let i = 0; i < n; i++) tone(rnd(1250, 1450), t + i * .26, .22, "sawtooth", .022 * v, 820, {lp:3200, at:.03, pan:p}); },
+  peluit(t, v, p){ [87, 110, 131].forEach(f => tone(f, t, 1.9, "sawtooth", .05 * v, 0, {lp:520, sus:.75, at:.18, pan:p})); }, lonceng(t, v, p){ [0, .5].forEach(q => [1046, 2217].forEach((f, i) => tone(f, t + q, 1.1, "sine", (i ? .012 : .03) * v, 0, {pan:p}))); }, kecipak(t, v, p){ noise(t, .5, .07 * v, 0, {bp:700, to:1500, q:.8, at:.1, pan:p}); },
+  alat(t, v, p){ tone(62, t, 1.6, "sawtooth", .06 * v, 82, {lp:260, sus:.5, at:.3, pan:p}); noise(t + .5, .4, .04 * v, 0, {lp:400, at:.1, pan:p}); }, bipjauh(t, v, p){ for(let i = 0; i < 4; i++) tone(1080, t + i * .5, .22, "square", .008 * v, 0, {lp:1500, sus:.8, pan:p}); }, denting(t, v, p){ [1240, 1873, 2630].forEach((f, i) => tone(f * rnd(.95, 1.05), t, .7 - i * .15, "sine", .018 * v, 0, {pan:p})); }, runtuh(t, v, p){ noise(t, 1.1, .1 * v, 0, {bp:500, to:180, q:.6, at:.12, pan:p}); }, truklewat(t, v, p){ noise(t, 2.4, .1 * v, 0, {lp:300, at:.9, pan:p}); tone(55, t, 2.4, "sawtooth", .05 * v, 44, {lp:220, at:.9, pan:p}); },
+  burung(t, v, p){ const b = rnd(2300, 3400), n = 2 + Math.floor(Math.random() * 4); for(let i = 0; i < n; i++) tone(b * rnd(.94, 1.06), t + i * .13, .1, "sine", .024 * v, b * rnd(1.1, 1.35), {pan:p}); }, burung2(t, v, p){ [0, .24, .48].forEach((q, i) => tone([1760, 1480, 1976][i], t + q, .2, "sine", .024 * v, 0, {vib:.012, pan:p, at:.02})); }, kodok(t, v, p){ for(let i = 0; i < 3; i++) tone(190, t + i * .24, .15, "square", .03 * v, 150, {lp:700, vib:.18, vr:34, pan:p}); }, tetes(t, v, p){ tone(900, t, .09, "sine", .05 * v, 1700, {pan:p}); }, tonggeret(t, v, p){ tone(4300, t, 1.8, "sawtooth", .006 * v, 0, {vib:.03, vr:42, at:.4, sus:.7, pan:p}); }, monyet(t, v, p){ for(let i = 0; i < 4; i++) tone(480 + i * 60, t + i * .19, .15, "triangle", .035 * v, 700 + i * 60, {pan:p}); }, jangkrik(t, v, p){ for(let i = 0; i < 5; i++) tone(4600, t + i * .07, .045, "sine", .012 * v, 0, {pan:p}); }, tokek(t, v, p){ for(let i = 0; i < 3; i++){ tone(520, t + i * .62, .1, "square", .022 * v, 400, {lp:1500, pan:p}); tone(330, t + i * .62 + .16, .2, "square", .024 * v, 250, {lp:1200, pan:p}); } },
+  kokok(t, v, p){ [[620, .14], [760, .14], [930, .2], [820, .6]].reduce((q, a) => { tone(a[0], q, a[1], "sawtooth", .022 * v, a[1] > .5 ? 480 : a[0] * 1.06, {lp:2400, sus:.6, pan:p}); return q + a[1]; }, t); }, sapi(t, v, p){ tone(140, t, .8, "sawtooth", .04 * v, 108, {lp:520, sus:.6, at:.12, pan:p}); }, ramai(t, v, p){ for(let i = 0; i < 4; i++) tone(rnd(180, 330), t + i * rnd(.1, .2), .16, "sawtooth", .02 * v, rnd(160, 300), {lp:1000, at:.03, pan:p}); }, bel(t, v, p){ for(let i = 0; i < 8; i++) tone(1568, t + i * .07, .1, "triangle", .02 * v, 0, {pan:p}); }, anak(t, v, p){ for(let i = 0; i < 4; i++) tone(rnd(520, 760), t + i * .17, .14, "triangle", .022 * v, rnd(600, 900), {pan:p}); }, sepeda(t, v, p){ [0, .15].forEach(q => tone(2350, t + q, .3, "sine", .024 * v, 0, {pan:p})); }
+};
+/* n:[jenis filter, frekuensi, volume, laju ayun, dalam ayun]; h:[frekuensi dengung, volume]; ev:[bunyi, jeda minimum, jeda maksimum] */
+const AMB = {
+  pit:{n:[["lowpass", 340, .1, .11, .5]], h:[52, .028], ev:[["alat", 4, 8], ["bipjauh", 9, 15], ["runtuh", 8, 16]], masuk:"alat"},
+  jalan:{n:[["bandpass", 620, .055, .16, .7]], ev:[["truklewat", 5, 10], ["bipjauh", 12, 20]], masuk:"truklewat"},
+  stok:{n:[["bandpass", 950, .035, 7, .7], ["lowpass", 220, .1, .1, .2]], h:[98, .022], ev:[["denting", 2, 5], ["runtuh", 5, 10], ["alat", 9, 15]], masuk:"runtuh"},
+  laut:{n:[["bandpass", 480, .13, .13, .85], ["highpass", 3200, .02, .19, .9]], ev:[["camar", 2.5, 6], ["kecipak", 2, 5], ["peluit", 14, 24], ["lonceng", 8, 15]], masuk:"peluit"},
+  kolam:{n:[["bandpass", 1150, .045, .3, .35], ["lowpass", 260, .05, .08, .3]], ev:[["tetes", .8, 2.4], ["kodok", 4, 9], ["burung", 7, 13]], masuk:"kodok"},
+  tanam:{n:[["bandpass", 520, .05, .12, .7]], ev:[["burung", 4, 8], ["alat", 14, 22]], masuk:"burung"},
+  muda:{n:[["bandpass", 760, .045, .14, .7]], ev:[["burung", 2.5, 6], ["burung2", 5, 10]], masuk:"burung2"},
+  hutan:{n:[["highpass", 2600, .016, .17, .6], ["bandpass", 420, .04, .1, .6]], ev:[["burung", 1.8, 4], ["burung2", 4, 8], ["tonggeret", 5, 9], ["monyet", 11, 19]], masuk:"monyet"},
+  mukim:{n:[["bandpass", 600, .025, .12, .6]], ev:[["kokok", 8, 15], ["burung", 4, 9], ["sepeda", 9, 16], ["ramai", 7, 14]], masuk:"kokok"},
+  sawah:{n:[["bandpass", 900, .04, .15, .75]], ev:[["kodok", 4, 8], ["burung2", 5, 10], ["sapi", 9, 16]], masuk:"sapi"},
+  pasar:{n:[["bandpass", 420, .055, .5, .35]], ev:[["ramai", .8, 2.2], ["sepeda", 7, 13]], masuk:"ramai"},
+  sekolah:{n:[["bandpass", 600, .022, .12, .5]], ev:[["anak", 1.8, 4.5], ["bel", 14, 24], ["burung", 5, 10]], masuk:"bel"},
+  malam:{n:[["highpass", 4000, .009, .2, .5]], ev:[["jangkrik", .5, 1.3], ["tokek", 10, 18], ["kodok", 6, 12]], masuk:"tokek"},
+  fajar:{n:[["bandpass", 560, .03, .1, .6]], ev:[["kokok", 5, 9], ["burung", 2, 5]], masuk:"kokok"}
+};
+function mulaiAmb(k, t){ const A = AMB[k], g = AC.createGain(), mati = []; g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(1, t + 1.8); g.connect(busAmb);
+  A.n.forEach(a => { const s = AC.createBufferSource(), f = AC.createBiquadFilter(), v = AC.createGain(), l = AC.createOscillator(), d = AC.createGain(); s.buffer = NB; s.loop = true; f.type = a[0]; f.frequency.value = a[1]; f.Q.value = .6; v.gain.value = a[2]; l.frequency.value = a[3]; d.gain.value = a[2] * a[4]; l.connect(d); d.connect(v.gain); s.connect(f); f.connect(v); v.connect(g); s.start(t, Math.random()); l.start(t); mati.push(s, l); });
+  if(A.h){ const o = AC.createOscillator(), l = AC.createBiquadFilter(), v = AC.createGain(); o.type = "sawtooth"; o.frequency.value = A.h[0]; l.type = "lowpass"; l.frequency.value = 260; v.gain.value = A.h[1]; o.connect(l); l.connect(v); v.connect(g); o.start(t); mati.push(o); }
+  return {k, g, mati, ev:A.ev.map(e => t + rnd(.6, e[2] * .6))}; }
+function stopAmb(a, t){ a.g.gain.cancelScheduledValues(t); a.g.gain.setTargetAtTime(0, t, .5); a.mati.forEach(s => s.stop(t + 3)); }
+
+/* ----- musik: tiap lingkungan punya tangga nada, alat musik, irama, dan melodi sendiri ----- */
+const MAY = [0, 2, 4, 5, 7, 9, 11], MIN = [0, 2, 3, 5, 7, 8, 10], DOR = [0, 2, 3, 5, 7, 9, 10], MIX = [0, 2, 4, 5, 7, 9, 10], PEN = [0, 2, 4, 7, 9], PEL = [0, 1, 3, 7, 8];
+const ALAT = {
+  kotak(f, t, d, v){ tone(f, t, d, "square", v * .5, 0, {lp:2600}); }, gergaji(f, t, d, v){ tone(f, t, d, "sawtooth", v * .55, 0, {lp:1700, det:-6}); tone(f, t, d, "sawtooth", v * .55, 0, {lp:1700, det:7}); },
+  akordeon(f, t, d, v){ [-9, 8].forEach(q => tone(f, t, d * 1.1, "sawtooth", v * .5, 0, {lp:2100, det:q, at:.03, sus:.7})); tone(f * 2, t, d, "square", v * .12, 0, {lp:2600, at:.03, sus:.6}); },
+  marimba(f, t, d, v){ tone(f, t, .34, "sine", v * 1.25); tone(f * 3.93, t, .07, "sine", v * .4); }, petik(f, t, d, v){ tone(f, t, Math.max(.3, d * 1.4), "triangle", v); tone(f * 2, t, .12, "sawtooth", v * .22, 0, {lp:3200}); },
+  suling(f, t, d, v){ tone(f, t, d * 1.25, "sine", v * 1.15, 0, {vib:.008, at:.045, sus:.7}); tone(f * 2, t, d, "sine", v * .18, 0, {at:.05}); noise(t, .08, v * .16, 0, {bp:Math.min(6000, f * 2.2), q:3, at:.02}); },
+  bilah(f, t, d, v){ tone(f, t, .9, "sine", v * 1.05); tone(f * 2.76, t, .45, "sine", v * .26); tone(f * 1.006, t, .8, "sine", v * .45); }, kotakmusik(f, t, d, v){ tone(f * 2, t, .8, "sine", v * .85); tone(f * 4, t, .3, "sine", v * .25); }, organ(f, t, d, v){ [1, 2, 3].forEach((h, i) => tone(f * h, t, d * 1.1, "sine", v * [.7, .4, .2][i], 0, {at:.02, sus:.8})); }
+};
+const PUKUL = {
+  k(t, v){ tone(125, t, .15, "sine", .3 * v, 42); }, s(t, v){ noise(t, .13, .13 * v, 1500); tone(200, t, .08, "triangle", .1 * v, 130); }, h(t, v){ noise(t, .035, .045 * v, 7000); }, o(t, v){ noise(t, .13, .035 * v, 6000); }, m(t, v){ [780, 1170, 1931].forEach(f => tone(f, t, .12, "square", .018 * v, 0, {lp:4000})); }, d(t, v){ tone(230, t, .13, "sine", .2 * v, 150); }, t(t, v){ tone(420, t, .07, "sine", .16 * v, 330); }, w(t, v){ tone(1150, t, .04, "triangle", .11 * v); }, c(t, v){ [0, .011, .022].forEach(q => noise(t + q, .06, .07 * v, 0, {bp:1700, q:1.2})); }, a(t, v){ noise(t, .05, .055 * v, 5000, {at:.015}); }, g(t, v){ tone(98, t, 1.3, "sine", .17 * v); tone(147, t, .9, "sine", .07 * v); }
+};
+/* p = ketukan per birama; akor per birama; l = melodi (angka = derajat tangga nada, . = diam); huruf di dr = pukulan */
+const TEMA = {
+  pit:{bpm:122, root:45, sk:MIN, p:8, ak:[0, 0, 5, 6], bs:"0.0.0.40", al:"kotak", ok:24, v:.07, l:["7 . 9 11 . 9 7 .", "4 . 7 8 . 7 4 .", "9 . 7 5 . 7 9 .", "8 . 10 8 . 6 8 ."], dr:["k..kk...", "....s...", "hhhhhhhh"]},
+  jalan:{bpm:132, root:40, sk:MIX, p:8, ak:[0, 6, 3, 0], bs:"00400040", al:"gergaji", ok:24, v:.055, l:["4 . 4 7 . 9 7 .", "6 . 4 6 . 8 . .", "5 . 7 5 . 3 5 .", "7 9 7 4 . 2 0 ."], dr:["k...k.k.", "..s...s.", "h.hoh.ho"]},
+  stok:{bpm:112, root:38, sk:DOR, p:8, ak:[0, 0, 3, 6], bs:"0.00.0.0", al:"organ", ok:24, v:.06, l:["0 . . 2 . . 4 .", "3 . 2 . 0 . . .", "5 . . 3 . . 7 .", "6 . 4 . 6 . 8 ."], dr:["k.k..k..", "....c...", "m..m..m."]},
+  laut:{bpm:176, root:43, sk:MAY, p:6, ak:[0, 3, 4, 0, 5, 3, 4, 0], bs:"0..4..", al:"akordeon", ok:24, v:.06, l:["4 . 4 7 . 8", "9 . 7 5 . 7", "8 . 6 4 . 6", "7 . . 4 . .", "9 . 9 11 . 9", "10 . 9 7 . 5", "4 5 6 8 . 6", "7 . . . . ."], ch:1, dr:["k.....", "...c..", "a.aa.a"]},
+  kolam:{bpm:104, root:41, sk:MAY, p:8, ak:[0, 4, 5, 3], bs:"0...4...", al:"marimba", ok:24, v:.1, l:["0 4 7 4 9 7 4 .", "1 4 8 4 6 4 1 .", "2 5 9 5 7 5 2 .", "3 5 7 5 10 9 7 ."], dr:["k...k...", "", "..a...a."]},
+  tanam:{bpm:112, root:43, sk:PEN, p:8, ak:[0, 3, 1, 0], bs:"0..0.0..", al:"petik", ok:24, v:.085, l:["2 . 3 5 . 3 2 .", "3 . 5 6 . 5 3 .", "1 . 3 4 . 3 1 .", "2 3 2 0 . . . ."], dr:["k..k....", "....w..w", "a.a.a.a."]},
+  muda:{bpm:120, root:48, sk:PEN, p:8, ak:[0, 1, 3, 0], bs:"0.0.2.0.", al:"suling", ok:19, v:.075, l:["5 . 7 8 7 . 5 .", "6 . . 8 . 6 5 .", "8 . 9 10 . 8 7 .", "5 . . . 3 . 5 ."], dr:["k...k...", "..w...w.", "a.aaa.aa"]},
+  hutan:{bpm:96, root:45, sk:PEN, p:8, ak:[0, 4, 3, 1], bs:"0....0..", al:"suling", ok:24, v:.08, l:["5 . . 4 . 2 . .", "4 . . 6 . 5 . .", "3 . 5 . 7 . . .", "6 . 4 . 2 . . ."], ch:2, dr:["d..t.d..", "...t...t", "a...a..."]},
+  mukim:{bpm:116, root:43, sk:PEL, p:8, ak:[0, 3, 0, 1], bs:"0...3...", al:"bilah", ok:24, v:.08, l:["5 3 . 5 6 . 5 3", "2 . 3 5 . 3 2 .", "5 6 8 . 6 5 . 3", "5 . 3 2 . 0 . ."], dr:["d.d..d.t", "..t...tt", "g......."]},
+  sawah:{bpm:100, root:46, sk:PEN, p:8, ak:[0, 3, 4, 0], bs:"0...0.2.", al:"petik", ok:24, v:.08, l:["5 . 4 3 . 2 3 .", "5 . 7 . 5 . . .", "6 . 5 4 . 3 4 .", "3 2 . 0 . . . ."], ch:2, dr:["d.....d.", "...t....", "a.a.a.a."]},
+  pasar:{bpm:138, root:45, sk:MIN, p:8, ak:[0, 3, 4, 0], bs:"0..3..4.", al:"akordeon", ok:24, v:.055, l:["7 7 8 9 . 8 7 .", "10 . 9 8 7 8 . .", "8 8 9 11 . 9 8 .", "7 . 4 . 7 . . ."], dr:["d..d..dt", "..t..t..", "a.aaa.aa"]},
+  sekolah:{bpm:128, root:48, sk:MAY, p:8, ak:[0, 5, 3, 4], bs:"0.4.0.4.", al:"kotakmusik", ok:12, v:.075, l:["7 . 9 . 11 9 7 .", "9 . 7 . 5 . 7 .", "10 . 9 . 7 5 3 .", "8 9 8 6 4 . . ."], dr:["k...k...", "..c...c.", "h.h.h.h."]},
+  fajar:{bpm:124, root:48, sk:MAY, p:8, ak:[0, 4, 5, 3], bs:"0.0.4.4.", al:"petik", ok:24, v:.085, l:["7 . 8 9 . 11 9 .", "8 . 6 8 . 11 . .", "9 . 11 12 . 11 9 .", "10 . 9 7 . 8 . ."], ch:1, dr:["k...k..k", "..s...s.", "h.hhh.hh"]}
+};
+/* malam: lagu desa yang sama dibuat lebih pelan, lembut, dan pakai kotak musik */
+["mukim", "pasar", "sekolah"].forEach(k => { TEMA[k + "M"] = Object.assign({}, TEMA[k], {bpm:TEMA[k].bpm * .78, al:k === "sekolah" ? "bilah" : "kotakmusik", ok:TEMA[k].ok - (k === "sekolah" ? 0 : 12), v:TEMA[k].v * .85, ch:2, dr:["d.......", "", "..a...a."]}); });
+Object.values(TEMA).forEach(T => { T.l = T.l.map(x => x.split(" ")); });
+["pit", "jalan", "stok", "laut", "kolam", "tanam", "muda", "hutan"].forEach((k, i) => { ZONES[i].bgm = ZONES[i].amb = k; });
+ZONES.slice(8, -1).forEach(z => { const k = Object.keys(DS).find(q => DS[q].props === z.props); z.bgm = z.night > .5 ? k + "M" : k; z.amb = z.night > .5 ? "malam" : k; }); ZONES[ZN - 1].bgm = ZONES[ZN - 1].amb = "fajar";
+const nada = (T, d) => T.root + T.sk[((d % T.sk.length) + T.sk.length) % T.sk.length] + 12 * Math.floor(d / T.sk.length);
+function ketuk(T, n, t, spb){ const L = T.l.length, i = n % T.p, bar = Math.floor(n / T.p), b = bar % L, ulang = Math.floor(bar / L) % 2, c = T.ak[b % T.ak.length], x = T.bs[i];
+  if(x !== "." && x !== undefined) tone(hz(nada(T, c + (+x)) - (nada(T, c + (+x)) > 52 ? 12 : 0)), t, spb * 1.5, "triangle", .15);
+  const q = T.l[b][i]; if(q !== ".") ALAT[T.al](hz(nada(T, +q) + T.ok), t, spb * 1.5, T.v); if(ulang && q !== "." && i % 2 === 0) ALAT[T.al](hz(nada(T, +q + 2) + T.ok), t, spb * 1.2, T.v * .4);
+  if(T.ch && i % (T.p === 6 ? 3 : 4) === (T.ch === 1 ? (T.p === 6 ? 1 : 2) : 0)) [0, 2, 4].forEach(k => tone(hz(nada(T, c + k) + 12), t, spb * (T.ch === 1 ? 1 : 3.6), T.ch === 1 ? "triangle" : "sine", T.ch === 1 ? .035 : .028, 0, {at:T.ch === 1 ? .005 : .08}));
+  T.dr.forEach((r, k) => { const p = r[i]; if(p && p !== ".") PUKUL[p](t, k === 2 && i % 2 ? .6 : 1); });
+  if(b === L - 1 && ulang && i >= T.p - 2 && T.dr[1]) PUKUL[T.dr[0][0] === "d" ? "t" : "s"](t, .7); }
+function musicOn(v){ musicPlaying = v && !!AC; if(!AC) return; const t = AC.currentTime; busAmb.gain.cancelScheduledValues(t); busAmb.gain.setTargetAtTime(v ? 3 : 0, t, v ? .3 : .15); if(v){ nextNote = t + .05; } else if(ambKini){ stopAmb(ambKini, t); ambKini = null; } }
+function jadwal(now, zi){ const Z = ZONES[zi], T2 = TEMA[Z.bgm]; if(!temaKini) temaKini = T2;
+  if(!ambKini || ambKini.k !== Z.amb){ if(ambKini) stopAmb(ambKini, now); ambKini = mulaiAmb(Z.amb, now); }
+  OUT = ambKini.g; ambKini.ev.forEach((e, i) => { if(e <= now){ const a = AMB[ambKini.k].ev[i]; BUNYIAMB[a[0]](now + .02, 1, rnd(-.8, .8)); ambKini.ev[i] = now + rnd(a[1], a[2]); } });
+  OUT = busMus; while(nextNote < now + .14){ if(temaKini !== T2 && stepN % temaKini.p === 0){ temaKini = T2; stepN = 0; } const T = temaKini, spb = 60 / (T.bpm * (1 + Math.min(.22, Math.max(0, (S ? S.speed - 13 : 0) * .0075)))) / 2; ketuk(T, stepN, nextNote, spb); stepN++; nextNote += spb; } OUT = busSfx; }
+function music(){ if(musicPlaying && AC) jadwal(AC.currentTime, S ? S.zone : 0); }
+/* untuk pengujian: merekam satu zona tanpa pengeras suara */
+async function renderAudio(zi, dtk, bagian){ const simpan = [AC, master, OUT, busSfx, busMus, busAmb, NB, nextNote, stepN, temaKini, ambKini]; const c = new OfflineAudioContext(2, 44100 * dtk, 44100); rakit(c, .5); busAmb.gain.value = bagian === "musik" ? 0 : 3; if(bagian === "amb") busMus.gain.value = 0; nextNote = .05; stepN = 0; temaKini = null; ambKini = null; if(SFX[bagian]){ S.zone = zi; SFX[bagian](.05, LANTAI[ZONES[zi].deco], 0); } else for(let t = 0; t < dtk; t += .05) jadwal(t, zi); const b = await c.startRendering(); [AC, master, OUT, busSfx, busMus, busAmb, NB, nextNote, stepN, temaKini, ambKini] = simpan; return b; }
 /* ---------- loop ---------- */
 let fpsN = 0, fpsT = 0, autoChecked = load("h3d-gfx", null) !== null, frozen = false;
 function frame(now){
@@ -1149,7 +1305,7 @@ if(PREVIEW){ const box = $("uji"); box.hidden = false; const sel = $("ujiSel"); 
 
 /* ---------- mulai ---------- */
 window.__h3d = () => ({mode, score:S.score, m:Math.floor(S.dist), t:S.t, zone:S.zone, bibit:S.bibit, speed:S.speed, lane:P.lane, y:P.y, slide:P.slide, apd:Object.keys(S.apd), pow:Object.assign({}, S.pow), cause:S.cause, fin:S.fin, obs:obs.length, picks:picks.length, props:props.length});
-if(PREVIEW) window.__h3dS = () => ({setMode:v => { mode = v; }, S, P, obs, picks, props, OB, ZONES, LANE, act, addOb, addPick, cfg, setOpt, step, animate, hud, renderer, scene, cam, go, die, setZ:(a, b) => { startAt = a; startBibit = b || 0; }, freeze:v => { frozen = v; }, draw(){ hud(); renderer.render(scene, cam); }});
+if(PREVIEW) window.__h3dS = () => ({setMode:v => { mode = v; }, S, P, obs, picks, props, OB, ZONES, LANE, act, addOb, addPick, cfg, setOpt, step, animate, hud, renderer, scene, cam, go, die, setZ:(a, b) => { startAt = a; startBibit = b || 0; }, freeze:v => { frozen = v; }, audio:{render:renderAudio, TEMA, AMB}, draw(){ hud(); renderer.render(scene, cam); }});
 $("bMute").textContent = muted ? "🔇" : "🔊"; $("bestHome").textContent = best.toLocaleString("id-ID");
 rebuildPlayer(); newGame(); resize(); applyGfx(); show("home");
 requestAnimationFrame(frame);
